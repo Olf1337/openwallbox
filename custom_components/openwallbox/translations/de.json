@@ -7,7 +7,11 @@
         "data": {
           "name": "Name",
           "host": "IP-Adresse",
-          "password": "Konfigurationspasswort"
+          "password": "Konfigurationspasswort",
+          "ct_coils": "Messspulen (CT) sind angeschlossen"
+        },
+        "data_description": {
+          "ct_coils": "Nur einschalten, wenn an der Wallbox Messspulen für die Phasenströme installiert sind. Lässt sich später unter „Konfigurieren“ ändern."
         }
       },
       "reauth_confirm": {
@@ -45,12 +49,16 @@
   "options": {
     "step": {
       "init": {
-        "title": "Live-Ladewerte verknüpfen",
+        "title": "Ladewerte und Messspulen",
         "description": "Die Wallbox liefert lokal keine Live-Ladewerte. Wähle Sensoren einer anderen Integration, z. B. EVCC; die Seite „Wallbox“ zeigt sie bei dieser Wallbox an. Alle Felder sind optional.",
         "data": {
           "charge_power": "Ladeleistung",
           "vehicle_soc": "Ladestand des Autos",
-          "session_energy": "Geladene Energie (Ladevorgang)"
+          "session_energy": "Geladene Energie (Ladevorgang)",
+          "ct_coils": "Messspulen (CT) sind angeschlossen"
+        },
+        "data_description": {
+          "ct_coils": "Zeigt die Ströme von L1, L2 und L3 mit Verlauf. Ausgeschaltet werden die drei CT-Sensoren entfernt."
         }
       }
     }

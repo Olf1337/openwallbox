@@ -21,12 +21,12 @@ Exploit.
 ## Funktionen
 
 - **Eigene Seite „Wallbox“** in der Seitenleiste, für Handy, Tablet und Desktop: alle Wallboxen auf
-  einen Blick, Phasenströme live, Ladestand, Verlauf, Einstellungen. Hell und dunkel, vier Akzentfarben
+  einen Blick, Ladestand, Verbindungen, Einstellungen, mit Messspulen auch Phasenströme und deren Verlauf. Hell und dunkel, vier Akzentfarben
 - **Karte fürs Dashboard:** Status, Ladestand und Ladeleistung einer oder aller Wallboxen
 - **Mehrere Wallboxen**, jede mit eigenem Namen, eigener Adresse und eigenem Passwort
 - **Sensoren:** Firmware-Version, WLAN (SSID/Status), gekoppelter Energiemanager (EEBUS),
   Seriennummern von Com- und Power-Board, maximaler Ladestrom 3- und 1-phasig (aus den
-  DIP-Schaltern dekodiert), CT-Strom pro Phase (L1/L2/L3), LAN- und Mobilfunk-Status
+  DIP-Schaltern dekodiert), CT-Strom pro Phase (L1/L2/L3, nur mit Messspulen), LAN- und Mobilfunk-Status
 - **Button:** Neustart
 - **Auswahlfelder:** Sprache, Temperatureinheit
 
@@ -56,6 +56,11 @@ Home Assistant neu starten.
 
 Einstellungen → Geräte & Dienste → **Integration hinzufügen** → **OpenWallbox**, dann
 Name, IP-Adresse und Konfigurationspasswort eingeben. Für jede weitere Wallbox wiederholen.
+
+**Phasenströme:** Setze den Haken bei „Messspulen (CT) sind angeschlossen“ nur, wenn an der Wallbox Messspulen
+installiert sind. Ohne Spulen meldet sie trotzdem Ströme, die nichts aussagen, deshalb bleiben Phasen, Verlauf und
+CT-Sensoren dann weg. Ändern kannst du das jederzeit unter Einstellungen → Geräte & Dienste → OpenWallbox →
+**Konfigurieren** bei der Wallbox. Nach einem Update von 0.3 sind die Phasen auf der Seite zunächst ausgeblendet.
 
 > [!WARNING]
 > Fünf fehlgeschlagene Logins sperren die Wallbox, zum Entsperren brauchst du die PUK. Lehnt
@@ -126,11 +131,13 @@ OpenWallbox is a local Home Assistant integration for the **Elli / VW ID. Charge
 EVBox G5). It talks to the wallbox's own API on your network. No flashing, no root, no exploit.
 
 - **What you get:** a “Wallbox” page in the sidebar and a dashboard card (**Add card** → **Wallbox**), both in
-  English or German, support for several wallboxes, sensors for firmware, Wi-Fi, LAN, energy manager, maximum charge current and CT current per
-  phase, a reboot button, and selects for language and temperature unit.
+  English or German, support for several wallboxes, sensors for firmware, Wi-Fi, LAN, energy manager, maximum charge current and, with
+  measuring coils, CT current per phase, a reboot button, and selects for language and temperature unit.
 - **Live charging values:** the wallbox does not offer them locally. You can link sensors from another
   integration such as [EVCC](https://evcc.io) under Settings → Devices & services → OpenWallbox →
   **Configure**.
+- **Phase currents:** shown only if you tick “Measuring coils (CT) are connected” during setup or later under
+  **Configure**. Without coils the wallbox reports meaningless values. After an update from 0.3 they are hidden at first.
 - **New IP address or password:** Settings → Devices & services → OpenWallbox → ⋮ → **Reconfigure**. Entities,
   history and linked sensors are kept.
 - **You need:** Home Assistant 2024.12 or newer, the wallbox's IP address and the configuration

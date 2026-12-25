@@ -7,7 +7,11 @@
         "data": {
           "name": "Name",
           "host": "IP address",
-          "password": "Configuration password"
+          "password": "Configuration password",
+          "ct_coils": "Measuring coils (CT) are connected"
+        },
+        "data_description": {
+          "ct_coils": "Only switch this on if measuring coils for the phase currents are installed at the wallbox. You can change it later under “Configure”."
         }
       },
       "reauth_confirm": {
@@ -45,12 +49,16 @@
   "options": {
     "step": {
       "init": {
-        "title": "Link live charging values",
+        "title": "Charging values and measuring coils",
         "description": "The wallbox has no local live charging values. Pick sensors of another integration, e.g. EVCC, and the Wallbox page shows them for this wallbox. All fields are optional.",
         "data": {
           "charge_power": "Charging power",
           "vehicle_soc": "Vehicle state of charge",
-          "session_energy": "Charged energy (session)"
+          "session_energy": "Charged energy (session)",
+          "ct_coils": "Measuring coils (CT) are connected"
+        },
+        "data_description": {
+          "ct_coils": "Shows the currents of L1, L2 and L3 with their history. When off, the three CT sensors are removed."
         }
       }
     }

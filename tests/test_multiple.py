@@ -112,7 +112,7 @@ async def test_rejected_password_is_not_filled_in_again(hass, aioclient_mock):
     aioclient_mock.post(f"{BASE}/auth/login", status=401)
     _, result = await add(hass, name="Garage", host=HOST, password="wrong")
     suggested = {str(k): (k.description or {}).get("suggested_value") for k in result["data_schema"].schema}
-    assert suggested == {"name": "Garage", "host": HOST, "password": None}
+    assert suggested == {"name": "Garage", "host": HOST, "password": None, "ct_coils": False}
 
 
 async def test_one_page_for_all_wallboxes(hass, box2, entry, entry2, web):
@@ -151,6 +151,6 @@ async def test_link_sensors(hass, box, entry, web):
     await hass.async_block_till_done()
     linked = hass.data[PANELS][PANEL_PATH].config["boxes"][entry.entry_id]
     assert linked == {
-        "charge_power": "sensor.evcc_garage_power", "vehicle_soc": None, "session_energy": None,
+        "charge_power": "sensor.evcc_garage_power", "vehicle_soc": None, "session_energy": None, "ct_coils": False,
     }
     assert count(box, "/auth/login") == 1  # no reload, so no new login

@@ -168,6 +168,7 @@ button.chip, a.chip { cursor: pointer; min-height: 40px; font-weight: 600; } .ch
 .conn section { min-width: 0; } .conn h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font: 650 var(--fs-m)/1.3 var(--font-display); } .conn h3 svg { width: 16px; height: 16px; color: var(--fg-3); }
 .conn dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 14px; margin: 0; font-size: var(--fs-s); } .conn dt { padding: 5px 0; color: var(--fg-2); } .conn dd { margin: 0; padding: 5px 0; text-align: right; font-weight: 600; overflow-wrap: anywhere; user-select: text; }
 .conn footer { grid-column: 1 / -1; border-top: 1px solid var(--cut-d); box-shadow: inset 0 1px 0 var(--cut-l); padding-top: 12px; } .conn footer p { margin: 8px 0 0; font-size: var(--fs-s); color: var(--fg-2); }
+.unit .reads { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 30px; margin: 0; border: 0; box-shadow: none; padding: 0; } .unit .read:nth-child(odd) { border-left: 0; box-shadow: none; padding-left: 0; } .unit .read b { font-size: var(--fs-l); }
 .side { display: flex; flex-direction: column; gap: 18px; } .side .limits { margin-top: auto; }
 .soc { display: grid; gap: 10px; width: 100%; border: 0; background: none; padding: 0; text-align: left; cursor: pointer; } .soc > span:first-child { display: flex; justify-content: space-between; align-items: baseline; color: var(--fg-2); font-size: var(--fs-s); } .soc .huge { font: 700 var(--fs-4xl)/1 var(--font-display); letter-spacing: -.03em; color: var(--fg); }
 .cells { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 3px; height: 58px; padding: 8px; border-radius: 10px; background: var(--line); }
@@ -196,7 +197,7 @@ button.chip, a.chip { cursor: pointer; min-height: 40px; font-weight: 600; } .ch
   .page { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
   .tabs { position: fixed; z-index: 15; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); gap: 4px; padding: 5px; border-radius: 999px; background: var(--surface-solid); box-shadow: 0 8px 24px rgba(0,0,0,.18); }
   .tabs button { display: grid; justify-items: center; gap: 2px; min-width: 92px; padding: 7px 10px 6px; border-radius: 999px; font-size: var(--fs-xs); } .tabs svg { display: block; }
-  .tiles { gap: 12px; } .tile { padding: 12px 18px; min-height: 72px; } .reads { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 14px; } .read:nth-child(odd) { border-left: 0; box-shadow: none; padding-left: 0; } .unit { grid-template-columns: 104px minmax(0, 1fr); gap: 18px; padding: 12px 0 4px; } .meter { grid-template-columns: 20px minmax(0, 1fr) 58px; gap: 8px; } .meter b { font-size: var(--fs-l); } .scale { margin: 0 66px 0 28px; } .toast { bottom: calc(98px + env(safe-area-inset-bottom, 0px)); }
+  .tiles { gap: 12px; } .tile { padding: 12px 18px; min-height: 72px; } .reads { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 14px; } .read:nth-child(odd) { border-left: 0; box-shadow: none; padding-left: 0; } .unit { grid-template-columns: 104px minmax(0, 1fr); gap: 18px; padding: 12px 0 4px; } .unit .reads { grid-template-columns: minmax(0, 1fr); row-gap: 8px; } .unit .read { border-left: 0; box-shadow: none; padding-left: 0; } .meter { grid-template-columns: 20px minmax(0, 1fr) 58px; gap: 8px; } .meter b { font-size: var(--fs-l); } .scale { margin: 0 66px 0 28px; } .toast { bottom: calc(98px + env(safe-area-inset-bottom, 0px)); }
 }
 @media (prefers-reduced-motion: reduce) { .dev .led.go, .cells i.next { animation: none; } .track i, .btn, .read .more { transition: none; } }
 /* ---------- Relief: everything is formed out of one surface, light from the top left ---------- */
@@ -276,7 +277,8 @@ class OpenWallboxPanel extends HTMLElement {
     b.power = w === null ? null : w * ({ kW: 1000, MW: 1e6 }[unit] || 1);
     b.soc = val(b.links.vehicle_soc);
     b.energy = val(b.links.session_energy) === null ? null : st(b.links.session_energy);
-    b.linked = Object.values(b.links).some(Boolean);
+    b.linked = ["charge_power", "vehicle_soc", "session_energy"].some(k => b.links[k]);
+    b.phases = !!b.links.ct_coils && PHASES.some(k => b.ids[k]);  // only with measuring coils, else the wallbox reports idle values
     b.charging = b.power !== null && b.power > CHARGING_W;
     b.max = b.val("max_current_3p") ?? b.val("max_current_1p");
     return b;
@@ -366,11 +368,15 @@ class OpenWallboxPanel extends HTMLElement {
     const boxes = this._boxes(), t = this.t, dark = !!(this._hass.themes && this._hass.themes.darkMode);
     this.toggleAttribute("dark", dark);
     if (this.getAttribute("color") !== this._look.color) this.setAttribute("color", this._look.color);
-    const box = boxes.find(b => b.id === this._sel) || boxes.find(b => b.charging) || boxes[0]; this._box = box; if (box) this._sel = box.id;  // stays, also when another one starts charging
-    const view = !box && this._tab !== "settings" ? this._empty() : this._tab === "home" ? this._home(boxes, box) : this._tab === "history" ? this._history(boxes, box) : this._settings(boxes);
+    let box = boxes.find(b => b.id === this._sel) || boxes.find(b => b.charging) || boxes[0]; if (box) this._sel = box.id;  // stays, also when another one starts charging
+    const measured = boxes.filter(b => b.phases);  // the history shows the phases, so it is there only with them
+    if (this._tab === "history" && !measured.length) this._tab = "home";
+    if (this._tab === "history" && !box.phases) box = measured[0];
+    this._box = box;
+    const view = !box && this._tab !== "settings" ? this._empty() : this._tab === "home" ? this._home(boxes, box) : this._tab === "history" ? this._history(measured, box) : this._settings(boxes);
     const next = document.createElement("div");
     next.innerHTML = `<header class="head"><div class="ttl"><button class="menu" data-menu aria-label="${t.menu}" ${this._narrow ? "" : "hidden"}>${I.menu}</button><div><h1>${t[this._tab]}</h1>${this._tab === "home" && box ? this._status(boxes) : ""}</div></div>
-      <div class="tabs" role="tablist">${["home", "history", "settings"].map(k => `<button role="tab" data-tab="${k}" aria-selected="${k === this._tab}">${I[k]}${t[k]}</button>`).join("")}</div></header>
+      <div class="tabs" role="tablist">${["home", ...(measured.length ? ["history"] : []), "settings"].map(k => `<button role="tab" data-tab="${k}" aria-selected="${k === this._tab}">${I[k]}${t[k]}</button>`).join("")}</div></header>
       <main class="view" data-key="${this._tab}">${view}</main>`;
     morph(this._page, next);
     this.shadowRoot.querySelectorAll("select[data-entity]").forEach(s => { if (s.value !== s.dataset.value && this.shadowRoot.activeElement !== s) s.value = s.dataset.value; });
@@ -399,11 +405,15 @@ class OpenWallboxPanel extends HTMLElement {
     return `${this._tiles(boxes, box)}
       <div class="top ${this._conn ? "open" : ""}" data-key="${box.id}"><section class="card"><div class="c-head"><h2>${esc(box.name)}</h2><span class="state"><i class="lamp ${!box.online ? "bad" : box.charging ? "on" : ""}"></i>${!box.online ? t.offline : box.charging ? t.charging : box.power !== null ? t.idle : t.ready}</span></div>
         ${box.online ? "" : `<div class="warn">${I.alert}<span>${t.offlineLong}${this._hass.user && this._hass.user.is_admin ? ` <a class="link" href="${CONFIG_URL}">${t.newAddress}</a>` : ""}${this._mayDiagnose() && box.entry ? ` <button class="link" data-diag="${esc(box.entry)}">${t.diagOffline}</button>` : ""}</span></div>`}
-        ${this._unit(box)}
-        <div class="reads">${[this._onLan(box) ? "lan:lan" : "wifi:wlan", "eebus:eebus", "firmware:firmware", "cellular:cellular"].map(p => { const [k, key] = p.split(":"); const id = box.ids[key], opens = k !== "firmware";
-          return id ? `<button class="read" ${opens ? `data-conn aria-expanded="${!!this._conn}"` : `data-more="${id}"`}><span>${I[k]}${t[k]}${opens ? I.more.replace("<svg", '<svg class="more"') : ""}</span><b>${esc(this._text(box.st(key)))}</b></button>` : ""; }).join("")}</div>
+        ${this._unit(box, box.phases ? "" : this._reads(box))}
+        ${box.phases ? this._reads(box) : ""}
         ${this._conn ? this._connections(box) : ""}</section>
         ${this._charge(box)}</div>`;
+  }
+  _reads(box) {
+    const t = this.t;
+    return `<div class="reads">${[this._onLan(box) ? "lan:lan" : "wifi:wlan", "eebus:eebus", "firmware:firmware", "cellular:cellular"].map(p => { const [k, key] = p.split(":"); const id = box.ids[key], opens = k !== "firmware";
+          return id ? `<button class="read" ${opens ? `data-conn aria-expanded="${!!this._conn}"` : `data-more="${id}"`}><span>${I[k]}${t[k]}${opens ? I.more.replace("<svg", '<svg class="more"') : ""}</span><b>${esc(this._text(box.st(key)))}</b></button>` : ""; }).join("")}</div>`;
   }
   // the wallbox is in the network by cable: LAN is on and there is no Wi-Fi connection
   _onLan(b) { const s = k => (b.st(k) || {}).state; return s("lan") === "enabled" && ["disabled", "disconnected"].includes(s("wlan")); }
@@ -418,8 +428,8 @@ class OpenWallboxPanel extends HTMLElement {
     return `<div class="conn" role="group" aria-label="${t.conn}">${part("wifi", "wlan", "hostname", "mac_address")}${part("lan", "lan", "hostname", "mac_address")}${part("cellular", "cellular", "rssi", "apn")}${part("eebus", "eebus", "brand", "model")}
       ${b.url ? `<footer><dl><dt>${t.address}</dt><dd>${esc(b.url.replace(/^https?:\/\//, "").replace(/\/$/, ""))}</dd></dl><p>${t.netText}</p><a class="link" href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">${t.netOpen}</a></footer>` : ""}</div>`;
   }
-  // the device as a front view (housing, glass front with status light, Type 2 connector) and one meter per phase
-  _unit(b) {
+  // the device as a front view (housing, glass front with status light, Type 2 connector) and beside it one meter per phase, or what else there is to say
+  _unit(b, beside) {
     const t = this.t, led = !b.online ? "bad" : b.charging ? "go" : "ok", vals = PHASES.map(k => b.val(k));
     const need = Math.max(b.max ?? 16, ...vals.map(v => Math.abs(v ?? 0))), end = [16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160, 200].find(x => x >= need) || Math.ceil(need);
     const pins = [[-9, -13, 3], [9, -13, 3], [-17, 2, 4.6], [0, 2, 4.6], [17, 2, 4.6], [-9, 17, 4.6], [9, 17, 4.6]];
@@ -435,9 +445,9 @@ class OpenWallboxPanel extends HTMLElement {
       <rect class="led ${led}" x="68" y="42" width="64" height="3.500" rx="1.750"/>
       <circle cx="100" cy="126" r="42" fill="#0a0d10" stroke="#3a444e" stroke-width="1.500"/><path d="M74 104a34 34 0 1 0 52 0z" fill="#1b2127" stroke="#4a5560" stroke-width="1.200"/>
       ${pins.map(([x, y, q]) => `<circle cx="${100 + x}" cy="${127 + y}" r="${q}" fill="#07090b" stroke="#6b7782" stroke-width="1.200"/>`).join("")}</svg>
-      <div class="meters"><span class="label">${t.current}</span>${PHASES.map((k, i) => `<button class="meter" data-more="${b.ids[k] || ""}" ${b.ids[k] ? "" : "disabled"}><span>L${i + 1}</span>
+      ${beside || `<div class="meters"><span class="label">${t.current}</span>${PHASES.map((k, i) => `<button class="meter" data-more="${b.ids[k] || ""}" ${b.ids[k] ? "" : "disabled"}><span>L${i + 1}</span>
         <span class="track"><i style="--v:${clamp(Math.abs(vals[i] ?? 0) / end, 0, 1).toFixed(3)}"></i></span><b class="num" data-roll>${this._amp(vals[i])}</b></button>`).join("")}
-        <div class="scale num" aria-hidden="true"><span>0</span><span>${this.num(end / 2, end % 2 ? 1 : 0)}</span><span>${end} A</span></div></div></div>`;
+        <div class="scale num" aria-hidden="true"><span>0</span><span>${this.num(end / 2, end % 2 ? 1 : 0)}</span><span>${end} A</span></div></div>`}</div>`;
   }
   _charge(b) {
     const t = this.t, L = b.links, i3 = b.val("max_current_3p"), i1 = b.val("max_current_1p");

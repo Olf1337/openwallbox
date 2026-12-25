@@ -15,7 +15,7 @@ from homeassistant.const import EntityCategory, UnitOfElectricCurrent
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN, decode_max_current, parse_amp
+from .const import CONF_CT_COILS, DOMAIN, PHASE_SENSORS, decode_max_current, parse_amp
 from .coordinator import ElliCoordinator
 from .entity import ElliEntity
 
@@ -157,7 +157,10 @@ async def async_setup_entry(
     hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback
 ) -> None:
     coordinator: ElliCoordinator = hass.data[DOMAIN][entry.entry_id]
-    async_add_entities(ElliSensor(coordinator, desc) for desc in SENSORS)
+    phases = entry.options.get(CONF_CT_COILS) is not False
+    async_add_entities(
+        ElliSensor(coordinator, desc) for desc in SENSORS if phases or desc.key not in PHASE_SENSORS
+    )
 
 
 class ElliSensor(ElliEntity, SensorEntity):

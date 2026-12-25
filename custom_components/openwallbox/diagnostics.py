@@ -14,7 +14,7 @@ from homeassistant.components.diagnostics import REDACTED
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 
-from .const import CONF_HOST, CONF_NAME, CONF_PASSWORD, DOMAIN, LINKED_SENSORS, decode_max_current
+from .const import CONF_CT_COILS, CONF_HOST, CONF_NAME, CONF_PASSWORD, DOMAIN, LINKED_SENSORS, decode_max_current
 
 # A field is personal when its name contains one of these ...
 _PARTS = (
@@ -86,6 +86,7 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigE
     result = {
         "entry": {"state": entry.state.value, "reason": entry.reason, "version": entry.version},
         "linked_sensors": _linked(hass, entry),
+        "ct_coils": entry.options.get(CONF_CT_COILS),
         "poll": None,
         "max_current": dict(zip(("phase_3", "phase_1", "installation"), row, strict=True)) if row else None,
         "answers": {k: v for k, v in data.items() if k != "software"},

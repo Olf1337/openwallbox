@@ -40,7 +40,7 @@ function wallboxes(hass) {
     const w = num(b.links.charge_power), unit = w === null ? "" : states[b.links.charge_power].attributes.unit_of_measurement;
     b.online = Object.values(b.ids).some(id => states[id] && states[id].state !== "unavailable");
     b.power = w === null ? null : w * ({ kW: 1000, MW: 1e6 }[unit] || 1); b.charging = b.power !== null && b.power > CHARGING_W;
-    b.soc = num(b.links.vehicle_soc); b.phases = PHASES.map(k => num(b.ids[k])); b.max = num(b.ids.max_current_3p) ?? num(b.ids.max_current_1p);
+    b.soc = num(b.links.vehicle_soc); b.measured = !!b.links.ct_coils && PHASES.some(k => b.ids[k]); b.phases = PHASES.map(k => num(b.ids[k])); b.max = num(b.ids.max_current_3p) ?? num(b.ids.max_current_1p);
     const s = states[b.links.session_energy]; b.energy = s && !DEAD.has(s.state) ? s : null;
     return b;
   }).sort((a, b) => a.name.localeCompare(b.name, hass.language, { numeric: true }));
@@ -49,7 +49,7 @@ function wallboxes(hass) {
 // which wallbox a card shows ("auto": the one charging, else the last one shown, else one with linked sensors) and what of it
 const pick = (boxes, id, last) => id !== "auto" ? boxes.find(b => b.id === id)
   : boxes.find(b => b.charging) || boxes.find(b => b.id === last) || boxes.find(b => b.power !== null || b.soc !== null) || boxes[0];
-const usual = b => b && (b.links.charge_power || b.links.vehicle_soc) ? ["soc", "energy", "max"] : ["phases", "max"];  // without linked sensors the phases are the live part
+const usual = b => b && (b.links.charge_power || b.links.vehicle_soc) ? ["soc", "energy", "max"] : b && b.measured ? ["phases", "max"] : ["max"];  // without linked sensors the phases are the live part, if they are measured
 
 // the colour chosen on the page: kept in the browser, asked from Home Assistant once
 let asked = null;
@@ -182,7 +182,7 @@ const card = Base => class extends Base {
     const lit = b.soc === null ? 0 : clamp(Math.round(b.soc / 5), 0, 20);
     const soc = b.soc !== null && show.has("soc") ? `<button class="soc" data-more="${esc(b.links.vehicle_soc)}" aria-label="${t.soc} ${this._n(b.soc, 0)} %"><span class="cells ${b.soc < 15 ? "low" : ""}">${[...Array(20)].map((_, n) => `<i class="${n < lit ? "full" : n === lit && b.charging ? "next" : ""}"></i>`).join("")}</span>${compact ? "" : `<b class="num" data-roll>${this._n(b.soc, 0)} %</b>`}</button>` : "";
     const end = Math.max(b.max ?? 16, ...b.phases.map(v => Math.abs(v ?? 0)));
-    const phases = !compact && b.online && show.has("phases") ? `<div class="phases">${PHASES.map((k, i) => b.ids[k] ? `<button class="phase" data-more="${esc(b.ids[k])}"><span>L${i + 1}<b class="num" data-roll>${b.phases[i] === null ? "–" : `${this._n(b.phases[i])} A`}</b></span><span class="track"><i style="--v:${clamp(Math.abs(b.phases[i] ?? 0) / end, 0, 1).toFixed(3)}"></i></span></button>` : "").join("")}</div>` : "";
+    const phases = !compact && b.online && b.measured && show.has("phases") ? `<div class="phases">${PHASES.map((k, i) => b.ids[k] ? `<button class="phase" data-more="${esc(b.ids[k])}"><span>L${i + 1}<b class="num" data-roll>${b.phases[i] === null ? "–" : `${this._n(b.phases[i])} A`}</b></span><span class="track"><i style="--v:${clamp(Math.abs(b.phases[i] ?? 0) / end, 0, 1).toFixed(3)}"></i></span></button>` : "").join("")}</div>` : "";
     const facts = compact ? [] : [
       show.has("energy") && b.energy && `<button data-more="${esc(b.links.session_energy)}"><b class="num" data-roll>${esc(h.formatEntityState ? h.formatEntityState(b.energy) : b.energy.state)}</b> ${t.session}</button>`,
       show.has("max") && b.max !== null && `<span class="num">${t.max} <b>${this._n(b.max, 0)} A</b></span>`].filter(Boolean);
@@ -211,7 +211,7 @@ const editor = Base => class extends Base {
     this._form.schema = [
       { name: "wallbox", selector: { select: { mode: "dropdown", options: [{ value: "auto", label: t.auto }, { value: "all", label: t.all }, ...boxes] } } },
       ...(one ? [{ name: "size", selector: { select: { mode: "dropdown", options: ["normal", "compact"].map(v => ({ value: v, label: t[v] })) } } }] : []),
-      ...(one && data.size !== "compact" ? [{ name: "show", selector: { select: { multiple: true, mode: "list", options: [["soc", t.socOpt], ["phases", t.phases], ["energy", t.energy], ["max", t.maxOpt]].map(([value, label]) => ({ value, label })) } } }] : []),
+      ...(one && data.size !== "compact" ? [{ name: "show", selector: { select: { multiple: true, mode: "list", options: [["soc", t.socOpt], ...(all.some(b => b.measured) ? [["phases", t.phases]] : []), ["energy", t.energy], ["max", t.maxOpt]].map(([value, label]) => ({ value, label })) } } }] : []),
     ];
     this._form.computeLabel = s => t[s.name] || s.name;
     this._form.data = { show: this._usual, ...data };

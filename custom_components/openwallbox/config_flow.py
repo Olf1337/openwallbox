@@ -20,6 +20,7 @@ from homeassistant.helpers.aiohttp_client import async_create_clientsession
 from .api import ElliAuthError, ElliClient, ElliError
 from .const import (
     CONF_CHARGE_POWER,
+    CONF_CT_COILS,
     CONF_HOST,
     CONF_NAME,
     CONF_PASSWORD,
@@ -34,6 +35,7 @@ STEP_USER = vol.Schema(
         vol.Required(CONF_NAME): str,
         vol.Required(CONF_HOST): str,
         vol.Required(CONF_PASSWORD): str,
+        vol.Optional(CONF_CT_COILS, default=False): bool,
     }
 )
 
@@ -54,6 +56,7 @@ STEP_OPTIONS = vol.Schema(
         vol.Optional(CONF_CHARGE_POWER): _sensor("power"),
         vol.Optional(CONF_VEHICLE_SOC): _sensor(),
         vol.Optional(CONF_SESSION_ENERGY): _sensor("energy"),
+        vol.Optional(CONF_CT_COILS, default=False): bool,
     }
 )
 
@@ -101,9 +104,9 @@ class ElliConfigFlow(ConfigFlow, domain=DOMAIN):
                 serial = (info or {}).get("commboard_serial_number") or user_input[CONF_HOST]
                 await self.async_set_unique_id(str(serial))
                 self._abort_if_unique_id_configured()
-                return self.async_create_entry(
-                    title=user_input[CONF_NAME], data=user_input
-                )
+                data = dict(user_input)
+                options = {CONF_CT_COILS: data.pop(CONF_CT_COILS)}
+                return self.async_create_entry(title=data[CONF_NAME], data=data, options=options)
         # The password is never filled in again: resending a wrong one costs an attempt.
         suggested = {CONF_NAME: self._next_name(), **(user_input or {})}
         suggested.pop(CONF_PASSWORD, None)
@@ -228,7 +231,7 @@ class ElliConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class ElliOptionsFlow(OptionsFlow):
-    """Link sensors with live charging values to this wallbox."""
+    """Link sensors with live charging values to this wallbox, and say whether it measures the phases."""
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None

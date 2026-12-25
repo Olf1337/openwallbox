@@ -20,6 +20,12 @@ CONF_VEHICLE_SOC = "vehicle_soc"
 CONF_SESSION_ENERGY = "session_energy"
 LINKED_SENSORS = (CONF_CHARGE_POWER, CONF_VEHICLE_SOC, CONF_SESSION_ENERGY)
 
+# Option: measuring coils (CT) are connected. Without them the wallbox still reports currents, but always the same idle
+# values. True shows the phases, False removes their sensors. Missing (set up before 0.4.0): the page hides the phases,
+# the sensors stay until the user decides.
+CONF_CT_COILS = "ct_coils"
+PHASE_SENSORS = ("ct_l1", "ct_l2", "ct_l3")
+
 # Sprach-/Einheiten-Klartext (API liefert nur code/unit)
 LANG_NAMES = {
     "en": "English", "es": "Español", "fr": "Français", "de": "Deutsch",
