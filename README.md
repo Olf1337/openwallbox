@@ -5,78 +5,105 @@
   </picture>
 </p>
 
-<p align="center"><b>English</b> · <a href="README.de.md">Deutsch</a></p>
+<p align="center"><a href="#english-summary">English summary</a></p>
 
 # OpenWallbox
 
-Local Home Assistant integration for the **Elli / VW ID. Charger Connect** (Gen 1, EVBox G5).
-It talks to the wallbox's own `/api/v1` on your network. No flashing, no root, no exploit.
+Lokale Home-Assistant-Integration für den **Elli / VW ID. Charger Connect** (Gen 1, EVBox G5).
+Sie nutzt die eigene `/api/v1` der Wallbox in deinem Netzwerk. Kein Flashen, kein Root, kein
+Exploit.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Olf1337/openwallbox/main/docs/page-relief.png" width="100%" alt="The Wallbox page">
+  <img src="https://raw.githubusercontent.com/Olf1337/openwallbox/main/docs/page-relief.png" width="100%" alt="Die Seite Wallbox">
 </p>
-<p align="center"><sub>Screenshot with sample data.</sub></p>
+<p align="center"><sub>Aufnahme mit Beispieldaten.</sub></p>
 
-## Features
+## Funktionen
 
-- **Its own page “Wallbox”** in the sidebar, for phone, tablet and desktop: all wallboxes at a glance,
-  live phase currents, state of charge, history, settings. Light and dark, four accent colours
-- **Several wallboxes**, each with its own name, address and password
-- **Sensors:** firmware version, Wi-Fi (SSID/status), paired energy manager (EEBUS), com and
-  power board serial numbers, maximum charge current for 3-phase and 1-phase charging (decoded
-  from the DIP switches), CT current per phase (L1/L2/L3), cellular status
-- **Button:** reboot
-- **Selects:** language, temperature unit
+- **Eigene Seite „Wallbox“** in der Seitenleiste, für Handy, Tablet und Desktop: alle Wallboxen auf
+  einen Blick, Phasenströme live, Ladestand, Verlauf, Einstellungen. Hell und dunkel, vier Akzentfarben
+- **Mehrere Wallboxen**, jede mit eigenem Namen, eigener Adresse und eigenem Passwort
+- **Sensoren:** Firmware-Version, WLAN (SSID/Status), gekoppelter Energiemanager (EEBUS),
+  Seriennummern von Com- und Power-Board, maximaler Ladestrom 3- und 1-phasig (aus den
+  DIP-Schaltern dekodiert), CT-Strom pro Phase (L1/L2/L3), Mobilfunk-Status
+- **Button:** Neustart
+- **Auswahlfelder:** Sprache, Temperatureinheit
 
-The wallbox has no local endpoint for live charging status. If another
-integration such as [EVCC](https://evcc.io) provides them, link its sensors: Settings → Devices &
-services → OpenWallbox → **Configure** on the wallbox. The page then shows charging power, state of
-charge and charged energy.
+Einen lokalen Endpunkt für den Live-Ladestatus hat die Wallbox nicht. Liefert
+eine andere Integration wie [EVCC](https://evcc.io) die Werte, verknüpfe deren Sensoren: Einstellungen →
+Geräte & Dienste → OpenWallbox → **Konfigurieren** bei der Wallbox. Die Seite zeigt dann Ladeleistung,
+Ladestand und geladene Energie.
 
-## Requirements
+## Voraussetzungen
 
-- Home Assistant 2024.12 or newer (the integration's icon shows from 2026.3)
-- The wallbox's IP address
-- The configuration password from the sticker
+- Home Assistant 2024.12 oder neuer (das Icon der Integration erscheint ab 2026.3)
+- IP-Adresse der Wallbox
+- Konfigurationspasswort vom Aufkleber
 
 ## Installation
 
 **HACS**
 
-1. HACS → ⋮ → **Custom repositories** → add `https://github.com/Olf1337/openwallbox` with
-   type **Integration**.
-2. Install **OpenWallbox** and restart Home Assistant.
+1. HACS → ⋮ → **Benutzerdefinierte Repositories** → `https://github.com/Olf1337/openwallbox`
+   mit dem Typ **Integration** hinzufügen.
+2. **OpenWallbox** installieren und Home Assistant neu starten.
 
-**Manual:** copy `custom_components/openwallbox/` to `<config>/custom_components/` and restart
-Home Assistant.
+**Manuell:** `custom_components/openwallbox/` nach `<config>/custom_components/` kopieren und
+Home Assistant neu starten.
 
-## Setup
+## Einrichten
 
-Go to Settings → Devices & services → **Add integration** → **OpenWallbox**, then enter a name,
-the IP address and the configuration password. Repeat this for every further wallbox.
+Einstellungen → Geräte & Dienste → **Integration hinzufügen** → **OpenWallbox**, dann
+Name, IP-Adresse und Konfigurationspasswort eingeben. Für jede weitere Wallbox wiederholen.
 
 > [!WARNING]
-> Five failed logins lock the wallbox, and unlocking it needs the PUK. If the wallbox rejects
-> the password, OpenWallbox stops logging in and asks you to enter it again. Every password you
-> enter, and every restart or reload with a wrong password, still counts as one attempt.
+> Fünf fehlgeschlagene Logins sperren die Wallbox, zum Entsperren brauchst du die PUK. Lehnt
+> die Wallbox das Passwort ab, stoppt OpenWallbox weitere Logins und bittet um erneute Eingabe.
+> Jedes eingegebene Passwort und jeder Neustart oder jedes Neuladen mit falschem Passwort zählt
+> trotzdem als ein Versuch.
 
-## Good to know
+## Gut zu wissen
 
-- The wallbox uses a self-signed certificate, so the integration does not verify it.
-- Values update every 60 seconds.
-- There is deliberately no factory reset button, because it would be too easy to press by mistake.
+- Die Wallbox nutzt ein selbstsigniertes Zertifikat, die Integration prüft es daher nicht.
+- Die Werte werden alle 60 Sekunden aktualisiert.
+- Einen Button für den Werksreset gibt es bewusst nicht: Er wäre zu leicht aus Versehen gedrückt.
 
-## Development
+## Entwicklung
 
-The tests need Python 3.13:
+Die Tests brauchen Python 3.13:
 
 ```bash
 pip install -r requirements_test.txt
 pytest
 ```
 
-Please report bugs in the [issue tracker](https://github.com/Olf1337/openwallbox/issues).
+Fehler bitte im [Issue-Tracker](https://github.com/Olf1337/openwallbox/issues) melden.
 
-## License
+## Lizenz
 
-[Apache 2.0](LICENSE). This is an independent project, not affiliated with Elli, Volkswagen or EVBox.
+[Apache 2.0](LICENSE). Unabhängiges Projekt, nicht mit Elli, Volkswagen oder EVBox verbunden.
+
+---
+
+## English summary
+
+OpenWallbox is a local Home Assistant integration for the **Elli / VW ID. Charger Connect** (Gen 1,
+EVBox G5). It talks to the wallbox's own API on your network. No flashing, no root, no exploit.
+
+- **What you get:** a “Wallbox” page in the sidebar (English or German), support for several
+  wallboxes, sensors for firmware, Wi-Fi, energy manager, maximum charge current and CT current per
+  phase, a reboot button, and selects for language and temperature unit.
+- **Live charging values:** the wallbox does not offer them locally. You can link sensors from another
+  integration such as [EVCC](https://evcc.io) under Settings → Devices & services → OpenWallbox →
+  **Configure**.
+- **You need:** Home Assistant 2024.12 or newer, the wallbox's IP address and the configuration
+  password from the sticker.
+- **Install:** in HACS, add `https://github.com/Olf1337/openwallbox` as a custom repository of type
+  **Integration**, install **OpenWallbox** and restart Home Assistant. Then go to Settings → Devices &
+  services → **Add integration** → **OpenWallbox**.
+
+> [!WARNING]
+> Five failed logins lock the wallbox, and unlocking it needs the PUK. Every password you enter, and
+> every restart or reload with a wrong password, counts as one attempt.
+
+Bug reports in English are welcome in the [issue tracker](https://github.com/Olf1337/openwallbox/issues).
