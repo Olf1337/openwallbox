@@ -79,4 +79,4 @@ Please report bugs in the [issue tracker](https://github.com/Olf1337/openwallbox
 
 ## License
 
-[MIT](LICENSE). This is an independent project, not affiliated with Elli, Volkswagen or EVBox.
+[Apache 2.0](LICENSE). This is an independent project, not affiliated with Elli, Volkswagen or EVBox.

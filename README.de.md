@@ -81,4 +81,4 @@ Fehler bitte im [Issue-Tracker](https://github.com/Olf1337/openwallbox/issues) m
 
 ## Lizenz
 
-[MIT](LICENSE). Unabhängiges Projekt, nicht mit Elli, Volkswagen oder EVBox verbunden.
+[Apache 2.0](LICENSE). Unabhängiges Projekt, nicht mit Elli, Volkswagen oder EVBox verbunden.
