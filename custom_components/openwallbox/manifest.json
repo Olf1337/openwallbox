@@ -6,12 +6,14 @@
     "http",
     "panel_custom"
   ],
-  "codeowners": [],
+  "codeowners": [
+    "@Olf1337"
+  ],
   "config_flow": true,
   "documentation": "https://github.com/Olf1337/openwallbox",
   "integration_type": "device",
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/Olf1337/openwallbox/issues",
   "requirements": [],
-  "version": "0.3.0"
+  "version": "0.3.1"
 }
