@@ -6,7 +6,13 @@ from typing import Any
 
 import voluptuous as vol
 
-from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
+from homeassistant.config_entries import (
+    SOURCE_REAUTH,
+    ConfigEntry,
+    ConfigFlow,
+    ConfigFlowResult,
+    OptionsFlow,
+)
 from homeassistant.core import callback
 from homeassistant.helpers import selector
 from homeassistant.helpers.aiohttp_client import async_create_clientsession
@@ -29,6 +35,10 @@ STEP_USER = vol.Schema(
         vol.Required(CONF_HOST): str,
         vol.Required(CONF_PASSWORD): str,
     }
+)
+
+STEP_RECONFIGURE = vol.Schema(
+    {vol.Required(CONF_HOST): str, vol.Optional(CONF_PASSWORD): str}
 )
 
 
@@ -55,6 +65,8 @@ class ElliConfigFlow(ConfigFlow, domain=DOMAIN):
 
     def __init__(self) -> None:
         self._host: str | None = None
+        # Address and password the wallbox already refused in this dialog.
+        self._refused: set[tuple[str, str]] = set()
 
     @staticmethod
     @callback
@@ -124,15 +136,95 @@ class ElliConfigFlow(ConfigFlow, domain=DOMAIN):
             if error:
                 errors["base"] = error
             else:
-                return self.async_update_reload_and_abort(
-                    entry, data={**entry.data, CONF_PASSWORD: user_input[CONF_PASSWORD]}
-                )
+                return self._save_and_reload(entry, "reauth_successful", user_input[CONF_PASSWORD])
         return self.async_show_form(
             step_id="reauth_confirm",
             data_schema=vol.Schema({vol.Required(CONF_PASSWORD): str}),
             errors=errors,
             description_placeholders={"host": self._host or ""},
         )
+
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Change the address or the password; the wallbox keeps its entities and history."""
+        errors: dict[str, str] = {}
+        entry = self._get_reconfigure_entry()
+        if user_input is not None:
+            host = user_input[CONF_HOST].strip()
+            password = user_input.get(CONF_PASSWORD) or entry.data[CONF_PASSWORD]
+            if host == entry.data[CONF_HOST] and not user_input.get(CONF_PASSWORD):
+                return self.async_abort(reason="nothing_changed")
+            # Everything that can be checked without a login comes first, each one may cost an attempt.
+            if self._answers_another(entry, host):
+                errors[CONF_HOST] = "address_in_use"
+            elif (host, password) in self._refused:
+                errors["base"] = "invalid_auth"
+            else:
+                info, error = await self._validate(host, password)
+                if error:
+                    errors["base"] = error
+                    if error == "invalid_auth":
+                        self._refused.add((host, password))
+                elif not self._is_same_wallbox(entry, info or {}):
+                    errors[CONF_HOST] = "wrong_wallbox"
+                else:
+                    return self._finish_reconfigure(entry, host, password)
+        return self.async_show_form(
+            step_id="reconfigure",
+            data_schema=self.add_suggested_values_to_schema(
+                STEP_RECONFIGURE,
+                {CONF_HOST: (user_input or entry.data)[CONF_HOST]},
+            ),
+            errors=errors,
+            description_placeholders={"name": entry.title},
+        )
+
+    def _answers_another(self, entry: ConfigEntry, host: str) -> bool:
+        """Another configured wallbox is reachable there. If it is not, the two may have swapped addresses."""
+        loaded = self.hass.data.get(DOMAIN, {})
+        return any(
+            other.data.get(CONF_HOST) == host
+            and other.entry_id in loaded
+            and loaded[other.entry_id].last_update_success
+            for other in self._async_current_entries()
+            if other.entry_id != entry.entry_id
+        )
+
+    @staticmethod
+    def _is_same_wallbox(entry: ConfigEntry, info: dict) -> bool:
+        """A wallbox without a serial number was added under its address, so it cannot be told apart."""
+        if entry.unique_id in (None, entry.data[CONF_HOST]):
+            return True
+        return str(info.get("commboard_serial_number")) == entry.unique_id
+
+    @callback
+    def _finish_reconfigure(
+        self, entry: ConfigEntry, host: str, password: str
+    ) -> ConfigFlowResult:
+        # The login worked, so a pending "enter the password again" is settled.
+        for flow in list(entry.async_get_active_flows(self.hass, {SOURCE_REAUTH})):
+            self.hass.config_entries.flow.async_abort(flow["flow_id"])
+        by_address = entry.unique_id == entry.data[CONF_HOST]
+        return self._save_and_reload(
+            entry, "reconfigure_successful", password, host, host if by_address else entry.unique_id
+        )
+
+    @callback
+    def _save_and_reload(
+        self, entry: ConfigEntry, reason: str, password: str, host: str | None = None, unique_id: str | None = None
+    ) -> ConfigFlowResult:
+        """Like async_update_reload_and_abort, which newer versions report for entries with an update listener.
+
+        The listener of this integration only refreshes the page, so the reload has to be scheduled here.
+        """
+        self.hass.config_entries.async_update_entry(
+            entry,
+            unique_id=unique_id or entry.unique_id,
+            data={**entry.data, CONF_HOST: host or entry.data[CONF_HOST], CONF_PASSWORD: password},
+        )
+        self.hass.config_entries.async_schedule_reload(entry.entry_id)
+        return self.async_abort(reason=reason)
 
 
 class ElliOptionsFlow(OptionsFlow):

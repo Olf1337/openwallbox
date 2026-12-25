@@ -165,7 +165,7 @@ const card = Base => class extends Base {
     const t = textOf(h), boxes = wallboxes(h), all = c.wallbox === "all";
     const box = all ? null : pick(boxes, c.wallbox, this._last); this._last = box && box.id;
     const html = !boxes.length || (!all && !box) ? `<ha-card><div class="miss">${boxes.length ? t.gone : t.none}</div></ha-card>`
-      : all ? `<ha-card class="all ${boxes.some(b => b.charging) ? "lit" : ""}">${boxes.map(b => this._top(b, t, true)).join("")}</ha-card>` : this._one(box, t);
+      : all ? `<ha-card class="all ${boxes.some(b => b.online && b.charging) ? "lit" : ""}">${boxes.map(b => this._top(b, t, true)).join("")}</ha-card>` : this._one(box, t);
     if (html === this._html) return;  // most updates of Home Assistant are about something else
     this._html = html;
     const next = document.createElement("div"); next.innerHTML = html; morph(this._root, next);
@@ -186,7 +186,7 @@ const card = Base => class extends Base {
     const facts = compact ? [] : [
       show.has("energy") && b.energy && `<button data-more="${esc(b.links.session_energy)}"><b class="num" data-roll>${esc(h.formatEntityState ? h.formatEntityState(b.energy) : b.energy.state)}</b> ${t.session}</button>`,
       show.has("max") && b.max !== null && `<span class="num">${t.max} <b>${this._n(b.max, 0)} A</b></span>`].filter(Boolean);
-    return `<ha-card class="${compact ? "compact" : ""} ${b.charging ? "lit" : ""}">${this._top(b, t)}${soc}${phases}${facts.length ? `<div class="facts">${facts.join("")}</div>` : ""}</ha-card>`;
+    return `<ha-card class="${compact ? "compact" : ""} ${b.online && b.charging ? "lit" : ""}">${this._top(b, t)}${soc}${phases}${facts.length ? `<div class="facts">${facts.join("")}</div>` : ""}</ha-card>`;
   }
 };
 

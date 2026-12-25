@@ -16,15 +16,30 @@
         "data": {
           "password": "Configuration password"
         }
+      },
+      "reconfigure": {
+        "title": "Change address or password",
+        "description": "For the wallbox “{name}”. Its entities, history and linked sensors are kept.",
+        "data": {
+          "host": "IP address",
+          "password": "New configuration password"
+        },
+        "data_description": {
+          "password": "Leave empty to keep the stored password."
+        }
       }
     },
     "error": {
       "cannot_connect": "Could not connect to the wallbox.",
-      "invalid_auth": "Password rejected. Note: 5 failed attempts lock the box (PUK reset needed)."
+      "invalid_auth": "Password rejected. Note: 5 failed attempts lock the box (PUK reset needed).",
+      "address_in_use": "Another configured wallbox already uses this address.",
+      "wrong_wallbox": "A different wallbox answers at this address."
     },
     "abort": {
       "already_configured": "This wallbox is already configured.",
-      "reauth_successful": "Re-authenticated."
+      "reauth_successful": "Re-authenticated.",
+      "nothing_changed": "Nothing was changed.",
+      "reconfigure_successful": "Saved. The wallbox is being reconnected."
     }
   },
   "options": {
@@ -44,6 +59,7 @@
     "sensor": {
       "firmware": { "name": "Firmware" },
       "wlan": { "name": "Wi-Fi", "state": { "disabled": "Off", "disconnected": "Not connected" } },
+      "lan": { "name": "LAN", "state": { "enabled": "On", "disabled": "Off" } },
       "eebus": { "name": "Energy manager (EEBUS)", "state": { "paired": "Paired", "not_paired": "Not paired" } },
       "commboard_serial": { "name": "Com board serial" },
       "powerboard_serial": { "name": "Power board serial" },

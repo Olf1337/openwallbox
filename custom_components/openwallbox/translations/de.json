@@ -16,15 +16,30 @@
         "data": {
           "password": "Konfigurationspasswort"
         }
+      },
+      "reconfigure": {
+        "title": "Adresse oder Passwort ändern",
+        "description": "Für die Wallbox „{name}“. Entitäten, Verlauf und verknüpfte Sensoren bleiben erhalten.",
+        "data": {
+          "host": "IP-Adresse",
+          "password": "Neues Konfigurationspasswort"
+        },
+        "data_description": {
+          "password": "Leer lassen, um das gespeicherte Passwort zu behalten."
+        }
       }
     },
     "error": {
       "cannot_connect": "Keine Verbindung zur Wallbox möglich.",
-      "invalid_auth": "Passwort abgelehnt. Achtung: Nach 5 Fehlversuchen sperrt sich die Box (PUK-Reset nötig)."
+      "invalid_auth": "Passwort abgelehnt. Achtung: Nach 5 Fehlversuchen sperrt sich die Box (PUK-Reset nötig).",
+      "address_in_use": "Diese Adresse nutzt schon eine andere eingerichtete Wallbox.",
+      "wrong_wallbox": "Unter dieser Adresse antwortet eine andere Wallbox."
     },
     "abort": {
       "already_configured": "Diese Wallbox ist bereits eingerichtet.",
-      "reauth_successful": "Neu angemeldet."
+      "reauth_successful": "Neu angemeldet.",
+      "nothing_changed": "Es wurde nichts geändert.",
+      "reconfigure_successful": "Gespeichert. Die Wallbox wird neu verbunden."
     }
   },
   "options": {
@@ -44,6 +59,7 @@
     "sensor": {
       "firmware": { "name": "Firmware" },
       "wlan": { "name": "WLAN", "state": { "disabled": "Aus", "disconnected": "Nicht verbunden" } },
+      "lan": { "name": "LAN", "state": { "enabled": "Eingeschaltet", "disabled": "Ausgeschaltet" } },
       "eebus": { "name": "Energiemanager (EEBUS)", "state": { "paired": "Verbunden", "not_paired": "Keine Kopplung" } },
       "commboard_serial": { "name": "Com-Board Seriennummer" },
       "powerboard_serial": { "name": "Power-Board Seriennummer" },

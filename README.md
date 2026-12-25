@@ -26,7 +26,7 @@ Exploit.
 - **Mehrere Wallboxen**, jede mit eigenem Namen, eigener Adresse und eigenem Passwort
 - **Sensoren:** Firmware-Version, WLAN (SSID/Status), gekoppelter Energiemanager (EEBUS),
   Seriennummern von Com- und Power-Board, maximaler Ladestrom 3- und 1-phasig (aus den
-  DIP-Schaltern dekodiert), CT-Strom pro Phase (L1/L2/L3), Mobilfunk-Status
+  DIP-Schaltern dekodiert), CT-Strom pro Phase (L1/L2/L3), LAN- und Mobilfunk-Status
 - **Button:** Neustart
 - **Auswahlfelder:** Sprache, Temperatureinheit
 
@@ -63,6 +63,14 @@ Name, IP-Adresse und Konfigurationspasswort eingeben. Für jede weitere Wallbox 
 > Jedes eingegebene Passwort und jeder Neustart oder jedes Neuladen mit falschem Passwort zählt
 > trotzdem als ein Versuch.
 
+**Verbindungsdetails:** Tippe auf der Seite „Wallbox“ auf WLAN, Energiemanager oder Mobilfunk. Du siehst dann Status,
+Netzwerk, Hostname und MAC-Adresse von WLAN und LAN. IP-Einstellungen und WLAN-Signalstärke gibt die Wallbox lokal nicht
+aus. Ändern kannst du WLAN und LAN in ihrer eigenen Weboberfläche, der Link steht unter den Details.
+
+**Neue IP-Adresse oder neues Passwort?** Einstellungen → Geräte & Dienste → OpenWallbox → ⋮ bei der Wallbox →
+**Neu konfigurieren**. Entitäten, Verlauf und verknüpfte Sensoren bleiben erhalten. Damit sich die Adresse gar nicht
+erst ändert, gib der Wallbox im Router eine feste IP-Adresse.
+
 ## Dashboard-Karte
 
 <p align="center">
@@ -92,9 +100,10 @@ show: [soc, phases, energy, max]
 ## Fehler melden
 
 Bitte im [Issue-Tracker](https://github.com/Olf1337/openwallbox/issues), am besten mit Diagnosedatei: auf der Seite
-„Wallbox“ unter Einstellungen → Diagnose → **Herunterladen**, oder unter Einstellungen → Geräte & Dienste →
-OpenWallbox → ⋮ → **Diagnose herunterladen**. Passwort, Adressen, WLAN-Name und Seriennummern werden vorher entfernt.
-Sieh die Datei trotzdem kurz durch, bevor du sie veröffentlichst.
+„Wallbox“ unter Einstellungen → Diagnose → **Herunterladen**. Oder unter Einstellungen → Geräte & Dienste →
+OpenWallbox → ⋮ bei der Wallbox → **Diagnosedaten herunterladen**. Diesen Menüpunkt blendet Home Assistant aus, solange die
+Wallbox beim Start nicht erreichbar war, der Weg über die Seite „Wallbox“ geht immer. Passwort, Adressen, WLAN-Name und
+Seriennummern werden vorher entfernt.
 
 ## Entwicklung
 
@@ -117,11 +126,13 @@ OpenWallbox is a local Home Assistant integration for the **Elli / VW ID. Charge
 EVBox G5). It talks to the wallbox's own API on your network. No flashing, no root, no exploit.
 
 - **What you get:** a “Wallbox” page in the sidebar and a dashboard card (**Add card** → **Wallbox**), both in
-  English or German, support for several wallboxes, sensors for firmware, Wi-Fi, energy manager, maximum charge current and CT current per
+  English or German, support for several wallboxes, sensors for firmware, Wi-Fi, LAN, energy manager, maximum charge current and CT current per
   phase, a reboot button, and selects for language and temperature unit.
 - **Live charging values:** the wallbox does not offer them locally. You can link sensors from another
   integration such as [EVCC](https://evcc.io) under Settings → Devices & services → OpenWallbox →
   **Configure**.
+- **New IP address or password:** Settings → Devices & services → OpenWallbox → ⋮ → **Reconfigure**. Entities,
+  history and linked sensors are kept.
 - **You need:** Home Assistant 2024.12 or newer, the wallbox's IP address and the configuration
   password from the sticker.
 - **Install:** in HACS, add `https://github.com/Olf1337/openwallbox` as a custom repository of type
