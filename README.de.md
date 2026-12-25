@@ -14,16 +14,14 @@ Sie nutzt die eigene `/api/v1` der Wallbox in deinem Netzwerk. Kein Flashen, kei
 Exploit.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Olf1337/openwallbox/main/docs/page-relief.png" width="49%" alt="Seite Wallbox, Design Relief">
-  <img src="https://raw.githubusercontent.com/Olf1337/openwallbox/main/docs/page-desk.png" width="49%" alt="Seite Wallbox, Design Leitstand">
+  <img src="https://raw.githubusercontent.com/Olf1337/openwallbox/main/docs/page-relief.png" width="100%" alt="Die Seite Wallbox">
 </p>
-<p align="center"><sub>Aufnahmen mit Beispieldaten.</sub></p>
+<p align="center"><sub>Aufnahme mit Beispieldaten.</sub></p>
 
 ## Funktionen
 
 - **Eigene Seite „Wallbox“** in der Seitenleiste, für Handy, Tablet und Desktop: alle Wallboxen auf
-  einen Blick, Live-Schaubild, Verlauf der CT-Ströme, Einstellungen. Drei Designs (Relief, Leitstand,
-  Kachelwand), hell und dunkel
+  einen Blick, Phasenströme live, Ladestand, Verlauf, Einstellungen. Hell und dunkel, vier Akzentfarben
 - **Mehrere Wallboxen**, jede mit eigenem Namen, eigener Adresse und eigenem Passwort
 - **Sensoren:** Firmware-Version, WLAN (SSID/Status), gekoppelter Energiemanager (EEBUS),
   Seriennummern von Com- und Power-Board, maximaler Ladestrom 3- und 1-phasig (aus den

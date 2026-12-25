@@ -13,16 +13,14 @@ Local Home Assistant integration for the **Elli / VW ID. Charger Connect** (Gen 
 It talks to the wallbox's own `/api/v1` on your network. No flashing, no root, no exploit.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Olf1337/openwallbox/main/docs/page-relief.png" width="49%" alt="Wallbox page, look Relief">
-  <img src="https://raw.githubusercontent.com/Olf1337/openwallbox/main/docs/page-desk.png" width="49%" alt="Wallbox page, look Control desk">
+  <img src="https://raw.githubusercontent.com/Olf1337/openwallbox/main/docs/page-relief.png" width="100%" alt="The Wallbox page">
 </p>
-<p align="center"><sub>Screenshots with sample data.</sub></p>
+<p align="center"><sub>Screenshot with sample data.</sub></p>
 
 ## Features
 
 - **Its own page “Wallbox”** in the sidebar, for phone, tablet and desktop: all wallboxes at a glance,
-  a live diagram, history of the CT currents, settings. Three looks (Relief, Control desk, Tile wall),
-  light and dark
+  live phase currents, state of charge, history, settings. Light and dark, four accent colours
 - **Several wallboxes**, each with its own name, address and password
 - **Sensors:** firmware version, Wi-Fi (SSID/status), paired energy manager (EEBUS), com and
   power board serial numbers, maximum charge current for 3-phase and 1-phase charging (decoded

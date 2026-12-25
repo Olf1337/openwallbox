@@ -51,7 +51,7 @@ async def async_update_panel(hass: HomeAssistant) -> None:
     build = f"{version}-{await hass.async_add_executor_job(_fingerprint)}"
 
     # No await from here on: wallboxes set up in parallel must not register twice.
-    config = {"boxes": _boxes(hass), "static": STATIC_URL, "version": str(version)}
+    config = {"boxes": _boxes(hass), "version": str(version)}
     if hass.data.get(_CONFIG) == config:
         return  # registering again would restart a page that is open
     hass.data[_CONFIG] = config
