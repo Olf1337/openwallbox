@@ -28,4 +28,4 @@ class ElliRebootButton(ElliEntity, ButtonEntity):
         super().__init__(coordinator, "reboot")
 
     async def async_press(self) -> None:
-        await self.coordinator.client.post("/sys-settings/reboot")
+        await self.coordinator.async_send("post", "/sys-settings/reboot")

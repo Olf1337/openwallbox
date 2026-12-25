@@ -29,8 +29,8 @@
   "entity": {
     "sensor": {
       "firmware": { "name": "Firmware" },
-      "wlan": { "name": "WLAN" },
-      "eebus": { "name": "Energiemanager (EEBUS)" },
+      "wlan": { "name": "WLAN", "state": { "disabled": "Aus", "disconnected": "Nicht verbunden" } },
+      "eebus": { "name": "Energiemanager (EEBUS)", "state": { "paired": "Verbunden", "not_paired": "Keine Kopplung" } },
       "commboard_serial": { "name": "Com-Board Seriennummer" },
       "powerboard_serial": { "name": "Power-Board Seriennummer" },
       "max_current_3p": { "name": "Max. Ladestrom (3-phasig)" },
@@ -38,7 +38,7 @@
       "ct_l1": { "name": "CT-Strom L1" },
       "ct_l2": { "name": "CT-Strom L2" },
       "ct_l3": { "name": "CT-Strom L3" },
-      "cellular": { "name": "Mobilfunk" }
+      "cellular": { "name": "Mobilfunk", "state": { "active": "Aktiv", "disabled": "Ausgeschaltet" } }
     },
     "button": {
       "reboot": { "name": "Neustart" }

@@ -29,8 +29,8 @@
   "entity": {
     "sensor": {
       "firmware": { "name": "Firmware" },
-      "wlan": { "name": "Wi-Fi" },
-      "eebus": { "name": "Energy manager (EEBUS)" },
+      "wlan": { "name": "Wi-Fi", "state": { "disabled": "Off", "disconnected": "Not connected" } },
+      "eebus": { "name": "Energy manager (EEBUS)", "state": { "paired": "Paired", "not_paired": "Not paired" } },
       "commboard_serial": { "name": "Com board serial" },
       "powerboard_serial": { "name": "Power board serial" },
       "max_current_3p": { "name": "Max. charge current (3-phase)" },
@@ -38,7 +38,7 @@
       "ct_l1": { "name": "CT current L1" },
       "ct_l2": { "name": "CT current L2" },
       "ct_l3": { "name": "CT current L3" },
-      "cellular": { "name": "Cellular" }
+      "cellular": { "name": "Cellular", "state": { "active": "Active", "disabled": "Off" } }
     },
     "button": {
       "reboot": { "name": "Reboot" }

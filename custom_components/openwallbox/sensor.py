@@ -23,15 +23,15 @@ from .entity import ElliEntity
 def _wifi_state(d: dict):
     w = d.get("wifi") or {}
     if not w.get("enabled"):
-        return "Aus"
-    return w.get("connected_profile_SSID") or "—"
+        return "disabled"
+    return w.get("connected_profile_SSID") or "disconnected"
 
 
 def _eebus_name(d: dict):
     lst = d.get("eebus") or []
     if isinstance(lst, list) and lst:
-        return lst[0].get("device_name") or lst[0].get("brand") or "Verbunden"
-    return "Keine Kopplung"
+        return lst[0].get("device_name") or lst[0].get("brand") or "paired"
+    return "not_paired"
 
 
 def _max_current(d: dict, idx: int):
@@ -43,7 +43,7 @@ def _cellular_state(d: dict):
     c = d.get("cellular") or {}
     if c.get("status"):
         return c["status"]
-    return "Aktiv" if c.get("enabled") else "Ausgeschaltet"
+    return "active" if c.get("enabled") else "disabled"
 
 
 @dataclass(frozen=True, kw_only=True)

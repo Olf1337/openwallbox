@@ -6,7 +6,7 @@ from datetime import timedelta
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ConfigEntryAuthFailed
+from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .api import ElliAuthError, ElliClient, ElliError
@@ -72,6 +72,16 @@ class ElliCoordinator(DataUpdateCoordinator[dict]):
         if not isinstance(data["sysinfo"], dict):
             raise UpdateFailed("No system information from wallbox")
         return data
+
+    async def async_send(self, method: str, path: str, json: dict | None = None) -> None:
+        """Send a user-triggered command and report failures in the UI."""
+        try:
+            await getattr(self.client, method)(path, json)
+        except ElliAuthError as err:
+            self.entry.async_start_reauth(self.hass)
+            raise HomeAssistantError(f"Wallbox login rejected: {err}") from err
+        except ElliError as err:
+            raise HomeAssistantError(f"Wallbox command failed: {err}") from err
 
     @property
     def serial(self) -> str:

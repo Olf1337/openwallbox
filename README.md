@@ -5,68 +5,69 @@
   </picture>
 </p>
 
-# OpenWallbox — HA-Integration für die Elli / VW ID. Charger Connect (lokal)
+<p align="center"><b>English</b> · <a href="README.de.md">Deutsch</a></p>
 
-Lokale HA-Integration für die Elli / VW ID. Charger Connect (Gen 1, EVBox G5).
-Läuft **neben** der Box über deren lokale `/api/v1` — **kein Flashen, kein Root, kein
-Exploit**. Ergänzt die EVCC-Integration (Live-Laden), statt sie zu doppeln.
+# OpenWallbox
 
-## Was sie liefert
-- **Sensoren:** Firmware-Version · WLAN (SSID/Status) · Energiemanager/EEBUS (verbundener
-  EMS, z. B. `EVCC_HEMS_01`) · Com-/Power-Board Seriennummer · **max. Ladestrom 3-/1-phasig**
-  (aus den DIP-Schaltern dekodiert) · **CT-Strom pro Phase** (L1/L2/L3) · Mobilfunk-Status.
-- **Button:** Neustart (`POST /sys-settings/reboot`).
-- **Selects:** Sprache, Temperatureinheit (`PUT /sys-settings/profile`).
+Local Home Assistant integration for the **Elli / VW ID. Charger Connect** (Gen 1, EVBox G5).
+It talks to the wallbox's own `/api/v1` on your network. No flashing, no root, no exploit.
 
-Live-Ladeleistung/SoC kommen bewusst **nicht** von hier, sondern aus der **EVCC-Integration**.
+## Features
 
-## Repo-Aufbau (HACS-konform)
-Dieser Ordner **ist** das Repo-Wurzelverzeichnis für HACS:
-```
-hacs.json
-LICENSE
-README.md
-.github/workflows/validate.yml      # HACS-Action + hassfest
-custom_components/openwallbox/      # die Integration (brand/ = Icon/Logo für HA ab 2026.3)
-assets/                             # Logo-Quellen (SVG) + Social Preview
-```
+- **Sensors:** firmware version, Wi-Fi (SSID/status), paired energy manager (EEBUS), com and
+  power board serial numbers, maximum charge current for 3-phase and 1-phase charging (decoded
+  from the DIP switches), CT current per phase (L1/L2/L3), cellular status
+- **Button:** reboot
+- **Selects:** language, temperature unit
 
-## Vor dem Veröffentlichen (einmalig)
-Die URLs in `custom_components/openwallbox/manifest.json` zeigen auf `Olf1337/openwallbox` — bei Bedarf anpassen; optional `codeowners` setzen.
+The wallbox has no local endpoint for live charging status. Use the
+[EVCC](https://evcc.io) integration for charging power and state of charge; OpenWallbox runs
+alongside it.
 
-## Als eigenes GitHub-Repo veröffentlichen
+## Requirements
+
+- Home Assistant 2024.11 or newer (the integration's icon shows from 2026.3)
+- The wallbox's IP address
+- The configuration password from the sticker
+
+## Installation
+
+**HACS**
+
+1. HACS → ⋮ → **Custom repositories** → add `https://github.com/Olf1337/openwallbox` with
+   type **Integration**.
+2. Install **OpenWallbox** and restart Home Assistant.
+
+**Manual:** copy `custom_components/openwallbox/` to `<config>/custom_components/` and restart
+Home Assistant.
+
+## Setup
+
+Go to Settings → Devices & services → **Add integration** → **OpenWallbox**, then enter the IP
+address and the configuration password.
+
+> [!WARNING]
+> Five failed logins lock the wallbox, and unlocking it needs the PUK. If the wallbox rejects
+> the password, OpenWallbox stops logging in and asks you to enter it again. Every password you
+> enter, and every restart or reload with a wrong password, still counts as one attempt.
+
+## Good to know
+
+- The wallbox uses a self-signed certificate, so the integration does not verify it.
+- Values update every 60 seconds.
+- There is deliberately no factory reset button, because it would be too easy to press by mistake.
+
+## Development
+
+The tests need Python 3.13:
+
 ```bash
-cd homeassistant
-git init && git add -A && git commit -m "Initial commit: OpenWallbox HA integration"
-git branch -M main
-git remote add origin https://github.com/Olf1337/openwallbox.git
-git push -u origin main
-git tag v0.1.0 && git push --tags
+pip install -r requirements_test.txt
+pytest
 ```
-(Der Inhalt von `homeassistant/` wird so zum Repo-Wurzelverzeichnis. Ein Release/Tag ist für
-HACS empfehlenswert.)
 
-## In HACS installieren
-1. HACS → ⋮ → **Benutzerdefinierte Repositories** → URL `https://github.com/Olf1337/openwallbox`,
-   Kategorie **Integration** → Hinzufügen.
-2. In HACS „Elli … Charger Connect" installieren → **Home Assistant neu starten**.
-3. Einstellungen → Geräte & Dienste → **Integration hinzufügen** → „Elli".
+Please report bugs in the [issue tracker](https://github.com/Olf1337/openwallbox/issues).
 
-**Ohne HACS (manuell):** `custom_components/openwallbox/` nach `<config>/custom_components/`
-kopieren, Home Assistant neu starten.
+## License
 
-## Einrichten
-Einstellungen → Geräte & Dienste → **Integration hinzufügen** → „Elli". Dann:
-- **IP-Adresse** der Wallbox (z. B. `192.168.178.9`)
-- **Konfigurationspasswort** (vom Aufkleber)
-
-Hinweise:
-- Die Box nutzt ein **selbstsigniertes Zertifikat** → die Integration prüft es nicht (`verify_ssl: false`).
-- **5 Fehlversuche sperren die Box** (PUK-Reset nötig). Die Integration macht daher **keine**
-  Login-Schleifen: Bei falschem Passwort stoppt sie und bittet über HA um erneute Eingabe (Reauth).
-- Abfrageintervall: 60 s.
-
-## Grenzen / Hintergrund
-- Es gibt **keinen** box-nativen Live-Ladestatus-Endpunkt (geprüft) — dafür EVCC.
-- Alle Formate sind an einer echten Box verifiziert (siehe `../recon/rest-api.md`).
-- Werksreset ist bewusst **nicht** als Ein-Klick-Button umgesetzt (zu leicht fehlauslösbar).
+[MIT](LICENSE). This is an independent project, not affiliated with Elli, Volkswagen or EVBox.

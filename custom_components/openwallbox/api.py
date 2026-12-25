@@ -3,7 +3,8 @@
 Auth model (verified on the device): POST /auth/login {"password": ...} returns
 {access_token, refresh_token}; POST /auth/refresh {"refresh_token": ...} rotates them.
 Access tokens last ~5 min, refresh tokens ~7 days. IMPORTANT: 5 failed *logins* lock
-the account (PUK reset needed) — so this client never retries a rejected login.
+the account (PUK reset needed) — so after one rejected login this client refuses to send
+another. Reauth reloads the config entry, which creates a fresh client.
 """
 from __future__ import annotations
 
@@ -40,10 +41,15 @@ class ElliClient:
         self._access: str | None = None
         self._refresh: str | None = None
         self._access_exp: float = 0.0
+        self._login_rejected = False
+        # Serialises login/refresh so parallel requests cannot each send a login.
+        self._auth_lock = asyncio.Lock()
 
     # ---------- auth ----------
     async def _login(self) -> None:
         """Full login with the password. Raises ElliAuthError on rejection."""
+        if self._login_rejected:
+            raise ElliAuthError("Password was already rejected; not trying again")
         try:
             async with asyncio.timeout(REQUEST_TIMEOUT):
                 resp = await self._session.post(
@@ -53,10 +59,14 @@ class ElliClient:
             raise ElliError(f"Login request failed: {err}") from err
 
         if resp.status in (400, 401, 403, 423):
+            self._login_rejected = True
             raise ElliAuthError(f"Login rejected (HTTP {resp.status})")
         if resp.status >= 400:
             raise ElliError(f"Login failed (HTTP {resp.status})")
-        data = await resp.json(content_type=None)
+        try:
+            data = await resp.json(content_type=None)
+        except (aiohttp.ClientError, ValueError) as err:
+            raise ElliError(f"Invalid login response: {err}") from err
         self._apply_tokens(data)
 
     async def _try_refresh(self) -> bool:
@@ -86,26 +96,31 @@ class ElliClient:
             self._refresh = data["refresh_token"]
         self._access_exp = time.monotonic() + _ACCESS_TTL
 
-    async def _ensure_token(self) -> None:
-        if self._access and time.monotonic() < self._access_exp:
-            return
-        if await self._try_refresh():
-            return
-        await self._login()
+    async def _ensure_token(self, rejected: str | None = None) -> str:
+        """Return a usable access token, replacing the one the box just rejected."""
+        async with self._auth_lock:
+            if (
+                self._access
+                and self._access != rejected
+                and time.monotonic() < self._access_exp
+            ):
+                return self._access
+            if not await self._try_refresh():
+                await self._login()
+            return self._access
 
     # ---------- requests ----------
     async def _request(self, method: str, path: str, json: dict | None = None):
-        await self._ensure_token()
+        token = await self._ensure_token()
         url = f"{self._base}{path}"
-        headers = {"Authorization": f"Bearer {self._access}"}
+        headers = {"Authorization": f"Bearer {token}"}
         try:
             async with asyncio.timeout(REQUEST_TIMEOUT):
                 resp = await self._session.request(method, url, json=json, headers=headers)
             if resp.status == 401:
                 # token likely expired early — refresh or login ONCE, then retry ONCE
-                if not await self._try_refresh():
-                    await self._login()
-                headers = {"Authorization": f"Bearer {self._access}"}
+                token = await self._ensure_token(rejected=token)
+                headers = {"Authorization": f"Bearer {token}"}
                 async with asyncio.timeout(REQUEST_TIMEOUT):
                     resp = await self._session.request(method, url, json=json, headers=headers)
         except (aiohttp.ClientError, asyncio.TimeoutError) as err:

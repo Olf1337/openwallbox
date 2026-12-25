@@ -77,5 +77,5 @@ class ElliProfileSelect(ElliEntity, SelectEntity):
             "language_id": profile.get("language_id"),
             "temperature_unit_id": profile.get("temperature_unit_id"),
         }
-        await self.coordinator.client.put("/sys-settings/profile", body)
+        await self.coordinator.async_send("put", "/sys-settings/profile", body)
         await self.coordinator.async_request_refresh()
