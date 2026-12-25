@@ -1,0 +1,88 @@
+"""Constants and helpers for the Elli / VW ID. Charger Connect (local) integration."""
+from __future__ import annotations
+
+DOMAIN = "openwallbox"
+MANUFACTURER = "Elli / VW (EVBox G5)"
+MODEL = "ID. Charger Connect (Gen 1)"
+
+DEFAULT_SCAN_INTERVAL = 60  # seconds
+REQUEST_TIMEOUT = 10        # seconds
+
+CONF_HOST = "host"
+CONF_PASSWORD = "password"
+
+# Sprach-/Einheiten-Klartext (API liefert nur code/unit)
+LANG_NAMES = {
+    "en": "English", "es": "Español", "fr": "Français", "de": "Deutsch",
+    "it": "Italiano", "nl": "Nederlands", "pt": "Português", "pl": "Polski",
+}
+UNIT_NAMES = {"C": "°C", "F": "°F"}
+
+# DIP-Schalter Gruppe B -> (max 3-phasig, max 1-phasig, Anlagen-Max).
+# Schlüssel = n1..n5 als Bitfolge "00000". An der echten Box verifiziert (2026-12-25).
+DIP_B = {
+    "00000": ("16 A", "32 A", "0 A"),
+    "10000": ("6 A", "6 A", "6 A"),
+    "01000": ("7 A", "7 A", "8 A"),
+    "11000": ("8 A", "8 A", "10 A"),
+    "00100": ("9 A", "9 A", "13 A"),
+    "10100": ("10 A", "10 A", "16 A"),
+    "01100": ("11 A", "11 A", "20 A"),
+    "11100": ("12 A", "12 A", "25 A"),
+    "00010": ("13 A", "13 A", "28 A"),
+    "10010": ("14 A", "14 A", "32 A"),
+    "01010": ("15 A", "15 A", "35 A"),
+    "11010": ("INVALID", "INVALID", "40 A"),
+    "00110": ("INVALID", "17 A", "50 A"),
+    "10110": ("INVALID", "18 A", "60 A"),
+    "01110": ("INVALID", "19 A", "63 A"),
+    "11110": ("INVALID", "20 A", "80 A"),
+    "00001": ("INVALID", "21 A", "100 A"),
+    "10001": ("INVALID", "22 A", "120 A"),
+    "01001": ("INVALID", "23 A", "140 A"),
+    "11001": ("INVALID", "24 A", "150 A"),
+    "00101": ("INVALID", "25 A", "160 A"),
+    "10101": ("INVALID", "26 A", "180 A"),
+    "01101": ("INVALID", "27 A", "200 A"),
+    "11101": ("INVALID", "28 A", "INVALID"),
+    "00011": ("INVALID", "29 A", "INVALID"),
+    "10011": ("INVALID", "30 A", "INVALID"),
+    "01011": ("INVALID", "31 A", "INVALID"),
+}
+
+
+def _dip_bits(group: dict | None) -> str:
+    """Build the 'n1..n5' bit string from a DIP group (keys n1..n5 or 1..5)."""
+    if not isinstance(group, dict):
+        return ""
+    bits = ""
+    for k in range(1, 6):
+        val = group.get(f"n{k}")
+        if val is None:
+            val = group.get(str(k))
+        bits += "1" if val else "0"
+    return bits
+
+
+def decode_max_current(dip: dict | None) -> tuple | None:
+    """Return (phase3, phase1, facility) strings for DIP group B, or None."""
+    if not isinstance(dip, dict):
+        return None
+    group_b = dip.get("GroupB") or dip.get("groupB") or dip.get("B")
+    key = _dip_bits(group_b)
+    return DIP_B.get(key)
+
+
+def parse_amp(value) -> float | None:
+    """'16 A' -> 16.0 ; 'INVALID'/None -> None ; 0.24 -> 0.24."""
+    if value is None:
+        return None
+    if isinstance(value, (int, float)):
+        return float(value)
+    text = str(value).strip()
+    if not text or text.upper() == "INVALID":
+        return None
+    try:
+        return float(text.split()[0].replace(",", "."))
+    except (ValueError, IndexError):
+        return None

@@ -1,0 +1,51 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect Elli / VW wallbox",
+        "description": "Local connection to the wallbox via its IP address and the configuration password (from the sticker).",
+        "data": {
+          "host": "IP address",
+          "password": "Configuration password"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Re-enter password",
+        "description": "Login to the wallbox ({host}) failed. Please re-enter the configuration password.",
+        "data": {
+          "password": "Configuration password"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not connect to the wallbox.",
+      "invalid_auth": "Password rejected. Note: 5 failed attempts lock the box (PUK reset needed)."
+    },
+    "abort": {
+      "already_configured": "This wallbox is already configured.",
+      "reauth_successful": "Re-authenticated."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "firmware": { "name": "Firmware" },
+      "wlan": { "name": "Wi-Fi" },
+      "eebus": { "name": "Energy manager (EEBUS)" },
+      "commboard_serial": { "name": "Com board serial" },
+      "powerboard_serial": { "name": "Power board serial" },
+      "max_current_3p": { "name": "Max. charge current (3-phase)" },
+      "max_current_1p": { "name": "Max. charge current (1-phase)" },
+      "ct_l1": { "name": "CT current L1" },
+      "ct_l2": { "name": "CT current L2" },
+      "ct_l3": { "name": "CT current L3" },
+      "cellular": { "name": "Cellular" }
+    },
+    "button": {
+      "reboot": { "name": "Reboot" }
+    },
+    "select": {
+      "language": { "name": "Language" },
+      "temperature_unit": { "name": "Temperature unit" }
+    }
+  }
+}
