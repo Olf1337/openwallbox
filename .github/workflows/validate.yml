@@ -17,6 +17,9 @@ jobs:
         uses: hacs/action@main
         with:
           category: integration
+          # 'brands' erfordert einen Eintrag im home-assistant/brands-Repo (eigener PR);
+          # für ein Custom-Repo wird der Check bewusst übersprungen.
+          ignore: brands
 
   hassfest:
     name: hassfest

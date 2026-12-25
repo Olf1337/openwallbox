@@ -1,12 +1,12 @@
 {
   "domain": "openwallbox",
   "name": "OpenWallbox — Elli / VW ID. Charger Connect (lokal)",
-  "version": "0.1.0",
+  "codeowners": [],
   "config_flow": true,
   "documentation": "https://github.com/Olf1337/openwallbox",
-  "issue_tracker": "https://github.com/Olf1337/openwallbox/issues",
-  "codeowners": [],
-  "requirements": [],
+  "integration_type": "device",
   "iot_class": "local_polling",
-  "integration_type": "device"
+  "issue_tracker": "https://github.com/Olf1337/openwallbox/issues",
+  "requirements": [],
+  "version": "0.1.0"
 }
