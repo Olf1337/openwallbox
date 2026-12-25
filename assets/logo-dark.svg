@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1469 256" width="1469" height="256" role="img" aria-label="OpenWallbox">
+<title>OpenWallbox</title>
+<g transform="scale(.5)"><rect width="512" height="512" rx="116" fill="#C6F432"/>
+<path d="M166 300V174a88 88 0 0 1 176 0v14" fill="none" stroke="#0E1F1B" stroke-width="46"/>
+<path d="M288 192a18 18 0 0 1 18-18h72a18 18 0 0 1 18 18v14a18 18 0 0 1-18 18h-4v17a9 9 0 0 1-18 0v-17h-28v17a9 9 0 0 1-18 0v-17h-4a18 18 0 0 1-18-18z" fill="#0E1F1B"/>
+<rect x="96" y="278" width="320" height="172" rx="48" fill="#0E1F1B"/>
+<path d="M270 298l-56 74h36l-9 58 57-74h-36z" fill="#C6F432" stroke="#C6F432" stroke-width="8" stroke-linejoin="round"/></g>
+<g transform="translate(316 142)"><g fill="none" stroke="#F3F7EE" stroke-width="23" stroke-linecap="round" stroke-linejoin="round"><path transform="translate(0)" d="M0 0a40 40 0 1 0 80 0a40 40 0 1 0-80 0"/><path transform="translate(122)" d="M0 0a40 40 0 1 0 80 0a40 40 0 1 0-80 0M0-40V92"/><path transform="translate(237)" d="M0 0H80A40 40 0 1 0 68.3 28.3"/><path transform="translate(357)" d="M0 40V-40M0-4a36 36 0 0 1 72 0V40"/><path transform="translate(473)" d="M0-40V10a30 30 0 0 0 60 0V-40M60 10a30 30 0 0 0 60 0V-40"/><path transform="translate(633)" d="M0 0a40 40 0 1 0 80 0a40 40 0 1 0-80 0M80-40V40"/><path transform="translate(757)" d="M0-96V40"/><path transform="translate(801)" d="M0-96V40"/><path transform="translate(845)" d="M0 0a40 40 0 1 0 80 0a40 40 0 1 0-80 0M0-96V40"/><path transform="translate(959)" d="M0 0a40 40 0 1 0 80 0a40 40 0 1 0-80 0"/><path transform="translate(1073)" d="M0-40L66 40M66-40L0 40"/></g></g>
+</svg>

@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Olf1337/openwallbox/main/assets/logo-dark.svg">
+    <img src="https://raw.githubusercontent.com/Olf1337/openwallbox/main/assets/logo-light.svg" alt="OpenWallbox" width="560">
+  </picture>
+</p>
+
 # OpenWallbox — HA-Integration für die Elli / VW ID. Charger Connect (lokal)
 
 Lokale HA-Integration für die Elli / VW ID. Charger Connect (Gen 1, EVBox G5).
@@ -20,7 +27,8 @@ hacs.json
 LICENSE
 README.md
 .github/workflows/validate.yml      # HACS-Action + hassfest
-custom_components/openwallbox/      # die Integration
+custom_components/openwallbox/      # die Integration (brand/ = Icon/Logo für HA ab 2026.3)
+assets/                             # Logo-Quellen (SVG) + Social Preview
 ```
 
 ## Vor dem Veröffentlichen (einmalig)

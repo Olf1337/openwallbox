@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="OpenWallbox">
+<title>OpenWallbox</title>
+<rect width="512" height="512" rx="116" fill="#C6F432"/>
+<path d="M166 300V174a88 88 0 0 1 176 0v14" fill="none" stroke="#0E1F1B" stroke-width="46"/>
+<path d="M288 192a18 18 0 0 1 18-18h72a18 18 0 0 1 18 18v14a18 18 0 0 1-18 18h-4v17a9 9 0 0 1-18 0v-17h-28v17a9 9 0 0 1-18 0v-17h-4a18 18 0 0 1-18-18z" fill="#0E1F1B"/>
+<rect x="96" y="278" width="320" height="172" rx="48" fill="#0E1F1B"/>
+<path d="M270 298l-56 74h36l-9 58 57-74h-36z" fill="#C6F432" stroke="#C6F432" stroke-width="8" stroke-linejoin="round"/>
+</svg>
