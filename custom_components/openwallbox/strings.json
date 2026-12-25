@@ -5,6 +5,7 @@
         "title": "Connect Elli / VW wallbox",
         "description": "Local connection to the wallbox via its IP address and the configuration password (from the sticker).",
         "data": {
+          "name": "Name",
           "host": "IP address",
           "password": "Configuration password"
         }
@@ -24,6 +25,19 @@
     "abort": {
       "already_configured": "This wallbox is already configured.",
       "reauth_successful": "Re-authenticated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Link live charging values",
+        "description": "The wallbox has no local live charging values. Pick sensors of another integration, e.g. EVCC, and the Wallbox page shows them for this wallbox. All fields are optional.",
+        "data": {
+          "charge_power": "Charging power",
+          "vehicle_soc": "Vehicle state of charge",
+          "session_energy": "Charged energy (session)"
+        }
+      }
     }
   },
   "entity": {

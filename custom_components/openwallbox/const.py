@@ -10,6 +10,15 @@ REQUEST_TIMEOUT = 10        # seconds
 
 CONF_HOST = "host"
 CONF_PASSWORD = "password"
+CONF_NAME = "name"
+DEFAULT_NAME = "Wallbox"
+
+# Options: sensors of other integrations (e.g. EVCC) shown on the page, because the
+# wallbox itself has no local endpoint for live charging values.
+CONF_CHARGE_POWER = "charge_power"
+CONF_VEHICLE_SOC = "vehicle_soc"
+CONF_SESSION_ENERGY = "session_energy"
+LINKED_SENSORS = (CONF_CHARGE_POWER, CONF_VEHICLE_SOC, CONF_SESSION_ENERGY)
 
 # Sprach-/Einheiten-Klartext (API liefert nur code/unit)
 LANG_NAMES = {

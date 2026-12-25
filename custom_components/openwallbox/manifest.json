@@ -1,6 +1,11 @@
 {
   "domain": "openwallbox",
   "name": "OpenWallbox — Elli / VW ID. Charger Connect (lokal)",
+  "after_dependencies": [
+    "frontend",
+    "http",
+    "panel_custom"
+  ],
   "codeowners": [],
   "config_flow": true,
   "documentation": "https://github.com/Olf1337/openwallbox",

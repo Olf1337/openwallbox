@@ -13,20 +13,32 @@ Lokale Home-Assistant-Integration für den **Elli / VW ID. Charger Connect** (Ge
 Sie nutzt die eigene `/api/v1` der Wallbox in deinem Netzwerk. Kein Flashen, kein Root, kein
 Exploit.
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Olf1337/openwallbox/main/docs/page-relief.png" width="49%" alt="Seite Wallbox, Design Relief">
+  <img src="https://raw.githubusercontent.com/Olf1337/openwallbox/main/docs/page-desk.png" width="49%" alt="Seite Wallbox, Design Leitstand">
+</p>
+<p align="center"><sub>Aufnahmen mit Beispieldaten.</sub></p>
+
 ## Funktionen
 
+- **Eigene Seite „Wallbox“** in der Seitenleiste, für Handy, Tablet und Desktop: alle Wallboxen auf
+  einen Blick, Live-Schaubild, Verlauf der CT-Ströme, Einstellungen. Drei Designs (Relief, Leitstand,
+  Kachelwand), hell und dunkel
+- **Mehrere Wallboxen**, jede mit eigenem Namen, eigener Adresse und eigenem Passwort
 - **Sensoren:** Firmware-Version, WLAN (SSID/Status), gekoppelter Energiemanager (EEBUS),
   Seriennummern von Com- und Power-Board, maximaler Ladestrom 3- und 1-phasig (aus den
   DIP-Schaltern dekodiert), CT-Strom pro Phase (L1/L2/L3), Mobilfunk-Status
 - **Button:** Neustart
 - **Auswahlfelder:** Sprache, Temperatureinheit
 
-Einen lokalen Endpunkt für den Live-Ladestatus hat die Wallbox nicht. Ladeleistung und
-Ladestand liefert die [EVCC](https://evcc.io)-Integration; OpenWallbox läuft daneben.
+Einen lokalen Endpunkt für den Live-Ladestatus hat die Wallbox nicht. Liefert
+eine andere Integration wie [EVCC](https://evcc.io) die Werte, verknüpfe deren Sensoren: Einstellungen →
+Geräte & Dienste → OpenWallbox → **Konfigurieren** bei der Wallbox. Die Seite zeigt dann Ladeleistung,
+Ladestand und geladene Energie.
 
 ## Voraussetzungen
 
-- Home Assistant 2024.11 oder neuer (das Icon der Integration erscheint ab 2026.3)
+- Home Assistant 2024.12 oder neuer (das Icon der Integration erscheint ab 2026.3)
 - IP-Adresse der Wallbox
 - Konfigurationspasswort vom Aufkleber
 
@@ -44,7 +56,7 @@ Home Assistant neu starten.
 ## Einrichten
 
 Einstellungen → Geräte & Dienste → **Integration hinzufügen** → **OpenWallbox**, dann
-IP-Adresse und Konfigurationspasswort eingeben.
+Name, IP-Adresse und Konfigurationspasswort eingeben. Für jede weitere Wallbox wiederholen.
 
 > [!WARNING]
 > Fünf fehlgeschlagene Logins sperren die Wallbox, zum Entsperren brauchst du die PUK. Lehnt

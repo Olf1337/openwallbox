@@ -12,21 +12,32 @@
 Local Home Assistant integration for the **Elli / VW ID. Charger Connect** (Gen 1, EVBox G5).
 It talks to the wallbox's own `/api/v1` on your network. No flashing, no root, no exploit.
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Olf1337/openwallbox/main/docs/page-relief.png" width="49%" alt="Wallbox page, look Relief">
+  <img src="https://raw.githubusercontent.com/Olf1337/openwallbox/main/docs/page-desk.png" width="49%" alt="Wallbox page, look Control desk">
+</p>
+<p align="center"><sub>Screenshots with sample data.</sub></p>
+
 ## Features
 
+- **Its own page “Wallbox”** in the sidebar, for phone, tablet and desktop: all wallboxes at a glance,
+  a live diagram, history of the CT currents, settings. Three looks (Relief, Control desk, Tile wall),
+  light and dark
+- **Several wallboxes**, each with its own name, address and password
 - **Sensors:** firmware version, Wi-Fi (SSID/status), paired energy manager (EEBUS), com and
   power board serial numbers, maximum charge current for 3-phase and 1-phase charging (decoded
   from the DIP switches), CT current per phase (L1/L2/L3), cellular status
 - **Button:** reboot
 - **Selects:** language, temperature unit
 
-The wallbox has no local endpoint for live charging status. Use the
-[EVCC](https://evcc.io) integration for charging power and state of charge; OpenWallbox runs
-alongside it.
+The wallbox has no local endpoint for live charging status. If another
+integration such as [EVCC](https://evcc.io) provides them, link its sensors: Settings → Devices &
+services → OpenWallbox → **Configure** on the wallbox. The page then shows charging power, state of
+charge and charged energy.
 
 ## Requirements
 
-- Home Assistant 2024.11 or newer (the integration's icon shows from 2026.3)
+- Home Assistant 2024.12 or newer (the integration's icon shows from 2026.3)
 - The wallbox's IP address
 - The configuration password from the sticker
 
@@ -43,8 +54,8 @@ Home Assistant.
 
 ## Setup
 
-Go to Settings → Devices & services → **Add integration** → **OpenWallbox**, then enter the IP
-address and the configuration password.
+Go to Settings → Devices & services → **Add integration** → **OpenWallbox**, then enter a name,
+the IP address and the configuration password. Repeat this for every further wallbox.
 
 > [!WARNING]
 > Five failed logins lock the wallbox, and unlocking it needs the PUK. If the wallbox rejects

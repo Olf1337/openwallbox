@@ -5,6 +5,7 @@
         "title": "Elli / VW Wallbox verbinden",
         "description": "Lokale Verbindung zur Wallbox über ihre IP-Adresse und das Konfigurationspasswort (vom Aufkleber).",
         "data": {
+          "name": "Name",
           "host": "IP-Adresse",
           "password": "Konfigurationspasswort"
         }
@@ -24,6 +25,19 @@
     "abort": {
       "already_configured": "Diese Wallbox ist bereits eingerichtet.",
       "reauth_successful": "Neu angemeldet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Live-Ladewerte verknüpfen",
+        "description": "Die Wallbox liefert lokal keine Live-Ladewerte. Wähle Sensoren einer anderen Integration, z. B. EVCC; die Seite „Wallbox“ zeigt sie bei dieser Wallbox an. Alle Felder sind optional.",
+        "data": {
+          "charge_power": "Ladeleistung",
+          "vehicle_soc": "Ladestand des Autos",
+          "session_energy": "Geladene Energie (Ladevorgang)"
+        }
+      }
     }
   },
   "entity": {

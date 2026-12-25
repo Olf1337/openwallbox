@@ -38,10 +38,11 @@ async def test_sensor_states(hass, box, entry):
 async def test_user_flow(hass, box):
     flow = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
     result = await hass.config_entries.flow.async_configure(
-        flow["flow_id"], {"host": HOST, "password": "secret"}
+        flow["flow_id"], {"name": "Garage", "host": HOST, "password": "secret"}
     )
     await hass.async_block_till_done()
     assert result["type"] == "create_entry"
+    assert result["title"] == "Garage"
     assert result["result"].unique_id == "COMM1"
 
 

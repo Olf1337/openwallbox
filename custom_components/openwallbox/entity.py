@@ -4,7 +4,7 @@ from __future__ import annotations
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import DOMAIN, MANUFACTURER, MODEL
+from .const import CONF_NAME, DEFAULT_NAME, DOMAIN, MANUFACTURER, MODEL
 from .coordinator import ElliCoordinator
 
 
@@ -22,7 +22,7 @@ class ElliEntity(CoordinatorEntity[ElliCoordinator]):
             identifiers={(DOMAIN, coordinator.serial)},
             manufacturer=MANUFACTURER,
             model=MODEL,
-            name="Wallbox",
+            name=coordinator.entry.data.get(CONF_NAME) or DEFAULT_NAME,
             serial_number=info.get("commboard_serial_number"),
             sw_version=software.get("version"),
             configuration_url=f"https://{coordinator.entry.data.get('host')}",
