@@ -2,6 +2,7 @@
 from unittest.mock import AsyncMock, Mock
 
 import pytest
+from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL, UrlManager
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.helpers import device_registry as dr
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -42,6 +43,7 @@ def web(hass):
     """Pretend that the web interface runs."""
     hass.config.components.add("frontend")
     hass.http = Mock(async_register_static_paths=AsyncMock())
+    hass.data[DATA_EXTRA_MODULE_URL] = UrlManager(lambda change, url: None, [])
     return hass.http
 
 
@@ -119,6 +121,8 @@ async def test_one_page_for_all_wallboxes(hass, box2, entry, entry2, web):
     assert set(panel.config["boxes"]) == {entry.entry_id, entry2.entry_id}
     assert "password" not in str(panel.config) and HOST not in str(panel.config)
     web.async_register_static_paths.assert_awaited_once()
+    [card] = hass.data[DATA_EXTRA_MODULE_URL].urls  # the dashboard card, once for both
+    assert card.startswith("/openwallbox_static/openwallbox-card.js?v=")
 
     await hass.config_entries.async_remove(entry.entry_id)
     await hass.async_block_till_done()
@@ -127,6 +131,7 @@ async def test_one_page_for_all_wallboxes(hass, box2, entry, entry2, web):
     await hass.config_entries.async_remove(entry2.entry_id)
     await hass.async_block_till_done()
     assert PANEL_PATH not in hass.data[PANELS]
+    assert not hass.data[DATA_EXTRA_MODULE_URL].urls
 
 
 async def test_reload_does_not_restart_the_page(hass, box, entry, web):

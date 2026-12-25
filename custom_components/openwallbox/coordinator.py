@@ -2,12 +2,13 @@
 from __future__ import annotations
 
 import logging
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.util import dt as dt_util
 
 from .api import ElliAuthError, ElliClient, ElliError
 from .const import DEFAULT_SCAN_INTERVAL, DOMAIN
@@ -30,6 +31,9 @@ class ElliCoordinator(DataUpdateCoordinator[dict]):
         # Static lists (don't change) — fetched once, then cached.
         self.languages: list[dict] = []
         self.temp_units: list[dict] = []
+        # For the diagnostics: endpoints without an answer in the last poll, and when it last worked.
+        self.failed: dict[str, str] = {}
+        self.last_success: datetime | None = None
 
     async def _async_get(self, path: str):
         """GET that tolerates missing endpoints (404 -> None)."""
@@ -39,9 +43,11 @@ class ElliCoordinator(DataUpdateCoordinator[dict]):
             raise
         except ElliError as err:
             _LOGGER.debug("Optional endpoint %s failed: %s", path, err)
+            self.failed[path] = str(err)
             return None
 
     async def _async_update_data(self) -> dict:
+        self.failed = {}
         try:
             # Core: identity must succeed.
             sysinfo = await self.client.get("/sys-information")
@@ -71,6 +77,7 @@ class ElliCoordinator(DataUpdateCoordinator[dict]):
 
         if not isinstance(data["sysinfo"], dict):
             raise UpdateFailed("No system information from wallbox")
+        self.last_success = dt_util.utcnow()
         return data
 
     async def async_send(self, method: str, path: str, json: dict | None = None) -> None:

@@ -1,4 +1,5 @@
-"""The "Wallbox" page in the sidebar (frontend/openwallbox-panel.js): one page for all configured wallboxes.
+"""The "Wallbox" page in the sidebar (frontend/openwallbox-panel.js): one page for all configured wallboxes, and the card
+for dashboards (frontend/openwallbox-card.js).
 
 The page finds the wallboxes and their entities in Home Assistant's own registries, so renamed entities and newly added
 wallboxes show up by themselves. Its configuration only carries what the registries do not know: the linked sensors.
@@ -16,14 +17,16 @@ from .const import DOMAIN, LINKED_SENSORS
 
 PANEL_PATH = "openwallbox"
 COMPONENT = "openwallbox-panel"
+CARD = "openwallbox-card"
 STATIC_URL = "/openwallbox_static"
 FRONTEND_DIR = Path(__file__).parent / "frontend"
 _STATIC = f"{DOMAIN}_panel_static"
 _CONFIG = f"{DOMAIN}_panel_config"
+_CARD = f"{DOMAIN}_card_url"
 
 
-def _fingerprint() -> str:
-    return hashlib.sha256((FRONTEND_DIR / f"{COMPONENT}.js").read_bytes()).hexdigest()[:10]
+def _fingerprint(name: str) -> str:
+    return hashlib.sha256((FRONTEND_DIR / f"{name}.js").read_bytes()).hexdigest()[:10]
 
 
 def _boxes(hass: HomeAssistant) -> dict[str, dict[str, Any]]:
@@ -48,9 +51,15 @@ async def async_update_panel(hass: HomeAssistant) -> None:
         )
     version = (await async_get_integration(hass, DOMAIN)).version
     # The fingerprint makes browsers load the new script after an update.
-    build = f"{version}-{await hass.async_add_executor_job(_fingerprint)}"
+    build = f"{version}-{await hass.async_add_executor_job(_fingerprint, COMPONENT)}"
+    card = f"{STATIC_URL}/{CARD}.js?v={version}-{await hass.async_add_executor_job(_fingerprint, CARD)}"
 
     # No await from here on: wallboxes set up in parallel must not register twice.
+    if hass.data.get(_CARD) != card:  # loaded on every page of Home Assistant, so dashboards know the card
+        if old := hass.data.get(_CARD):
+            frontend.remove_extra_js_url(hass, old)
+        frontend.add_extra_js_url(hass, card)
+        hass.data[_CARD] = card
     config = {"boxes": _boxes(hass), "version": str(version)}
     if hass.data.get(_CONFIG) == config:
         return  # registering again would restart a page that is open
@@ -69,9 +78,11 @@ async def async_update_panel(hass: HomeAssistant) -> None:
 
 
 def async_remove_panel(hass: HomeAssistant) -> None:
-    """Take the page out of the sidebar."""
+    """Take the page out of the sidebar and the card out of the dashboards."""
     if hass.data.pop(_CONFIG, None) is None:
         return
     from homeassistant.components import frontend
 
     frontend.async_remove_panel(hass, PANEL_PATH, warn_if_unknown=False)
+    if card := hass.data.pop(_CARD, None):
+        frontend.remove_extra_js_url(hass, card)

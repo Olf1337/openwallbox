@@ -22,6 +22,7 @@ Exploit.
 
 - **Eigene Seite „Wallbox“** in der Seitenleiste, für Handy, Tablet und Desktop: alle Wallboxen auf
   einen Blick, Phasenströme live, Ladestand, Verlauf, Einstellungen. Hell und dunkel, vier Akzentfarben
+- **Karte fürs Dashboard:** Status, Ladestand und Ladeleistung einer oder aller Wallboxen
 - **Mehrere Wallboxen**, jede mit eigenem Namen, eigener Adresse und eigenem Passwort
 - **Sensoren:** Firmware-Version, WLAN (SSID/Status), gekoppelter Energiemanager (EEBUS),
   Seriennummern von Com- und Power-Board, maximaler Ladestrom 3- und 1-phasig (aus den
@@ -62,11 +63,38 @@ Name, IP-Adresse und Konfigurationspasswort eingeben. Für jede weitere Wallbox 
 > Jedes eingegebene Passwort und jeder Neustart oder jedes Neuladen mit falschem Passwort zählt
 > trotzdem als ein Versuch.
 
+## Dashboard-Karte
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Olf1337/openwallbox/main/docs/card.png" width="100%" alt="Die Dashboard-Karte in ihren Varianten, hell und dunkel">
+</p>
+
+Dashboard bearbeiten → **Karte hinzufügen** → **Wallbox**. Die Integration bringt die Karte mit, eine
+Ressource musst du nicht eintragen. Fehlt sie direkt nach dem Update, lade die Seite im Browser neu.
+
+Im Karteneditor wählst du eine Wallbox, alle zusammen oder automatisch die, die gerade lädt, dazu die Größe und die
+Werte. Ladestand, Ladeleistung und geladene Energie erscheinen, sobald ihre Sensoren verknüpft sind. Die
+Akzentfarbe kommt von der Seite „Wallbox“. Ein Tipp auf die Karte öffnet diese Seite, ein Tipp auf einen Wert dessen Verlauf.
+
+```yaml
+type: custom:openwallbox-card
+wallbox: auto       # auto, all oder die Geräte-ID einer Wallbox
+size: normal        # normal oder compact
+show: [soc, phases, energy, max]
+```
+
 ## Gut zu wissen
 
 - Die Wallbox nutzt ein selbstsigniertes Zertifikat, die Integration prüft es daher nicht.
 - Die Werte werden alle 60 Sekunden aktualisiert.
 - Einen Button für den Werksreset gibt es bewusst nicht: Er wäre zu leicht aus Versehen gedrückt.
+
+## Fehler melden
+
+Bitte im [Issue-Tracker](https://github.com/Olf1337/openwallbox/issues), am besten mit Diagnosedatei: auf der Seite
+„Wallbox“ unter Einstellungen → Diagnose → **Herunterladen**, oder unter Einstellungen → Geräte & Dienste →
+OpenWallbox → ⋮ → **Diagnose herunterladen**. Passwort, Adressen, WLAN-Name und Seriennummern werden vorher entfernt.
+Sieh die Datei trotzdem kurz durch, bevor du sie veröffentlichst.
 
 ## Entwicklung
 
@@ -76,8 +104,6 @@ Die Tests brauchen Python 3.13:
 pip install -r requirements_test.txt
 pytest
 ```
-
-Fehler bitte im [Issue-Tracker](https://github.com/Olf1337/openwallbox/issues) melden.
 
 ## Lizenz
 
@@ -90,8 +116,8 @@ Fehler bitte im [Issue-Tracker](https://github.com/Olf1337/openwallbox/issues) m
 OpenWallbox is a local Home Assistant integration for the **Elli / VW ID. Charger Connect** (Gen 1,
 EVBox G5). It talks to the wallbox's own API on your network. No flashing, no root, no exploit.
 
-- **What you get:** a “Wallbox” page in the sidebar (English or German), support for several
-  wallboxes, sensors for firmware, Wi-Fi, energy manager, maximum charge current and CT current per
+- **What you get:** a “Wallbox” page in the sidebar and a dashboard card (**Add card** → **Wallbox**), both in
+  English or German, support for several wallboxes, sensors for firmware, Wi-Fi, energy manager, maximum charge current and CT current per
   phase, a reboot button, and selects for language and temperature unit.
 - **Live charging values:** the wallbox does not offer them locally. You can link sensors from another
   integration such as [EVCC](https://evcc.io) under Settings → Devices & services → OpenWallbox →
@@ -106,4 +132,5 @@ EVBox G5). It talks to the wallbox's own API on your network. No flashing, no ro
 > Five failed logins lock the wallbox, and unlocking it needs the PUK. Every password you enter, and
 > every restart or reload with a wrong password, counts as one attempt.
 
-Bug reports in English are welcome in the [issue tracker](https://github.com/Olf1337/openwallbox/issues).
+Bug reports in English are welcome in the [issue tracker](https://github.com/Olf1337/openwallbox/issues), ideally with the
+diagnostics file (“Wallbox” page → Settings → Diagnostics). Password, addresses, Wi-Fi name and serial numbers are removed.

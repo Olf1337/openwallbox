@@ -45,6 +45,11 @@ class ElliClient:
         # Serialises login/refresh so parallel requests cannot each send a login.
         self._auth_lock = asyncio.Lock()
 
+    @property
+    def login_rejected(self) -> bool:
+        """The wallbox refused the password; no further login is sent."""
+        return self._login_rejected
+
     # ---------- auth ----------
     async def _login(self) -> None:
         """Full login with the password. Raises ElliAuthError on rejection."""

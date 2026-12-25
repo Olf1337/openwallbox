@@ -41,4 +41,4 @@ jobs:
           cache-dependency-path: requirements_test.txt
       - run: pip install -r requirements_test.txt
       - run: pytest
-      - run: node --check custom_components/openwallbox/frontend/openwallbox-panel.js
+      - run: node --check custom_components/openwallbox/frontend/openwallbox-panel.js && node --check custom_components/openwallbox/frontend/openwallbox-card.js
