@@ -9,6 +9,7 @@ another. Reauth reloads the config entry, which creates a fresh client.
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import time
 
@@ -20,6 +21,7 @@ _LOGGER = logging.getLogger(__name__)
 
 # Refresh the access token a bit before its real (~5 min) expiry.
 _ACCESS_TTL = 240
+PASSWORD_TIMEOUT = 30
 
 
 class ElliError(Exception):
@@ -173,6 +175,56 @@ class ElliClient:
         except (aiohttp.ClientError, asyncio.TimeoutError, ValueError):
             return False
         return isinstance(info, dict) and info.get("commboard_serial_number") == serial
+
+    async def async_change_password(self, new: str) -> None:
+        """Set another password. Sent once only: a repeated one would hold an old password that is no longer right."""
+        token = await self._ensure_token()
+        async with self._auth_lock:  # no login may go out with the old password meanwhile
+            try:
+                async with asyncio.timeout(PASSWORD_TIMEOUT):
+                    resp = await self._session.put(
+                        f"{self._base}/auth/password",
+                        json={"old_password": self._password, "new_password": new},
+                        headers={"Authorization": f"Bearer {token}"},
+                    )
+            except (aiohttp.ClientError, asyncio.TimeoutError) as err:
+                raise ElliConnectionError("No answer to the new password") from err
+            if resp.status >= 400:
+                raise ElliError(f"New password refused (HTTP {resp.status})")
+            self._password = new
+
+    async def async_password_is(self, password: str) -> bool:
+        """Whether the wallbox takes this password, with one login. If so, it is used from now on."""
+        async with self._auth_lock:
+            try:
+                async with asyncio.timeout(REQUEST_TIMEOUT):
+                    resp = await self._session.post(f"{self._base}/auth/login", json={"password": password})
+                data = await resp.json(content_type=None) if resp.status < 400 else None
+            except (aiohttp.ClientError, asyncio.TimeoutError, ValueError) as err:
+                raise ElliConnectionError("Login request failed") from err
+            if resp.status >= 500:
+                raise ElliConnectionError(f"Login failed (HTTP {resp.status})")
+            if data is None:
+                return False
+            self._apply_tokens(data)
+            self._password = password
+            return True
+
+    async def async_probe(self, path: str) -> dict:
+        """What an endpoint nobody has seen yet answers. Reads only and never logs in, so it costs no attempt."""
+        if not self._access or time.monotonic() >= self._access_exp:
+            return {"path": path, "status": None}
+        try:
+            async with asyncio.timeout(REQUEST_TIMEOUT):
+                resp = await self._session.get(f"{self._base}{path}", headers={"Authorization": f"Bearer {self._access}"})
+                text = await resp.text() if resp.status == 200 else ""
+        except (aiohttp.ClientError, asyncio.TimeoutError, UnicodeDecodeError):
+            return {"path": path, "status": "no answer"}
+        try:
+            answer = json.loads(text) if text else None
+        except ValueError:
+            answer = text
+        return {"path": path, "status": resp.status, "answer": answer}
 
     async def async_validate(self) -> dict:
         """Used by the config flow: login + fetch identifying system info."""

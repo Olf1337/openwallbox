@@ -10,11 +10,13 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from custom_components.openwallbox.const import DOMAIN, LINKED
 from custom_components.openwallbox.diagnostics import (
     _clean,
+    _PROBES,
     _is_personal,
+    _shape,
     async_get_config_entry_diagnostics,
 )
 
-from .conftest import BASE, HOST, RESPONSES, count
+from .conftest import BASE, HOST, RESPONSES, count, no_probes
 
 PERSONAL = {
     "/sys-information": {"commboard_serial_number": "COMM12345", "powerboard_serial_number": "POWER6789"},
@@ -45,6 +47,7 @@ def private_box(aioclient_mock):
             aioclient_mock.get(f"{BASE}{path}", status=500)
         else:
             aioclient_mock.get(f"{BASE}{path}", json=body)
+    no_probes(aioclient_mock)
     return aioclient_mock
 
 
@@ -70,7 +73,9 @@ async def test_download_without_personal_data(hass, hass_client, private_box, pr
     response = await client.get(f"/api/diagnostics/config_entry/{private_entry.entry_id}")
     assert response.status == 200
     text = await response.text()
-    assert len(private_box.mock_calls) == before  # nothing is sent to the wallbox
+    sent = private_box.mock_calls[before:]  # it only reads, and never logs in
+    assert {call[0] for call in sent} == {"GET"} and [p for p in _PROBES if count(private_box, p) != 1] == []
+    assert len(sent) == len(_PROBES)
 
     data = json.loads(text)["data"]
     dump = json.dumps(data, ensure_ascii=False)
@@ -140,3 +145,17 @@ def test_ordinary_fields(key):
 def test_values_that_only_look_like_addresses_stay():
     for text in ("12:30:45", "2026-12-25T22:17:43Z", "16 A", "1.14.2", "HTTP 500"):
         assert _clean(text, []) == text
+
+
+def test_unknown_answers_show_no_card_ids():
+    answer = {"enabled": True, "mode": 2, "cards": [{"uid": "04A2B3C4", "nr": 1234567}], "04A2B3C4D5": None}
+    assert _shape(answer) == {"enabled": True, "mode": 2, "cards": [{"uid": "<str>", "nr": "<int>"}], "<id>": None}
+
+
+async def test_probes_find_the_sleep_mode(hass, box, entry):
+    box._mocks = [m for m in box._mocks if "deep-sleep" not in str(m._url)]
+    box.get(f"{BASE}/sys-settings/power/deep-sleep", json={"status": "disabled"})
+    await hass.config_entries.async_setup(entry.entry_id)
+    probes = (await async_get_config_entry_diagnostics(hass, entry))["probes"]
+    assert probes[0] == {"path": "/sys-settings/power/deep-sleep", "status": 200, "answer": {"status": "disabled"}}
+    assert {p["status"] for p in probes[1:]} == {404}

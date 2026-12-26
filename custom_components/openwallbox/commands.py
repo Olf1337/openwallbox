@@ -1,5 +1,5 @@
 """What the "Wallbox" page needs to set up a wallbox, as WebSocket commands for admins: Wi-Fi, LAN, mobile
-network, hotspot, load management, energy manager and the entities with its charging values.
+network, hotspot, load management, password, energy manager, the entities with its charging values, the charging log and notifications.
 
 The requests to the wallbox are the ones the wallbox's own web interface sends (read from its script, firmware 3.9.0). They use the
 running connection, so they cost no login.
@@ -20,9 +20,10 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 
 from .api import ElliAuthError, ElliConnectionError, ElliError
-from .const import CONF_HOST, DOMAIN, LINKED, fits, load_management
+from .const import CONF_HOST, CONF_NOTIFY, CONF_PASSWORD, DOMAIN, LINKED, fits, load_management
 from .coordinator import ElliCoordinator, _ip_settings
 from .panel import async_update_panel
+from .watch import KINDS, BoxWatch, get_watch
 
 SLOW_TIMEOUT = 30  # seconds, for searching and pairing
 WIFI_WAIT = 60  # seconds the wallbox gets to appear in the new network
@@ -30,6 +31,7 @@ WIFI_CHECK = 5  # seconds between two looks
 
 CELLULAR_WAIT = 45  # seconds, as the web interface gives it
 COILS_WAIT = 10
+PASSWORD_WAIT = 5
 
 WIFI = "/interfaces/wifi/client"
 LAN = "/interfaces/ethernet/profile"
@@ -374,6 +376,29 @@ async def coils(hass: HomeAssistant, coordinator: ElliCoordinator, msg: dict[str
     return {"outcome": "done" if done else "unconfirmed"}
 
 
+# ---------- password ----------
+@_command("password", {vol.Required("new_password"): str})
+async def password(hass: HomeAssistant, coordinator: ElliCoordinator, msg: dict[str, Any]) -> dict[str, Any]:
+    """Change the password of the wallbox, and the one Home Assistant uses with it."""
+    new, client, entry = msg["new_password"], coordinator.client, coordinator.entry
+    if not 8 <= len(new) <= 254:
+        return {"errors": {"new_password": "short_password"}}
+    if new == entry.data[CONF_PASSWORD]:
+        return {"errors": {"new_password": "same_password"}}
+    try:
+        await client.async_change_password(new)
+    except ElliConnectionError as err:
+        # It may have been changed nevertheless. One login tells, a wrong one would cost one of five attempts.
+        await asyncio.sleep(PASSWORD_WAIT)
+        try:
+            if not await client.async_password_is(new):
+                raise CommandError("refused") from err
+        except ElliConnectionError as again:
+            raise CommandError("password_unsure") from again
+    hass.config_entries.async_update_entry(entry, data={**entry.data, CONF_PASSWORD: new})
+    return {"outcome": "done"}
+
+
 # ---------- energy manager ----------
 def _device(row: dict) -> dict[str, Any]:
     """What the page shows of a device."""
@@ -459,10 +484,75 @@ async def link(hass: HomeAssistant, connection: websocket_api.ActiveConnection, 
     connection.send_result(msg["id"], {"errors": errors})
 
 
+# ---------- charging log and notifications ----------
+def _watch_command(name: str, fields: dict[Any, Any] | None = None, admin: bool = True) -> Callable:
+    """A command that also works while the wallbox is offline."""
+    def wrap(handler: Callable[[HomeAssistant, BoxWatch, dict[str, Any]], Awaitable[dict[str, Any]]]) -> Callable:
+        @websocket_api.websocket_command(
+            {vol.Required("type"): f"{DOMAIN}/{name}", vol.Required("entry_id"): str, **(fields or {})}
+        )
+        @websocket_api.async_response
+        async def run(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+            if (watch := get_watch(hass, msg["entry_id"])) is None:
+                connection.send_error(msg["id"], "not_found", "Unknown wallbox")
+                return
+            connection.send_result(msg["id"], await handler(hass, watch, msg))
+        return websocket_api.require_admin(run) if admin else run
+    return wrap
+
+
+@_watch_command("log", admin=False)
+async def log(hass: HomeAssistant, watch: BoxWatch, msg: dict[str, Any]) -> dict[str, Any]:
+    """The charging sessions, the oldest first, and the one going on."""
+    return {**{key: watch.data[key] for key in ("sessions", "open", "price")}, "currency": hass.config.currency}
+
+
+@_watch_command("log/price", {vol.Required("price"): vol.Any(None, vol.All(vol.Coerce(float), vol.Range(0, 100)))})
+async def log_price(hass: HomeAssistant, watch: BoxWatch, msg: dict[str, Any]) -> dict[str, Any]:
+    """Set the price per kWh, or none."""
+    watch.set_price(msg["price"])
+    return {}
+
+
+@_watch_command("log/delete", {vol.Required("start"): int})
+async def log_delete(hass: HomeAssistant, watch: BoxWatch, msg: dict[str, Any]) -> dict[str, Any]:
+    """Delete one session."""
+    return {"deleted": watch.delete(msg["start"])}
+
+
+@_watch_command("notify")
+async def notify(hass: HomeAssistant, watch: BoxWatch, msg: dict[str, Any]) -> dict[str, Any]:
+    """What the user wants to hear, and the devices to choose from."""
+    chosen = watch.entry.options.get(CONF_NOTIFY) or {}
+    own = {"send_message", "persistent_notification"}  # not a device
+    return {
+        **{kind: bool(chosen.get(kind)) for kind in KINDS}, "to": chosen.get("to") or "",
+        "devices": sorted(name for name in hass.services.async_services_for_domain("notify") if name not in own),
+    }
+
+
+NOTIFY_TO = {vol.Required("to"): str}
+
+
+@_watch_command("notify/save", {**{vol.Required(kind): bool for kind in KINDS}, **NOTIFY_TO})
+async def notify_save(hass: HomeAssistant, watch: BoxWatch, msg: dict[str, Any]) -> dict[str, Any]:
+    """Save the choice."""
+    chosen = {name: msg[name] for name in (*KINDS, "to")}
+    hass.config_entries.async_update_entry(watch.entry, options={**watch.entry.options, CONF_NOTIFY: chosen})
+    return {}
+
+
+@_watch_command("notify/test", NOTIFY_TO)
+async def notify_test(hass: HomeAssistant, watch: BoxWatch, msg: dict[str, Any]) -> dict[str, Any]:
+    """Send one to try it."""
+    return {"sent": await watch.async_send("test", msg["to"])}
+
+
 @callback
 def async_register(hass: HomeAssistant) -> None:
     for command in (
         wifi_scan, wifi_connect, lan_connect, cellular, hotspot_close, coils,
         eebus_status, eebus_devices, eebus_pair, eebus_unpair, link,
+        password, log, log_price, log_delete, notify, notify_save, notify_test,
     ):
         websocket_api.async_register_command(hass, command)

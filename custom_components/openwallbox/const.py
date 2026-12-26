@@ -34,6 +34,7 @@ LINKED = {
 # Option: measuring coils (CT) are connected. Without them the wallbox still reports currents, but always the same idle
 # values. True shows the phases, False removes their sensors. Missing (set up before 0.4.0): the page hides the phases,
 # the sensors stay until the user decides.
+CONF_NOTIFY = "notify"  # options: done, offline, dip, and to: the notify service, or empty for Home Assistant itself
 CONF_CT_COILS = "ct_coils"
 PHASE_SENSORS = ("ct_l1", "ct_l2", "ct_l3")
 

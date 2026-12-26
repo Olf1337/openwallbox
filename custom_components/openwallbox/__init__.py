@@ -13,6 +13,7 @@ from .api import ElliClient
 from .const import CONF_CT_COILS, CONF_HOST, CONF_PASSWORD, DOMAIN, PHASE_SENSORS
 from .coordinator import ElliCoordinator
 from .panel import async_remove_panel, async_update_panel
+from .watch import async_start_watch, async_stop_watch
 
 PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BUTTON, Platform.SELECT]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
@@ -29,6 +30,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # First, so the page is there (and says "offline") when the wallbox does not answer.
     await async_update_panel(hass)
     entry.async_on_unload(entry.add_update_listener(_async_options_changed))
+
+    await async_start_watch(hass, entry)  # before the wallbox is asked, so it also notices one that is offline
 
     # Dedicated session: the device uses a self-signed certificate.
     session = async_create_clientsession(hass, verify_ssl=False)
@@ -47,11 +50,13 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unload_ok:
         hass.data[DOMAIN].pop(entry.entry_id, None)
+        await async_stop_watch(hass, entry)
     return unload_ok
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """A wallbox was deleted: refresh the page, or remove it with the last one."""
+    """A wallbox was deleted, and its log with it: refresh the page, or remove it with the last one."""
+    await async_stop_watch(hass, entry, remove=True)
     if hass.config_entries.async_entries(DOMAIN):
         await async_update_panel(hass)
     else:

@@ -61,7 +61,7 @@ class Box:
 
         for address in {HOST, host}:
             for method, path in (
-                ("put", "/interfaces/ethernet/profile"), ("put", "/interfaces/cellular"),
+                ("put", "/auth/password"), ("put", "/interfaces/ethernet/profile"), ("put", "/interfaces/cellular"),
                 ("put", "/interfaces/wifi/ap/installer"), ("put", "/evse-settings/ct-coil-custom-settings"),
                 ("post", "/interfaces/wifi/client/profile"), ("put", "/eebus-settings/pair"), ("post", "/eebus-settings/unpair-all"),
             ):
@@ -78,6 +78,7 @@ def _fast(monkeypatch):
     monkeypatch.setattr(commands, "WIFI_CHECK", 0.01)
     monkeypatch.setattr(commands, "CELLULAR_WAIT", 0.03)
     monkeypatch.setattr(commands, "COILS_WAIT", 0.03)
+    monkeypatch.setattr(commands, "PASSWORD_WAIT", 0)
 
 
 @pytest.fixture
@@ -353,6 +354,52 @@ async def test_coils_that_were_not_taken_over(wallbox, own_coils, ask):
     assert await ask("coils", **COILS) == {"outcome": "unconfirmed"}
 
 
+# ---------- password ----------
+CHANGE = ("PUT", "/auth/password", {"old_password": "secret", "new_password": "neues-passwort"})
+
+
+def logins(wallbox):
+    return [call[2] for call in wallbox.mock.mock_calls if str(call[1]).endswith("/auth/login")]
+
+
+async def test_password(hass, wallbox, entry, ask, caplog):
+    wallbox.renew()
+    assert await ask("password", new_password="neues-passwort") == {"outcome": "done"}
+    assert wallbox.sent == [CHANGE] and entry.data["password"] == "neues-passwort" and logins(wallbox) == []
+    client = hass.data["openwallbox"][entry.entry_id].client
+    client._access = client._refresh = None  # as after a restart of the wallbox
+    await client.get("/software")
+    assert logins(wallbox) == [{"password": "neues-passwort"}] and "neues-passwort" not in caplog.text
+
+
+@pytest.mark.parametrize(("new", "error"), [
+    ("kurz", "short_password"), ("x" * 255, "short_password"), ("secret", "short_password"),
+])
+async def test_password_that_is_not_sent(wallbox, ask, new, error):
+    assert await ask("password", new_password=new) == {"errors": {"new_password": error}} and wallbox.sent == []
+
+
+@pytest.mark.parametrize("status", [400, 401, 500])
+async def test_password_refused(wallbox, entry, ask, status):
+    wallbox.renew(status=status)
+    assert await ask("password", new_password="neues-passwort") == "refused"
+    assert wallbox.sent == [CHANGE] and entry.data["password"] == "secret" and logins(wallbox) == []
+
+
+@pytest.mark.parametrize(("login", "result", "stored"), [
+    ({"json": {"access_token": "a", "refresh_token": "r"}}, {"outcome": "done"}, "neues-passwort"),
+    ({"status": 401}, "refused", "secret"),
+    ({"exc": TimeoutError}, "password_unsure", "secret"),
+])
+async def test_password_without_an_answer(wallbox, entry, ask, login, result, stored):
+    """One single login finds out whether the new one is right."""
+    wallbox.renew(exc=TimeoutError())
+    wallbox.mock._mocks = [m for m in wallbox.mock._mocks if "auth/login" not in str(m._url)]
+    wallbox.mock.post(f"https://{HOST}/api/v1/auth/login", **login)
+    assert await ask("password", new_password="neues-passwort") == result
+    assert entry.data["password"] == stored and logins(wallbox) == [{"password": "neues-passwort"}]
+
+
 # ---------- energy manager ----------
 async def test_pair(hass, wallbox, ask):
     assert await ask("eebus/status") == {"own_ski": "f00d", "paired": None, "connected": False}
@@ -392,7 +439,7 @@ async def test_unpair_without_an_answer(wallbox, ask, status, exc, still, result
 # ---------- all ----------
 ALL = [("wifi/scan", {}), ("wifi/connect", network()), ("eebus/status", {}), ("eebus/devices", {}),
        ("eebus/pair", {"ski": "ab12"}), ("eebus/unpair", {}), ("lan/connect", lan()), ("cellular", {"enabled": True}),
-       ("hotspot/close", {}), ("coils", COILS)]
+       ("hotspot/close", {}), ("coils", COILS), ("password", {"new_password": "neues-passwort"})]
 
 
 @pytest.mark.parametrize(("command", "data"), ALL)

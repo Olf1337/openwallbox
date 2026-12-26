@@ -1,0 +1,288 @@
+"""Watches one wallbox while Home Assistant runs: keeps the charging log and sends the notifications the user chose.
+
+The wallbox has no local charging values, so the log is made from the linked sensors (e.g. from EVCC). It goes on while the
+wallbox itself does not answer.
+"""
+from __future__ import annotations
+
+import logging
+from datetime import timedelta
+from typing import Any
+
+from homeassistant.components import persistent_notification
+from homeassistant.config_entries import ConfigEntry, ConfigEntryState
+from homeassistant.core import CALLBACK_TYPE, Event, HomeAssistant, State, callback
+from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers.event import async_track_state_change_event, async_track_time_interval
+from homeassistant.helpers.storage import Store
+from homeassistant.util import dt as dt_util
+
+from .const import CONF_NOTIFY, DOMAIN, fits, load_management
+
+_LOGGER = logging.getLogger(__name__)
+
+WATCHES = f"{DOMAIN}_watches"
+TICK = timedelta(seconds=30)
+CHARGING_W = 50  # like on the page: below that a charger only idles
+PAUSE = 10 * 60  # seconds without charging until it counts as finished
+OFFLINE = 5 * 60  # seconds, so a restart of the wallbox or a change of its network is no alarm
+MIN_KWH = 0.05  # less is a plug that was only tried
+KEEP = 5000  # charging sessions
+SOURCES = ("charge_power", "session_energy", "total_energy", "vehicle", "vehicle_connected", "vehicle_soc")
+KINDS = ("done", "offline", "dip")
+TEXT = {
+    "de": {
+        "done": "{name}: Laden beendet", "done_text": "{kwh} kWh geladen{car}.",
+        "offline": "{name}: nicht erreichbar", "offline_text": "Die Wallbox antwortet seit 5 Minuten nicht. Prüfe Strom und Netzwerk.",
+        "dip": "{name}: DIP-Schalter prüfen",
+        "dip_text": "Die DIP-Schalter stehen auf einer ungültigen Kombination. Lass sie von einer Elektrofachkraft prüfen.",
+        "test": "{name}: Test", "test_text": "So kommen die Benachrichtigungen deiner Wallbox an.",
+    },
+    "en": {
+        "done": "{name}: charging finished", "done_text": "{kwh} kWh charged{car}.",
+        "offline": "{name}: not reachable", "offline_text": "The wallbox has not answered for 5 minutes. Check its power and network.",
+        "dip": "{name}: check the DIP switches",
+        "dip_text": "The DIP switches are set to an invalid combination. Have them checked by an electrician.",
+        "test": "{name}: test", "test_text": "This is how the notifications of your wallbox arrive.",
+    },
+}
+
+
+def _store(hass: HomeAssistant, entry_id: str) -> Store[dict[str, Any]]:
+    return Store(hass, 1, f"{DOMAIN}.log.{entry_id}")
+
+
+def _number(state: State | None) -> float | None:
+    try:
+        value = float(state.state) if state else None
+    except ValueError:
+        return None
+    return value if value is not None and abs(value) < 1e12 else None  # neither nan nor inf
+
+
+class BoxWatch:
+    """The log and the notifications of one wallbox."""
+
+    def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
+        self.hass, self.entry = hass, entry
+        self._store = _store(hass, entry.entry_id)
+        self.data: dict[str, Any] = {"sessions": [], "open": None, "energy": None, "price": None, "told": []}
+        self._stop: CALLBACK_TYPE | None = None
+        self._unlisten: CALLBACK_TYPE | None = None
+        self._listening: list[str] = []
+        self._charging = False
+        self._watts, self._at = 0.0, 0.0
+        self._saved = 0.0
+        self._offline_since: float | None = None
+
+    async def async_start(self) -> None:
+        self.data.update(await self._store.async_load() or {})
+        self._stop = async_track_time_interval(self.hass, self._tick, TICK)
+        self._tick()
+
+    async def async_stop(self, save: bool = True) -> None:
+        for undo in (self._stop, self._unlisten):
+            if undo:
+                undo()
+        self._stop = self._unlisten = None
+        if save:
+            await self._store.async_save(self.data)
+
+    @callback
+    def changed(self) -> None:
+        """Save soon."""
+        self._store.async_delay_save(lambda: self.data, 30)
+
+    @callback
+    def _tick(self, *_: Any) -> None:
+        if self.entry.disabled_by:
+            return
+        ids = sorted({self.entry.options[key] for key in SOURCES if self.entry.options.get(key)})
+        if ids != self._listening:
+            if self._unlisten:
+                self._unlisten()
+            self._listening = ids
+            self._unlisten = async_track_state_change_event(self.hass, ids, self._changed) if ids else None
+        self.sample()
+        self._check_box()
+
+    @callback
+    def _changed(self, event: Event) -> None:
+        self.sample()
+
+    # ---------- charging log ----------
+    def _state(self, key: str) -> State | None:
+        """The linked entity, if it has a value that fits."""
+        state = self.hass.states.get(self.entry.options.get(key) or "")
+        if state is None or state.state in ("unknown", "unavailable"):
+            return None
+        return state if fits(key, state.attributes.get("unit_of_measurement")) or key.startswith("vehicle") else None
+
+    def _power(self) -> float | None:
+        state = self._state("charge_power")
+        if (value := _number(state)) is None:
+            return None
+        return value * {"kW": 1e3, "MW": 1e6}.get(state.attributes.get("unit_of_measurement"), 1)
+
+    def _added(self, now: float) -> float:
+        """The energy in kWh since the last look."""
+        key = next((k for k in ("total_energy", "session_energy") if self.entry.options.get(k)), None)
+        if key is None:
+            return self._watts * min(now - self._at, 2 * TICK.total_seconds()) / 3.6e6 if self._at else 0.0
+        state = self._state(key)
+        if (value := _number(state)) is None:
+            return 0.0  # the next value holds what is missing now
+        value *= {"Wh": 1e-3, "MWh": 1e3}.get(state.attributes.get("unit_of_measurement"), 1)
+        before, self.data["energy"] = self.data["energy"], {"id": state.entity_id, "kwh": value}
+        if not before or before["id"] != state.entity_id:
+            return 0.0
+        if value >= before["kwh"]:
+            return value - before["kwh"]
+        return value if key == "session_energy" else 0.0  # starts again at 0 with every session; a meter does not
+
+    def _vehicle(self) -> str | None:
+        if (state := self._state("vehicle")) is None or state.state.lower() in ("null", "none", ""):
+            return None
+        vehicle = state.attributes.get("vehicle")
+        name = vehicle.get("name") if isinstance(vehicle, dict) else None
+        return str(name or state.state)[:80]
+
+    @callback
+    def sample(self) -> None:
+        """Look at the linked sensors. Runs with every change of them, and regularly."""
+        if not self.entry.options.get("charge_power"):
+            return
+        now = dt_util.utcnow().timestamp()
+        watts, added = self._power(), self._added(now)
+        charging = watts is not None and watts > CHARGING_W
+        session = self.data["open"]
+        if charging and session is None:
+            session = self.data["open"] = {"start": int(now), "end": int(now), "kwh": 0.0, "told": 0.0}
+            added = 0.0
+        if session:
+            session["kwh"] += added
+            if charging or self._charging:
+                session["end"] = int(now)
+            if name := self._vehicle():
+                session["vehicle"] = name
+            if (soc := _number(self._state("vehicle_soc"))) is not None and charging:
+                session["soc"] = round(soc)
+        self._charging, self._watts, self._at = charging, watts or 0.0, now
+        if session and charging and now - self._saved > 60:  # often enough to survive a crash
+            self._saved = now
+            self.changed()
+        if not session or charging:
+            return
+        paused = watts is not None and now - session["end"] >= PAUSE
+        # With a plug sensor one session lasts until the car is unplugged, also when solar charging pauses.
+        plug = self._state("vehicle_connected") if self.entry.options.get("vehicle_connected") else None
+        over = plug.state == "off" if plug else paused and not self.entry.options.get("vehicle_connected")
+        if (paused or over) and session["kwh"] - session["told"] >= 0.1:
+            session["told"] = session["kwh"]
+            self.changed()
+            self._notify("done", kwh=session["kwh"], car=session.get("vehicle"))
+        if over:
+            self.data["open"] = None
+            if session["kwh"] >= MIN_KWH:
+                done = {k: v for k, v in session.items() if k != "told"} | {"kwh": round(session["kwh"], 3)}
+                if self.data["price"] is not None:
+                    done["price"] = self.data["price"]
+                self.data["sessions"] = [*self.data["sessions"], done][-KEEP:]
+            self.changed()
+
+    @callback
+    def set_price(self, price: float | None) -> None:
+        """Past sessions keep their price. Those without one get it, too."""
+        self.data["price"] = price
+        if price is not None:
+            for session in self.data["sessions"]:
+                session.setdefault("price", price)
+        self.changed()
+
+    @callback
+    def delete(self, start: int) -> bool:
+        left = [session for session in self.data["sessions"] if session["start"] != start]
+        found = len(left) < len(self.data["sessions"])
+        self.data["sessions"] = left
+        self.changed()
+        return found
+
+    # ---------- notifications ----------
+    @callback
+    def _check_box(self) -> None:
+        coordinator = self.hass.data.get(DOMAIN, {}).get(self.entry.entry_id)
+        loaded = self.entry.state is ConfigEntryState.LOADED and coordinator is not None
+        # A refused password is no lost connection: Home Assistant asks for it by itself.
+        offline = (
+            loaded and not coordinator.last_update_success and not coordinator.client.login_rejected
+        ) or self.entry.state is ConfigEntryState.SETUP_RETRY
+        now = dt_util.utcnow().timestamp()
+        self._offline_since = (self._offline_since or now) if offline else None
+        if offline and now - self._offline_since >= OFFLINE:
+            self._tell_once("offline", True)
+        elif loaded and coordinator.last_update_success:
+            self._tell_once("offline", False)
+            if setting := load_management(coordinator.data.get("dip"), None):
+                self._tell_once("dip", setting["state"] == "invalid")
+
+    @callback
+    def _tell_once(self, kind: str, wrong: bool) -> None:
+        """Once per problem, also across restarts. Not marked as told while the user does not want to hear it."""
+        told = self.data["told"]
+        if wrong and kind not in told and self._wanted(kind):
+            told.append(kind)
+            self.changed()
+            self._notify(kind)
+        elif not wrong and kind in told:
+            told.remove(kind)
+            self.changed()
+            persistent_notification.async_dismiss(self.hass, self._id(kind))
+
+    def _id(self, kind: str) -> str:
+        return f"{DOMAIN}_{self.entry.entry_id}_{kind}"
+
+    def _wanted(self, kind: str) -> bool:
+        return bool((self.entry.options.get(CONF_NOTIFY) or {}).get(kind))
+
+    @callback
+    def _notify(self, kind: str, kwh: float = 0.0, car: str | None = None) -> None:
+        if self._wanted(kind):
+            self.hass.async_create_task(self.async_send(kind, kwh=kwh, car=car))
+
+    async def async_send(self, kind: str, to: str | None = None, kwh: float = 0.0, car: str | None = None) -> bool:
+        """Send a notification. False if the chosen device failed, it is then shown in Home Assistant."""
+        german = (self.hass.config.language or "").startswith("de")
+        text = TEXT["de" if german else "en"]
+        amount = f"{kwh:.1f}".replace(".", "," if german else ".")
+        title = text[kind].replace("{name}", self.entry.title)
+        message = text[f"{kind}_text"].replace("{kwh}", amount).replace("{car}", f" ({car})" if car else "")
+        if to is None:
+            to = (self.entry.options.get(CONF_NOTIFY) or {}).get("to") or ""
+        if to:
+            try:
+                await self.hass.services.async_call("notify", to, {"title": title, "message": message}, blocking=True)
+                return True
+            except (HomeAssistantError, ValueError) as err:
+                _LOGGER.warning("Notification to %s failed, showing it in Home Assistant instead: %s", to, err)
+        persistent_notification.async_create(self.hass, message, title, self._id(kind))
+        return not to
+
+
+def get_watch(hass: HomeAssistant, entry_id: str) -> BoxWatch | None:
+    return hass.data.get(WATCHES, {}).get(entry_id)
+
+
+async def async_start_watch(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Goes on through failed setups, so it is started only once."""
+    watches = hass.data.setdefault(WATCHES, {})
+    if entry.entry_id not in watches:
+        watches[entry.entry_id] = watch = BoxWatch(hass, entry)
+        await watch.async_start()
+
+
+async def async_stop_watch(hass: HomeAssistant, entry: ConfigEntry, remove: bool = False) -> None:
+    """Stop with the entry. `remove` also deletes the log."""
+    if watch := hass.data.get(WATCHES, {}).pop(entry.entry_id, None):
+        await watch.async_stop(save=not remove)
+    if remove:
+        await _store(hass, entry.entry_id).async_remove()

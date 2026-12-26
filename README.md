@@ -33,6 +33,9 @@ Exploit.
 - **Button:** Neustart
 - **Verbindungen einrichten:** direkt auf der Seite „Wallbox“ WLAN und LAN einstellen, auch mit fester IP-Adresse, Mobilfunk
   ein- und ausschalten, den Einrichtungs-Hotspot abschalten und einen Energiemanager wie EVCC per EEBUS koppeln
+- **Ladeprotokoll:** jeder Ladevorgang mit Datum, Dauer, kWh und Fahrzeug, dazu Monatssummen und auf Wunsch die Kosten
+- **Benachrichtigungen:** Laden beendet, Wallbox nicht erreichbar, DIP-Schalter ungültig, einzeln einschaltbar, aufs Handy oder in Home Assistant
+- **Passwort der Wallbox ändern:** Home Assistant übernimmt das neue gleich mit
 - **Lastmanagement und DIP-Schalter ansehen:** Stellung der Schalter, was sie bedeuten, und ein Hinweis, wenn etwas nicht zusammenpasst
 - **Auswahlfelder:** Sprache, Temperatureinheit
 - **Ladewerte aus EVCC oder anderen Integrationen:** Leistung, Ladestand, Phasen, Fahrzeug und Lademodus auf derselben Seite
@@ -108,7 +111,7 @@ nicht in Home Assistant gespeichert.
 die Wahl zwischen DHCP und fester Adresse wie beim WLAN.
 
 **Mobilfunk und Hotspot:** Auch beides findest du dort. Lehnt die Wallbox das Einschalten des Mobilfunks ab, hat ihn womöglich der
-Anbieter gesperrt. Den Einrichtungs-Hotspot kannst du abschalten, aber nicht von Home Assistant aus wieder öffnen. Ist er der einzige
+Anbieter gesperrt. Den Einrichtungs-Hotspot kannst du abschalten, aber nicht von Home Assistant aus wieder öffnen. Laut Handbuch ist er nach jedem Neustart der Wallbox wieder offen. Ist er der einzige
 Weg zur Wallbox, lässt OpenWallbox ihn an.
 
 **Lastmanagement:** Bei **Lastmanagement** auf **Ansehen** siehst du beide Gruppen der DIP-Schalter, die eingestellte Messspule, den
@@ -118,6 +121,17 @@ oder Messspulen und Energiemanager gleichzeitig eingerichtet sind. Die Schalter 
 > [!CAUTION]
 > Stehen die DIP-Schalter auf eigene Messspulen, kannst du Windungsverhältnis und Primärstrom ändern. Falsche Werte setzen den
 > Überlastschutz außer Kraft. Übernimm nur, was auf der Messspule steht, und frag im Zweifel eine Elektrofachkraft.
+
+**Ladeprotokoll:** Seite „Wallbox“ → **Verlauf**. Das Protokoll braucht die verknüpfte Ladeleistung, am besten auch Energie, Fahrzeug
+und „Fahrzeug angeschlossen“, zum Beispiel aus EVCC. Es beginnt mit der Installation, ältere Ladevorgänge fehlen. Mit „Fahrzeug angeschlossen“
+zählt ein Ladevorgang bis zum Abstecken, sonst endet er nach 10 Minuten ohne Laden. Den Strompreis trägst du unter **Einstellungen** →
+**Strompreis** ein. Löschst du die Wallbox aus Home Assistant, wird auch ihr Protokoll gelöscht.
+
+**Benachrichtigungen:** Seite „Wallbox“ → **Einstellungen** → **Benachrichtigungen**. Handys stehen zur Wahl, sobald die Home-Assistant-App darauf
+angemeldet ist.
+
+**Passwort der Wallbox ändern:** Seite „Wallbox“ → **Einstellungen** → **Passwort der Wallbox**. Danach gilt nur noch das neue, auch in der
+Weboberfläche. Vergisst du es, setzt du es mit der PUK vom Aufkleber auf das ursprüngliche zurück.
 
 **Energiemanager koppeln:** Seite „Wallbox“ → **Einstellungen** → bei **Energiemanager** auf **Verwalten**. OpenWallbox zeigt die Geräte, die die Wallbox
 gefunden hat, und die Kennungen (SKI) beider Seiten zum Vergleichen. Eine bestehende Kopplung kannst du dort aufheben. Danach
@@ -195,6 +209,9 @@ EVBox G5). It talks to the wallbox's own API on your network. No flashing, no ro
   you then need a LAN cable or its hotspot.
 - **Load management:** the page shows the DIP switches, what they mean, and a warning if they are invalid or do not fit together. Turns ratio
   and rated current can be changed if the switches are set to your own measuring coils. Wrong values disable the overload protection.
+- **Charging log and notifications:** the page records every charging session (date, duration, kWh, vehicle, monthly sums, optional costs) from
+  the linked sensors, and can notify you when charging has finished, the wallbox is not reachable or its DIP switches are invalid.
+- **Wallbox password:** can be changed on the page. Home Assistant takes the new one over right away.
 - **New IP address or password:** Settings → Devices & services → OpenWallbox → ⋮ → **Reconfigure**. Entities,
   history and linked sensors are kept.
 - **You need:** Home Assistant 2024.12 or newer, the wallbox's IP address and the configuration
