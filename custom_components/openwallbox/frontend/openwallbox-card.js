@@ -38,7 +38,7 @@ function wallboxes(hass) {
   }
   const num = id => { const v = id && states[id] ? parseFloat(states[id].state) : NaN; return Number.isFinite(v) ? v : null; };
   // a linked sensor that measures something else shows nothing instead of nonsense
-  const link = (b, k) => { const s = states[b.links[k]], unit = s && s.attributes.unit_of_measurement, v = num(b.links[k]); return (unit && !UNITS[k].includes(unit)) || (k === "vehicle_soc" && (v < 0 || v > 100)) ? null : v; };
+  const link = (b, k) => { const s = states[b.links[k]], unit = s && s.attributes.unit_of_measurement, v = num(b.links[k]); return (unit && !UNITS[k].includes(unit)) || (k === "vehicle_soc" && (v < 0 || v > 100 || (v === 0 && ((hass.entities || {})[b.links[k]] || {}).platform === "evcc_intg"))) ? null : v; };
   return [...boxes.values()].map(b => {
     const w = link(b, "charge_power"), unit = w === null ? "" : states[b.links.charge_power].attributes.unit_of_measurement;
     b.online = Object.values(b.ids).some(id => states[id] && states[id].state !== "unavailable");

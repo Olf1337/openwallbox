@@ -49,6 +49,9 @@ Administrator verknüpfst du sie auf der Seite „Wallbox“ → **Einstellungen
   Die Werte erscheinen dann als feste Liste. Auswählen kannst du nur, was EVCC gerade nicht liefert, zum Beispiel den Ladestand
   aus der Integration deines Autos. Für alles andere gibt es **Einzeln anpassen**.
   Die Sensoren für den Strom je Phase sind in EVCC anfangs ausgeschaltet, die Seite bietet an, sie einzuschalten.
+- **Name aus EVCC:** Die Wallbox heißt danach wie ihr Ladepunkt in EVCC. Einen Namen, den du später selbst in Home Assistant vergibst, lässt
+  OpenWallbox stehen. Die Entitäts-IDs ändern sich nicht.
+- **Ein Ladepunkt je Wallbox:** Sind zwei Wallboxen mit demselben verknüpft, weist die Seite darauf hin.
 - **Ohne EVCC:** Wähle jeden Wert einzeln. Zur Auswahl steht nur, was zum Wert passt, zum Beispiel für L1, L2 und L3 Sensoren in A.
 - **Verknüpfung lösen** entfernt alle Ladewerte dieser Wallbox auf einmal. An EVCC und den Sensoren ändert sich nichts.
 
@@ -98,7 +101,7 @@ CT-Sensoren dann weg. Ströme aus verknüpften Sensoren zeigt die Seite auch ohn
 Netzwerk, IP-Einstellungen, Hostname und MAC-Adresse. Die WLAN-Signalstärke der bestehenden Verbindung gibt die Wallbox
 lokal nicht aus.
 
-**WLAN ändern:** Seite „Wallbox“ → **Einstellungen** → bei **WLAN** auf **Ändern**. Das geht nur als Administrator. Wähle ein
+**WLAN ändern:** Seite „Wallbox“ → **Einstellungen** → **WLAN**. Das geht nur als Administrator. Wähle ein
 Netzwerk, gib sein Passwort ein und entscheide dich für DHCP oder eine feste Adresse. Mit fester Adresse trägt
 OpenWallbox die neue Adresse auch in Home Assistant ein, sobald die Wallbox dort antwortet. Das WLAN-Passwort wird nur an die Wallbox geschickt und
 nicht in Home Assistant gespeichert.
@@ -107,14 +110,14 @@ nicht in Home Assistant gespeichert.
 > Mit falschem WLAN-Passwort oder falscher Adresse ist die Wallbox womöglich nicht mehr erreichbar. Dann brauchst du ein
 > LAN-Kabel oder ihren Hotspot, um sie neu einzurichten.
 
-**LAN einrichten:** Seite „Wallbox“ → **Einstellungen** → bei **LAN** auf **Ändern**. Das geht, sobald ein Kabel steckt. Du hast
+**LAN einrichten:** Seite „Wallbox“ → **Einstellungen** → **LAN**. Das geht, sobald ein Kabel steckt. Du hast
 die Wahl zwischen DHCP und fester Adresse wie beim WLAN.
 
 **Mobilfunk und Hotspot:** Auch beides findest du dort. Lehnt die Wallbox das Einschalten des Mobilfunks ab, hat ihn womöglich der
 Anbieter gesperrt. Den Einrichtungs-Hotspot kannst du abschalten, aber nicht von Home Assistant aus wieder öffnen. Laut Handbuch ist er nach jedem Neustart der Wallbox wieder offen. Ist er der einzige
 Weg zur Wallbox, lässt OpenWallbox ihn an.
 
-**Lastmanagement:** Bei **Lastmanagement** auf **Ansehen** siehst du beide Gruppen der DIP-Schalter, die eingestellte Messspule, den
+**Lastmanagement:** Unter **Einstellungen** → **Lastmanagement** siehst du beide Gruppen der DIP-Schalter, die eingestellte Messspule, den
 Höchststrom des Gebäudes und den maximalen Ladestrom. OpenWallbox weist darauf hin, wenn die Schalter ungültig stehen, die Messspule zu klein ist
 oder Messspulen und Energiemanager gleichzeitig eingerichtet sind. Die Schalter selbst stellt nur eine Elektrofachkraft in der Wallbox um.
 
@@ -133,7 +136,7 @@ angemeldet ist.
 **Passwort der Wallbox ändern:** Seite „Wallbox“ → **Einstellungen** → **Passwort der Wallbox**. Danach gilt nur noch das neue, auch in der
 Weboberfläche. Vergisst du es, setzt du es mit der PUK vom Aufkleber auf das ursprüngliche zurück.
 
-**Energiemanager koppeln:** Seite „Wallbox“ → **Einstellungen** → bei **Energiemanager** auf **Verwalten**. OpenWallbox zeigt die Geräte, die die Wallbox
+**Energiemanager koppeln:** Seite „Wallbox“ → **Einstellungen** → **Energiemanager**. OpenWallbox zeigt die Geräte, die die Wallbox
 gefunden hat, und die Kennungen (SKI) beider Seiten zum Vergleichen. Eine bestehende Kopplung kannst du dort aufheben. Danach
 kann der Energiemanager die Wallbox nicht mehr steuern, bis du beide neu koppelst.
 
@@ -170,7 +173,7 @@ show: [soc, phases, energy, max]
 ## Fehler melden
 
 Bitte im [Issue-Tracker](https://github.com/Olf1337/openwallbox/issues), am besten mit Diagnosedatei: auf der Seite
-„Wallbox“ unter Einstellungen → Diagnose → **Herunterladen**. Oder unter Einstellungen → Geräte & Dienste →
+„Wallbox“ unter Einstellungen → Über diese Wallbox → Diagnose → **Herunterladen**. Oder unter Einstellungen → Geräte & Dienste →
 OpenWallbox → ⋮ bei der Wallbox → **Diagnosedaten herunterladen**. Diesen Menüpunkt blendet Home Assistant aus, solange die
 Wallbox beim Start nicht erreichbar war, der Weg über die Seite „Wallbox“ geht immer. Passwort, Adressen, WLAN-Name und
 Seriennummern werden vorher entfernt.
@@ -211,6 +214,7 @@ EVBox G5). It talks to the wallbox's own API on your network. No flashing, no ro
   and rated current can be changed if the switches are set to your own measuring coils. Wrong values disable the overload protection.
 - **Charging log and notifications:** the page records every charging session (date, duration, kWh, vehicle, monthly sums, optional costs) from
   the linked sensors, and can notify you when charging has finished, the wallbox is not reachable or its DIP switches are invalid.
+- **Names from EVCC:** a wallbox linked to a charging point in EVCC takes over its name.
 - **Wallbox password:** can be changed on the page. Home Assistant takes the new one over right away.
 - **New IP address or password:** Settings → Devices & services → OpenWallbox → ⋮ → **Reconfigure**. Entities,
   history and linked sensors are kept.

@@ -116,7 +116,7 @@ class BoxWatch:
         state = self.hass.states.get(self.entry.options.get(key) or "")
         if state is None or state.state in ("unknown", "unavailable"):
             return None
-        return state if fits(key, state.attributes.get("unit_of_measurement")) or key.startswith("vehicle") else None
+        return state if fits(key, state.attributes.get("unit_of_measurement")) or key in ("vehicle", "vehicle_connected") else None
 
     def _power(self) -> float | None:
         state = self._state("charge_power")
@@ -165,7 +165,7 @@ class BoxWatch:
                 session["end"] = int(now)
             if name := self._vehicle():
                 session["vehicle"] = name
-            if (soc := _number(self._state("vehicle_soc"))) is not None and charging:
+            if (soc := _number(self._state("vehicle_soc"))) is not None and 0 < soc <= 100 and charging:  # EVCC says 0 if it does not know
                 session["soc"] = round(soc)
         self._charging, self._watts, self._at = charging, watts or 0.0, now
         if session and charging and now - self._saved > 60:  # often enough to survive a crash

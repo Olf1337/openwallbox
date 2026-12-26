@@ -11,6 +11,7 @@ REQUEST_TIMEOUT = 10        # seconds
 CONF_HOST = "host"
 CONF_PASSWORD = "password"
 CONF_NAME = "name"
+CONF_EVCC_NAME = "evcc_name"  # the name last taken over from EVCC
 DEFAULT_NAME = "Wallbox"
 
 # Options: entities of other integrations (e.g. EVCC) shown on the page, because the wallbox itself has no local endpoint

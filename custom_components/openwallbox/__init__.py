@@ -12,6 +12,7 @@ from . import commands
 from .api import ElliClient
 from .const import CONF_CT_COILS, CONF_HOST, CONF_PASSWORD, DOMAIN, PHASE_SENSORS
 from .coordinator import ElliCoordinator
+from .names import async_adopt_name
 from .panel import async_remove_panel, async_update_panel
 from .watch import async_start_watch, async_stop_watch
 
@@ -29,6 +30,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up Elli Charger Connect from a config entry."""
     # First, so the page is there (and says "offline") when the wallbox does not answer.
     await async_update_panel(hass)
+    async_adopt_name(hass, entry)  # before the listener, this is no change to react to
     entry.async_on_unload(entry.add_update_listener(_async_options_changed))
 
     await async_start_watch(hass, entry)  # before the wallbox is asked, so it also notices one that is offline

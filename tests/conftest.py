@@ -3,7 +3,6 @@ import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.openwallbox.const import DOMAIN
-from custom_components.openwallbox.diagnostics import _PROBES
 
 HOST = "192.0.2.10"
 BASE = f"https://{HOST}/api/v1"
@@ -43,14 +42,7 @@ def box(aioclient_mock):
     )
     for path, body in RESPONSES.items():
         aioclient_mock.get(f"{BASE}{path}", json=body)
-    no_probes(aioclient_mock)
     return aioclient_mock
-
-
-def no_probes(mock) -> None:
-    """The endpoints only the diagnostics try do not exist."""
-    for path in _PROBES:
-        mock.get(f"{BASE}{path}", status=404)
 
 
 @pytest.fixture

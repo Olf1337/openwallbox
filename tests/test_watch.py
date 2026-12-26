@@ -123,6 +123,18 @@ async def test_a_plug_that_was_only_tried_is_no_session(house):
     assert house.data["open"] is None and not house.data["sessions"]
 
 
+async def test_a_meter_linked_as_state_of_charge_is_ignored(hass, house):
+    """Links made before 0.5 were not checked."""
+    await house.begin({**ALL, "vehicle_soc": "sensor.m"})
+    await house.set(p=11, e=0, m=4055700, c="on")
+    assert "soc" not in house.data["open"]
+    hass.config_entries.async_update_entry(house.entry, options=ALL)
+    for soc, kept in ((64, 64), (4055, 64)):
+        await house.set(soc=soc)
+        await house.wait(1)
+        assert house.data["open"]["soc"] == kept
+
+
 async def test_the_log_survives_a_restart(hass, house):
     await house.set(p=11, m=1000)
     await house.begin({"charge_power": "sensor.p", "total_energy": "sensor.m"})

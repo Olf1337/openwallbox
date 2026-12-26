@@ -29,8 +29,9 @@ const TEXT = {
       charge_current: "Sensor in A. EVCC meldet hier den vorgegebenen Strom.", current_l1: "Gemessener Strom in A.", current_l2: "Gemessener Strom in A.", current_l3: "Gemessener Strom in A.", active_phases: "Sensor mit 1, 2 oder 3.",
       vehicle: "Auswahl oder Sensor mit dem Namen.", vehicle_connected: "Sensor, der Ein meldet, wenn ein Auto angesteckt ist.", charge_mode: "Auswahl, z. B. Aus, Smart, Sofort. Lässt sich auf der Seite umschalten." },
     valueNames: { total_energy: "Insgesamt geladen", charge_current: "Ladestrom", current_l1: "Strom L1", current_l2: "Strom L2", current_l3: "Strom L3", active_phases: "Phasen", vehicle: "Fahrzeug", vehicle_connected: "Fahrzeug angeschlossen", charge_mode: "Lademodus" },
-    groups: { charge: "Laden", current: "Strom und Phasen", car: "Fahrzeug und Lademodus" }, linkedOf: (n, all) => n ? `${n} von ${all} gewählt` : "Nichts gewählt", andMore: n => ` und ${n} weitere`,
-    misfitAny: name => `Der verknüpfte Sensor passt nicht: ${name}.`, currents: "Strom je Phase", phasesOf: n => `${n}-phasig`, plugged: "angeschlossen", unplugged: "nicht angeschlossen", noCar: "Kein Fahrzeug",
+    groups: { charge: "Laden", current: "Strom und Phasen", car: "Fahrzeug und Lademodus" }, linkedOf: (n, all) => n ? `${n} von ${all} gewählt` : "Nichts gewählt", linkedAll: n => n === 1 ? "1 Wert verknüpft" : `${n} Werte verknüpft`,
+    twin: name => `Die Ladeleistung ist auch mit „${name}“ verknüpft, beide zeigen deshalb dieselben Werte. Wähle für eine der beiden einen anderen Ladepunkt oder löse die Verknüpfung.`, taken: name => `schon mit ${name} verknüpft`,
+    misfitIs: (name, value) => `Verknüpft ist „${name}“ (${value}).`, misfitAny: name => `Der verknüpfte Sensor passt nicht: ${name}.`, currents: "Strom je Phase", phasesOf: n => `${n}-phasig`, plugged: "angeschlossen", unplugged: "nicht angeschlossen", noCar: "Kein Fahrzeug",
     modes: { off: "Aus", smart: "Smart", pv: "PV", minpv: "Min+PV", now: "Sofort" },
     evccFrom: n => `Aus EVCC: ${n}`, evccNot: "Nicht aus EVCC", evccNotText: "Diese Werte liefert EVCC gerade nicht, oder du hast einen eigenen Sensor gewählt.", free: "Einzeln anpassen", freePick: "Sensoren einzeln wählen",
     yes: "Ja", no: "Nein", unlink: "Verknüpfung lösen", unlinkAsk: "Diese Wallbox zeigt dann keine Ladewerte mehr. An den Sensoren selbst ändert sich nichts.",
@@ -54,8 +55,8 @@ const TEXT = {
       offline: "Die Wallbox antwortet gerade nicht.", refused: "Die Wallbox hat das abgelehnt. Es wurde nichts geändert.", busy: "Die Wallbox ändert gerade schon ihre Netzwerkeinstellungen.", no_cable: "An der Wallbox steckt gerade kein LAN-Kabel.", cellular_refused: "Die Wallbox hat das abgelehnt. Womöglich hat der Anbieter den Mobilfunk gesperrt, dann hilft nur sein Kundendienst.", short_password: "Das Passwort muss 8 bis 254 Zeichen haben.", same_password: "Das ist schon das jetzige Passwort.", unequal: "Die beiden Passwörter sind verschieden.", password_unsure: "Die Wallbox antwortet nicht mehr, deshalb ist unklar, welches Passwort gilt. Probiere das neue in ihrer Weboberfläche. Klappt es dort, trag es unter Einstellungen → Geräte & Dienste → OpenWallbox → ⋮ → „Neu konfigurieren“ ein.", bad_price: "Gib einen Preis zwischen 0 und 100 ein.", only_way: "Ohne den Hotspot wäre die Wallbox nicht mehr erreichbar.", not_custom: "Eigene Werte gelten nur, wenn die DIP-Schalter auf eigene Messspulen stehen.",
       invalid_ratio: "Gib eine ganze Zahl von 500 bis 10000 ein.", invalid_rated: "Gib eine ganze Zahl von 30 bis 200 ein.", rated_too_low: "Das ist weniger als der Höchststrom des Gebäudes.", ratio_too_low: "Für diesen Primärstrom ist das Windungsverhältnis zu klein.", not_found: "Das Gerät ist nicht mehr zu finden. Suche noch einmal.", no_sensor: "Diesen Sensor gibt es nicht mehr.", wrong_unit: "Dieser Sensor hat die falsche Einheit.",
     },
-    lanChange: "LAN einrichten", cellularChange: "Mobilfunk ändern", hotspot: "Einrichtungs-Hotspot", hotspotChange: "Hotspot abschalten", load: "Lastmanagement", loadChange: "Lastmanagement und DIP-Schalter ansehen", view: "Ansehen", parts: { net: "Verbindungen", charge: "Laden", device: "Gerät" },
-    lanNoCable: "Kein Kabel angeschlossen. Einrichten geht, sobald eines steckt.", lanAsk: "Die Wallbox übernimmt diese Einstellungen für das LAN-Kabel. Passen sie nicht zu deinem Netzwerk, ist sie über das Kabel nicht mehr erreichbar.", lanDo: "Übernehmen", lanAuto: "Die Wallbox bekommt ihre Adresse vom Router.",
+    lanChange: "LAN einrichten", cellularChange: "Mobilfunk ändern", hotspot: "Einrichtungs-Hotspot", hotspotChange: "Hotspot abschalten", load: "Lastmanagement", loadChange: "Lastmanagement und DIP-Schalter ansehen", view: "Ansehen", parts: { net: "Verbindungen", charge: "Laden", device: "Bedienung", about: "Über diese Wallbox" },
+    lanNoCable: "Kein Kabel angeschlossen", lanAsk: "Die Wallbox übernimmt diese Einstellungen für das LAN-Kabel. Passen sie nicht zu deinem Netzwerk, ist sie über das Kabel nicht mehr erreichbar.", lanDo: "Übernehmen", lanAuto: "Die Wallbox bekommt ihre Adresse vom Router.",
     lanBusy: "Die Wallbox übernimmt die Einstellungen. Das dauert bis zu einer Minute. Schalte sie jetzt nicht aus.",
     lanOut: {
       connected: () => "Die Wallbox hat die neuen LAN-Einstellungen übernommen.", moved: h => `Die Wallbox hat die neuen LAN-Einstellungen übernommen. Home Assistant nutzt jetzt ihre neue Adresse ${h}.`,
@@ -68,13 +69,13 @@ const TEXT = {
     powerText: "Mit Messspulen am Hausanschluss drosselt die Wallbox das Laden, bevor der eingestellte Höchststrom des Gebäudes überschritten wird.", dipA: "Gruppe A", dipB: "Gruppe B", dipAText: "1 bis 4: Messspule, 5: Erdschlussüberwachung", dipBText: "Ladestrom und Höchststrom des Gebäudes", dipSay: (g, on) => `${g}: ${on ? `Schalter ${on} an` : "alle Schalter aus"}`, dipFoot: "Die Schalter sitzen im Gehäuse der Wallbox. Umstellen darf sie nur eine Elektrofachkraft.",
     coil: "Messspule", coilNone: "Keine eingestellt", coilOwn: "Eigene Werte", ratio: "Windungsverhältnis", rated: "Primärstrom der Messspule", building: "Höchststrom des Gebäudes je Phase", noLimit: "Keiner eingestellt", ground: "Erdschlussüberwachung", notMeant: "Nicht vorgesehen",
     coilsDo: "Werte ändern", ratioLabel: "Windungsverhältnis, 1 zu …", ratedLabel: "Primärstrom in A", ratioHint: "500 bis 10000. Steht auf der Messspule.", ratedHint: "30 bis 200 A. Steht auf der Messspule.", coilsAsk: "Falsche Werte setzen den Überlastschutz außer Kraft: Die Wallbox misst dann zu wenig Strom und lädt weiter, obwohl der Hausanschluss überlastet ist. Übernimm nur Werte, die auf der Messspule stehen. Im Zweifel frag eine Elektrofachkraft.", coilsSave: "Werte übernehmen", coilsBusy: "Die Wallbox übernimmt die Werte …", coilsDone: "Die Wallbox hat die Werte übernommen.", coilsUnsure: "Die Wallbox meldet die neuen Werte noch nicht. Sieh gleich noch einmal nach.",
-    password: "Passwort der Wallbox", passwordChange: "Passwort der Wallbox ändern", passwordSub: "Für die Weboberfläche und Home Assistant.", newPassword: "Neues Passwort", repeat: "Neues Passwort wiederholen", passwordRule: "8 bis 254 Zeichen.",
+    password: "Passwort der Wallbox", passwordChange: "Passwort der Wallbox ändern", newPassword: "Neues Passwort", repeat: "Neues Passwort wiederholen", passwordRule: "8 bis 254 Zeichen.",
     passwordAsk: "Danach gilt nur noch das neue Passwort, auch in der Weboberfläche der Wallbox. Notiere es, bevor du weitermachst. Home Assistant übernimmt es gleich mit. Vergisst du es, setzt du es mit der PUK vom Aufkleber zurück.", passwordDo: "Passwort ändern", passwordBusy: "Das Passwort wird geändert …", passwordDone: "Das neue Passwort gilt. Home Assistant nutzt es schon.",
-    notify: "Benachrichtigungen", notifyChange: "Benachrichtigungen einstellen", notifySub: "Laden beendet, Wallbox nicht erreichbar, DIP-Schalter.", notifyLoad: "Einstellungen werden geladen …",
+    notify: "Benachrichtigungen", notifyChange: "Benachrichtigungen einstellen", notesOn: n => n ? `${n} von 3 an` : "Aus", notifyLoad: "Einstellungen werden geladen …",
     notes: { done: ["Laden beendet", "Beim Abstecken, oder wenn 10 Minuten lang nicht mehr geladen wird. Beim Laden mit Solarstrom kann das auch eine Pause sein."], offline: ["Wallbox nicht erreichbar", "Wenn sie 5 Minuten lang nicht antwortet."], dip: ["DIP-Schalter ungültig", "Wenn die Schalter in der Wallbox auf einer ungültigen Kombination stehen."] }, notifyNeeds: "Dafür musst du zuerst die Ladeleistung verknüpfen.",
     notifyTo: "Senden an", notifyHere: "Home Assistant (Glocke in der Seitenleiste)", notifyHint: "Handys erscheinen hier, sobald die Home-Assistant-App darauf angemeldet ist.", notifyTest: "Test senden", notifySent: "Test gesendet.", notifyFailed: "Das Gerät hat den Test nicht angenommen. Er steht jetzt in Home Assistant.",
-    log: "Ladeprotokoll", logNone: "Noch kein Ladevorgang aufgezeichnet. Neue Ladevorgänge erscheinen hier von selbst.", logLink: "Für das Ladeprotokoll braucht OpenWallbox die Ladeleistung, zum Beispiel aus EVCC.", logMonth: "Monat", logSum: "Geladen", logCount: "Ladevorgänge", logCost: "Kosten", logNow: c => `Läuft seit ${c}`, logFail: "Das Ladeprotokoll konnte nicht geladen werden.", logDelete: "Löschen", logSure: "Wirklich?", logDeleteOf: d => `Ladevorgang vom ${d} löschen`, minutes: (h, m) => h ? `${h} h ${m} min` : `${m} min`, logPartly: n => n === 1 ? "Ein Ladevorgang hat keinen Preis und fehlt in den Kosten." : `${n} Ladevorgänge haben keinen Preis und fehlen in den Kosten.`,
-    price: "Strompreis", priceChange: "Strompreis ändern", priceSub: "Für die Kosten im Ladeprotokoll.", priceLabel: c => `Preis je kWh in ${c}`, priceHint: "Zum Beispiel 0,32. Gilt ab jetzt und für bisherige Ladevorgänge ohne Preis. Leer lassen, um keine Kosten zu zeigen.",
+    logLast: "Letzte Ladevorgänge", logAll: "Alle anzeigen", log: "Ladeprotokoll", logNone: "Noch kein Ladevorgang aufgezeichnet. Neue Ladevorgänge erscheinen hier von selbst.", logLink: "Für das Ladeprotokoll braucht OpenWallbox die Ladeleistung, zum Beispiel aus EVCC.", logMonth: "Monat", logSum: "Geladen", logCount: "Ladevorgänge", logCost: "Kosten", logNow: c => `Läuft seit ${c}`, logFail: "Das Ladeprotokoll konnte nicht geladen werden.", logDelete: "Löschen", logSure: "Wirklich?", logDeleteOf: d => `Ladevorgang vom ${d} löschen`, minutes: (h, m) => h ? `${h} h ${m} min` : `${m} min`, logPartly: n => n === 1 ? "Ein Ladevorgang hat keinen Preis und fehlt in den Kosten." : `${n} Ladevorgänge haben keinen Preis und fehlen in den Kosten.`,
+    price: "Strompreis", priceChange: "Strompreis ändern", priceNone: "Nicht angegeben", priceLabel: c => `Preis je kWh in ${c}`, priceHint: "Zum Beispiel 0,32. Gilt ab jetzt und für bisherige Ladevorgänge ohne Preis. Leer lassen, um keine Kosten zu zeigen.",
     skiDevice: "Kennung (SKI) des Energiemanagers", skiOwn: "Kennung (SKI) dieser Wallbox", eebusLoad: "Kopplung wird abgefragt …", eebusUp: "Gekoppelt und verbunden", eebusDown: "Gekoppelt, gerade nicht verbunden",
     unpair: "Kopplung aufheben", unpairAsk: n => `„${n}“ kann diese Wallbox dann nicht mehr steuern, zum Beispiel für das Laden mit Solarstrom, und bekommt keine Werte mehr von ihr. Um ihn wieder zu nutzen, musst du beide neu koppeln.`, unpaired: "Die Kopplung ist aufgehoben.",
     searching: "Die Wallbox sucht nach Energiemanagern …", foundNone: "Kein Energiemanager gefunden. Er muss eingeschaltet und im selben Netzwerk wie die Wallbox sein.", found: "Gefundene Geräte", compare: "Stimmt diese Kennung mit der überein, die dein Energiemanager anzeigt?", pair: "Koppeln",
@@ -107,8 +108,9 @@ const TEXT = {
       charge_current: "A sensor in A. From EVCC this is the current it asks for.", current_l1: "Measured current in A.", current_l2: "Measured current in A.", current_l3: "Measured current in A.", active_phases: "A sensor with 1, 2 or 3.",
       vehicle: "A select or sensor with the name.", vehicle_connected: "A sensor that is on while a car is plugged in.", charge_mode: "A select, e.g. off, smart, now. It can be switched on the page." },
     valueNames: { total_energy: "Charged in total", charge_current: "Charge current", current_l1: "Current L1", current_l2: "Current L2", current_l3: "Current L3", active_phases: "Phases", vehicle: "Vehicle", vehicle_connected: "Vehicle plugged in", charge_mode: "Charging mode" },
-    groups: { charge: "Charging", current: "Current and phases", car: "Vehicle and charging mode" }, linkedOf: (n, all) => n ? `${n} of ${all} chosen` : "Nothing chosen", andMore: n => ` and ${n} more`,
-    misfitAny: name => `The linked sensor does not fit: ${name}.`, currents: "Current per phase", phasesOf: n => `${n}-phase`, plugged: "plugged in", unplugged: "not plugged in", noCar: "No vehicle",
+    groups: { charge: "Charging", current: "Current and phases", car: "Vehicle and charging mode" }, linkedOf: (n, all) => n ? `${n} of ${all} chosen` : "Nothing chosen", linkedAll: n => n === 1 ? "1 value linked" : `${n} values linked`,
+    twin: name => `The charging power is also linked to “${name}”, so both show the same values. Choose another charging point for one of them, or remove the link.`, taken: name => `already linked to ${name}`,
+    misfitIs: (name, value) => `Linked is “${name}” (${value}).`, misfitAny: name => `The linked sensor does not fit: ${name}.`, currents: "Current per phase", phasesOf: n => `${n}-phase`, plugged: "plugged in", unplugged: "not plugged in", noCar: "No vehicle",
     modes: { off: "Off", smart: "Smart", pv: "Solar", minpv: "Min+Solar", now: "Now" },
     evccFrom: n => `From EVCC: ${n}`, evccNot: "Not from EVCC", evccNotText: "EVCC does not provide these values at the moment, or you chose a sensor of your own.", free: "Adjust individually", freePick: "Choose sensors individually",
     yes: "Yes", no: "No", unlink: "Remove links", unlinkAsk: "This wallbox then shows no charging values any more. The sensors themselves stay as they are.",
@@ -132,8 +134,8 @@ const TEXT = {
       offline: "The wallbox does not answer at the moment.", refused: "The wallbox refused this. Nothing was changed.", busy: "The wallbox is already changing its network settings.", no_cable: "There is no LAN cable in the wallbox at the moment.", cellular_refused: "The wallbox refused this. The provider may have locked the mobile network; then only its support can help.", short_password: "The password needs 8 to 254 characters.", same_password: "This already is the password.", unequal: "The two passwords differ.", password_unsure: "The wallbox stopped answering, so it is not clear which password applies. Try the new one in its web interface. If it works there, enter it under Settings → Devices & services → OpenWallbox → ⋮ → “Reconfigure”.", bad_price: "Enter a price between 0 and 100.", only_way: "Without the hotspot the wallbox could no longer be reached.", not_custom: "Own values only apply when the DIP switches are set to your own measuring coils.",
       invalid_ratio: "Enter a whole number from 500 to 10000.", invalid_rated: "Enter a whole number from 30 to 200.", rated_too_low: "This is less than the limit of the building.", ratio_too_low: "The turns ratio is too small for this rated current.", not_found: "The device can no longer be found. Search again.", no_sensor: "This sensor no longer exists.", wrong_unit: "This sensor has the wrong unit.",
     },
-    lanChange: "Set up LAN", cellularChange: "Change mobile network", hotspot: "Setup hotspot", hotspotChange: "Switch off the hotspot", load: "Load management", loadChange: "View load management and DIP switches", view: "View", parts: { net: "Connections", charge: "Charging", device: "Device" },
-    lanNoCable: "No cable connected. It can be set up once there is one.", lanAsk: "The wallbox takes over these settings for its LAN cable. If they do not fit your network, it can no longer be reached by cable.", lanDo: "Apply", lanAuto: "The wallbox gets its address from the router.",
+    lanChange: "Set up LAN", cellularChange: "Change mobile network", hotspot: "Setup hotspot", hotspotChange: "Switch off the hotspot", load: "Load management", loadChange: "View load management and DIP switches", view: "View", parts: { net: "Connections", charge: "Charging", device: "Operation", about: "About this wallbox" },
+    lanNoCable: "No cable connected", lanAsk: "The wallbox takes over these settings for its LAN cable. If they do not fit your network, it can no longer be reached by cable.", lanDo: "Apply", lanAuto: "The wallbox gets its address from the router.",
     lanBusy: "The wallbox is applying the settings. This takes up to a minute. Do not switch it off now.",
     lanOut: {
       connected: () => "The wallbox uses the new LAN settings.", moved: h => `The wallbox uses the new LAN settings. Home Assistant now uses its new address ${h}.`,
@@ -146,13 +148,13 @@ const TEXT = {
     powerText: "With measuring coils at the house connection, the wallbox reduces charging before the limit set for the building is exceeded.", dipA: "Group A", dipB: "Group B", dipAText: "1 to 4: measuring coil, 5: ground fault monitoring", dipBText: "Charge current and limit of the building", dipSay: (g, on) => `${g}: ${on ? `switch ${on} on` : "all switches off"}`, dipFoot: "The switches are inside the wallbox. Only an electrician may change them.",
     coil: "Measuring coil", coilNone: "None set", coilOwn: "Own values", ratio: "Turns ratio", rated: "Rated current of the coil", building: "Limit of the building per phase", noLimit: "None set", ground: "Ground fault monitoring", notMeant: "Not intended",
     coilsDo: "Change values", ratioLabel: "Turns ratio, 1 to …", ratedLabel: "Rated current in A", ratioHint: "500 to 10000. Printed on the coil.", ratedHint: "30 to 200 A. Printed on the coil.", coilsAsk: "Wrong values disable the overload protection: the wallbox then measures too little current and keeps charging although the house connection is overloaded. Only enter values printed on the coil. If in doubt, ask an electrician.", coilsSave: "Apply values", coilsBusy: "The wallbox is applying the values …", coilsDone: "The wallbox uses the new values.", coilsUnsure: "The wallbox does not report the new values yet. Look again in a moment.",
-    password: "Wallbox password", passwordChange: "Change the wallbox password", passwordSub: "For its web interface and Home Assistant.", newPassword: "New password", repeat: "Repeat the new password", passwordRule: "8 to 254 characters.",
+    password: "Wallbox password", passwordChange: "Change the wallbox password", newPassword: "New password", repeat: "Repeat the new password", passwordRule: "8 to 254 characters.",
     passwordAsk: "After this only the new password works, also in the web interface of the wallbox. Write it down before you go on. Home Assistant takes it over right away. If you forget it, reset it with the PUK on the sticker.", passwordDo: "Change password", passwordBusy: "Changing the password …", passwordDone: "The new password is set. Home Assistant already uses it.",
-    notify: "Notifications", notifyChange: "Set up notifications", notifySub: "Charging finished, wallbox not reachable, DIP switches.", notifyLoad: "Loading the settings …",
+    notify: "Notifications", notifyChange: "Set up notifications", notesOn: n => n ? `${n} of 3 on` : "Off", notifyLoad: "Loading the settings …",
     notes: { done: ["Charging finished", "When unplugged, or after 10 minutes without charging. With solar charging this can also be a pause."], offline: ["Wallbox not reachable", "When it has not answered for 5 minutes."], dip: ["DIP switches invalid", "When the switches in the wallbox are set to an invalid combination."] }, notifyNeeds: "Link the charging power first.",
     notifyTo: "Send to", notifyHere: "Home Assistant (bell in the sidebar)", notifyHint: "Phones show up here once they are signed in with the Home Assistant app.", notifyTest: "Send a test", notifySent: "Test sent.", notifyFailed: "The device did not take the test. It is now shown in Home Assistant.",
-    log: "Charging log", logNone: "No charging session recorded yet. New ones show up here by themselves.", logLink: "For the charging log OpenWallbox needs the charging power, for example from EVCC.", logMonth: "Month", logSum: "Charged", logCount: "Sessions", logCost: "Costs", logNow: c => `In progress since ${c}`, logFail: "The charging log could not be loaded.", logDelete: "Delete", logSure: "Really?", logDeleteOf: d => `Delete the session of ${d}`, minutes: (h, m) => h ? `${h} h ${m} min` : `${m} min`, logPartly: n => n === 1 ? "One session has no price and is missing in the costs." : `${n} sessions have no price and are missing in the costs.`,
-    price: "Electricity price", priceChange: "Change the electricity price", priceSub: "For the costs in the charging log.", priceLabel: c => `Price per kWh in ${c}`, priceHint: "For example 0.32. Applies from now on and to past sessions without a price. Leave it empty to show no costs.",
+    logLast: "Latest sessions", logAll: "Show all", log: "Charging log", logNone: "No charging session recorded yet. New ones show up here by themselves.", logLink: "For the charging log OpenWallbox needs the charging power, for example from EVCC.", logMonth: "Month", logSum: "Charged", logCount: "Sessions", logCost: "Costs", logNow: c => `In progress since ${c}`, logFail: "The charging log could not be loaded.", logDelete: "Delete", logSure: "Really?", logDeleteOf: d => `Delete the session of ${d}`, minutes: (h, m) => h ? `${h} h ${m} min` : `${m} min`, logPartly: n => n === 1 ? "One session has no price and is missing in the costs." : `${n} sessions have no price and are missing in the costs.`,
+    price: "Electricity price", priceChange: "Change the electricity price", priceNone: "Not set", priceLabel: c => `Price per kWh in ${c}`, priceHint: "For example 0.32. Applies from now on and to past sessions without a price. Leave it empty to show no costs.",
     skiDevice: "ID (SKI) of the energy manager", skiOwn: "ID (SKI) of this wallbox", eebusLoad: "Reading the pairing …", eebusUp: "Paired and connected", eebusDown: "Paired, not connected at the moment",
     unpair: "Remove pairing", unpairAsk: n => `“${n}” can then no longer control this wallbox, for example for solar charging, and gets no more values from it. To use it again, you have to pair both anew.`, unpaired: "The pairing was removed.",
     searching: "The wallbox is looking for energy managers …", foundNone: "No energy manager found. It has to be switched on and in the same network as the wallbox.", found: "Devices found", compare: "Does this ID match the one your energy manager shows?", pair: "Pair",
@@ -195,7 +197,7 @@ const I = {
   menu: icon('<path d="M4 7h16M4 12h16M4 17h16"/>'), check: icon('<path d="M5 12.5l4.5 4.5L19 7.5"/>'), alert: icon('<path d="M12 4 2.8 20h18.4zM12 10.5v4.500M12 17.500v.01"/>'),
   plus: icon('<path d="M12 5v14M5 12h14"/>'), wifi: icon('<path d="M2.5 9a14 14 0 0 1 19 0M6 12.8a9 9 0 0 1 12 0M9.3 16.4a4 4 0 0 1 5.4 0M12 20v.01"/>'),
   eebus: icon('<path d="M3 11l9-7 9 7M6 9.5V20h12V9.5M12.5 10l-2 3.5h3l-2 3.5"/>'), firmware: icon('<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>'),
-  lan: icon('<rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/>'), more: icon('<path d="M6 9.500l6 6 6-6"/>'),
+  lan: icon('<rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/>'), max: icon('<path d="M4 17a8 8 0 1 1 16 0M12 17l3.500-5"/>'), more: icon('<path d="M6 9.500l6 6 6-6"/>'),
   cellular: icon('<path d="M5 20v-4M10 20v-8M15 20V8M20 20V4"/>'), link: icon('<path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.700-5.700l-1.500 1.500M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.700 5.700l1.500-1.500"/>'),
 };
 
@@ -240,7 +242,7 @@ const STYLE = `
   --p1: #a8571a; --p2: #1f5fae; --p3: #7a3f98;
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
   --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, "Segoe UI", Roboto, sans-serif;
-  display: block; min-height: 100%; overflow-x: clip; background: var(--bg); color: var(--fg); font: 16px/1.45 var(--font); -webkit-tap-highlight-color: transparent;
+  display: block; container: page / inline-size; min-height: 100%; overflow-x: clip; background: var(--bg); color: var(--fg); font: 16px/1.45 var(--font); -webkit-tap-highlight-color: transparent;
 }
 :host([dark]) { --fg: #eef2f5; --fg-2: #a3afbb; --fg-3: #98a4b0; --line: rgba(255,255,255,.09); --accent: #3cc3ab; --on-accent: #0c1a17; --ok-fill: #1f8f63;
   --warm: #f07b4a; --danger: #f47c7c; --live: #45c988; --p1: #e59a5c; --p2: #6fa8ef; --p3: #c69be0; color-scheme: dark; }
@@ -267,6 +269,7 @@ button.chip, a.chip { cursor: pointer; min-height: 40px; font-weight: 600; } .ch
 .hint { margin: 0; font-size: var(--fs-xs); color: var(--fg-3); }
 .link { display: inline-flex; align-items: center; min-height: 40px; border: 0; background: none; padding: 0; color: var(--accent); font-size: var(--fs-s); font-weight: 600; cursor: pointer; text-decoration: none; }
 @media (hover: hover) { .tabs button:hover, button.chip:hover, a.chip:hover, a.chip:hover b, button.chip:hover b, .tile:hover .nm, .read:hover b, .meter:hover b, .fact:hover .huge, .seg button:hover { color: var(--accent); } .link:hover { text-decoration: underline; } }
+.nb { white-space: nowrap; }
 /* wallbox tiles */
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px; }
 .tile { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 14px; text-align: left; border: 0; font: inherit; color: inherit; cursor: pointer; padding: 14px 20px; min-height: 80px; border-radius: 22px; }
@@ -277,7 +280,7 @@ button.chip, a.chip { cursor: pointer; min-height: 40px; font-weight: 600; } .ch
 /* the wallbox and its charging */
 .top { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 20px; }
 .c-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; } .c-head h2 { margin: 0; font: 650 var(--fs-l)/1.3 var(--font-display); overflow-wrap: anywhere; }
-.top.open { align-items: start; }
+.main { display: flex; flex-direction: column; } .main .unit { flex: 1; }
 .unit { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 34px; align-items: center; padding: 14px 8px 8px; }
 .dev { display: block; width: 100%; height: auto; overflow: visible; } .dev .led { fill: #5b6670; transition: fill 600ms ease; } .dev .led.ok { fill: #e9eef2; } .dev .led.go { fill: #45c988; } .dev .led.bad { fill: #e25b5b; }
 .dev .led.go { animation: breathe 3.2s ease-in-out infinite alternate; } @keyframes breathe { to { opacity: .45; } }
@@ -289,21 +292,21 @@ button.chip, a.chip { cursor: pointer; min-height: 40px; font-weight: 600; } .ch
 .track i { display: block; height: 100%; border-radius: 0 3px 3px 0; background: var(--accent); transform-origin: left; transform: scaleX(var(--v)); transition: transform .6s cubic-bezier(.2,.8,.2,1); }
 .scale { display: flex; justify-content: space-between; margin: 0 86px 0 38px; font-size: var(--fs-xs); color: var(--fg-3); }
 .state { display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-s); font-weight: 600; color: var(--fg-2); }
-.reads { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 16px; border-top: 1px solid var(--cut-d); box-shadow: inset 0 1px 0 var(--cut-l); padding-top: 14px; }
+.reads { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin-top: 16px; border-top: 1px solid var(--cut-d); box-shadow: inset 0 1px 0 var(--cut-l); padding-top: 14px; }
 .read { display: grid; align-content: start; gap: 3px; min-width: 0; min-height: 44px; text-align: left; border: 0; border-left: 1px solid var(--cut-d); box-shadow: inset 1px 0 0 var(--cut-l); padding: 2px 14px; background: none; cursor: pointer; } .read:first-child { border-left: 0; box-shadow: none; padding-left: 0; }
-.read span { display: flex; align-items: center; gap: 6px; font-size: var(--fs-xs); color: var(--fg-3); } .read svg { flex: none; width: 14px; height: 14px; } .read b { font-size: var(--fs-m); font-weight: 600; overflow-wrap: anywhere; }
+.read span { display: flex; align-items: center; gap: 6px; font-size: var(--fs-xs); color: var(--fg-3); } .read svg { flex: none; width: 14px; height: 14px; } .read b { font-size: var(--fs-m); font-weight: 600; overflow-wrap: anywhere; } .read b .nb { display: block; font-size: inherit; color: inherit; }
 .read .more { width: 12px; height: 12px; transition: transform .25s ease; } .read[aria-expanded="true"] .more { transform: rotate(180deg); }
 .conn { margin-top: 16px; border-top: 1px solid var(--cut-d); box-shadow: inset 0 1px 0 var(--cut-l); padding-top: 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 22px 32px; }
-.conn section { min-width: 0; } .conn h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font: 650 var(--fs-m)/1.3 var(--font-display); } .conn h3 svg { width: 16px; height: 16px; color: var(--fg-3); }
+.card > .conn:first-child { margin: 0; border: 0; box-shadow: none; padding: 0; } .conn section { min-width: 0; } .conn h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font: 650 var(--fs-m)/1.3 var(--font-display); } .conn h3 svg { width: 16px; height: 16px; color: var(--fg-3); }
 .conn dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 14px; margin: 0; font-size: var(--fs-s); } .conn dt { padding: 5px 0; color: var(--fg-2); } .conn dd { margin: 0; padding: 5px 0; text-align: right; font-weight: 600; overflow-wrap: anywhere; user-select: text; }
 .conn footer { grid-column: 1 / -1; border-top: 1px solid var(--cut-d); box-shadow: inset 0 1px 0 var(--cut-l); padding-top: 12px; } .conn footer p { margin: 8px 0 0; font-size: var(--fs-s); color: var(--fg-2); }
-.unit .reads { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 30px; margin: 0; border: 0; box-shadow: none; padding: 0; } .unit .read:nth-child(odd) { border-left: 0; box-shadow: none; padding-left: 0; } .unit .read b { font-size: var(--fs-l); }
-.side { display: flex; flex-direction: column; gap: 18px; } .side .limits { margin-top: auto; }
+.unit .reads { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 26px; margin: 0; border: 0; box-shadow: none; padding: 0; } .unit .read:nth-child(odd) { border-left: 0; box-shadow: none; padding-left: 0; } .unit .read b { font-size: var(--fs-l); }
+.side { display: flex; flex-direction: column; gap: 18px; } .side .modes { margin-top: auto; }
 .soc { display: grid; gap: 10px; width: 100%; border: 0; background: none; padding: 0; text-align: left; cursor: pointer; } .soc > span:first-child { display: flex; justify-content: space-between; align-items: baseline; color: var(--fg-2); font-size: var(--fs-s); } .soc .huge { font: 700 var(--fs-4xl)/1 var(--font-display); letter-spacing: -.03em; color: var(--fg); }
 .cells { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 3px; height: 58px; padding: 8px; border-radius: 10px; background: var(--line); }
 .cells i { border-radius: 3px; background: color-mix(in srgb, var(--fg-3) 16%, transparent); box-shadow: inset 1px 1px 2px var(--cut-d); transition: background-color 400ms ease; } .cells i.full { background: linear-gradient(145deg, color-mix(in srgb, var(--live) 86%, #fff), var(--live) 45%, color-mix(in srgb, var(--live) 88%, #000)); box-shadow: inset 1px 1px 0 #ffffff59, 1px 1px 2px #0003; } .cells.low i.full { background: var(--warm); } .cells i.next { background: var(--live); animation: cell 1.6s ease-in-out infinite alternate; } @keyframes cell { from { opacity: .2; } to { opacity: .85; } }
-.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 14px; align-items: start; } .nb { white-space: nowrap; } .fact { border: 0; background: none; padding: 0; text-align: left; cursor: pointer; } .fact .huge { display: block; font: 700 var(--fs-2xl)/1.2 var(--font-display); letter-spacing: -.02em; } .fact span { font-size: var(--fs-s); color: var(--fg-2); }
-.limits { display: grid; gap: 10px; border-top: 1px solid var(--cut-d); box-shadow: inset 0 1px 0 var(--cut-l); padding-top: 14px; } .limits > div { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: var(--fs-s); color: var(--fg-2); } .limits b { color: var(--fg); font-size: var(--fs-l); }
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; } .nb { white-space: nowrap; } .fact { border: 0; background: none; padding: 0; text-align: left; cursor: pointer; } .fact .huge { display: block; font: 700 var(--fs-2xl)/1.2 var(--font-display); letter-spacing: -.02em; } .fact span { font-size: var(--fs-s); color: var(--fg-2); }
+.limits { display: grid; gap: 10px; } .limits.low { margin-top: auto; border-top: 1px solid var(--cut-d); box-shadow: inset 0 1px 0 var(--cut-l); padding-top: 14px; } .limits > div { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: var(--fs-s); color: var(--fg-2); } .limits b { color: var(--fg); font-size: var(--fs-l); }
 .note { margin-top: auto; display: grid; gap: 4px; justify-items: start; border-top: 1px solid var(--cut-d); box-shadow: inset 0 1px 0 var(--cut-l); padding-top: 14px; } .note p { margin: 0; font-size: var(--fs-s); color: var(--fg-2); }
 .note.wrong { margin-top: 0; } .note.wrong p, .row small.bad { color: var(--danger); font-weight: 600; }
 .empty { display: grid; gap: 8px; justify-items: start; padding: 28px; } .empty h2 { margin: 0; font: 700 var(--fs-xl)/1.2 var(--font-display); } .empty p { margin: 0 0 8px; color: var(--fg-2); }
@@ -315,9 +318,10 @@ button.chip, a.chip { cursor: pointer; min-height: 40px; font-weight: 600; } .ch
 .legend { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 12px 0 4px; font-size: var(--fs-s); color: var(--fg-2); min-height: 22px; } .legend i { display: inline-block; width: 14px; height: 4px; border-radius: 2px; margin-right: 6px; vertical-align: middle; } .legend b { color: var(--fg); }
 .plot { position: relative; min-height: 264px; display: grid; } .plot svg { display: block; width: 100%; touch-action: pan-y; } .plot text { font-size: 12px; fill: var(--fg-3); } .plot .grid { stroke: var(--line); } .plot .cur { stroke: var(--fg-3); stroke-dasharray: 3 3; } .plot p { align-self: center; justify-self: center; color: var(--fg-2); }
 /* settings */
-.sets { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 20px; align-items: start; }
-.group { display: grid; gap: 10px; min-width: 0; } .group h2 { margin: 0 4px; font: 700 var(--fs-l)/1.2 var(--font-display); overflow-wrap: anywhere; } .group .card { padding: 2px 18px; } .group .hint { margin: 0 4px; }
-.row { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; min-height: 58px; padding: 10px 0; border-top: 1px solid var(--cut-d); box-shadow: inset 0 1px 0 var(--cut-l); font-size: var(--fs-m); } .row:first-child { border-top: 0; box-shadow: none; } .row small { display: block; font-size: var(--fs-xs); color: var(--fg-3); } .row > span { min-width: 0; } .row > b { font-weight: 600; overflow-wrap: anywhere; text-align: right; } .row > .btn { flex: none; } .row.wrap { flex-wrap: wrap; }
+.sets { display: grid; grid-template-columns: repeat(var(--n, 1), minmax(0, 1fr)); gap: 20px; align-items: start; } .sets > div { display: grid; gap: 20px; min-width: 0; }
+.group { padding: 16px 20px 8px; } .group h2 { margin: 0 0 4px; font: 650 var(--fs-l)/1.3 var(--font-display); } .group h2 + .row { border-top: 0; box-shadow: none; } .group .hint { padding: 0 0 12px; } .seg .lamp { display: inline-block; margin-left: 8px; }
+.row.set { width: 100%; border-width: 1px 0 0; border-style: solid; border-color: var(--cut-d); background: none; text-align: left; cursor: pointer; flex-wrap: wrap; } .row.set > b { flex: 1; font-weight: 400; color: var(--fg-2); } .row.set > svg { flex: none; width: 16px; height: 16px; color: var(--fg-3); transition: transform 160ms ease; } .row.set[aria-expanded="true"] > svg { transform: rotate(180deg); } .row.set[aria-expanded="true"] > span { font-weight: 650; } .row.set > small { flex-basis: 100%; } .row.set:disabled { cursor: default; } .row.set:disabled > span { color: var(--fg-2); } .group h2 + .row.set { border-top: 0; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; min-height: 50px; padding: 5px 0; border-top: 1px solid var(--cut-d); box-shadow: inset 0 1px 0 var(--cut-l); font-size: var(--fs-m); } .row:first-child { border-top: 0; box-shadow: none; } .row small { display: block; font-size: var(--fs-xs); color: var(--fg-3); } .row > span { min-width: 0; } .row > b { font-weight: 600; overflow-wrap: anywhere; text-align: right; } .row > .btn { flex: none; } .row.wrap { flex-wrap: wrap; }
 .row select { appearance: none; -webkit-appearance: none; min-height: 40px; max-width: 60%; padding: 6px 34px 6px 14px; border-radius: 12px; font-size: var(--fs-s); font-weight: 600; text-overflow: ellipsis; border: 1px solid var(--line); background: var(--surface-solid); cursor: pointer; }
 .btn { min-height: 40px; padding: 8px 16px; border-radius: 12px; border: 0; background: var(--line); font-size: var(--fs-s); font-weight: 600; cursor: pointer; transition: box-shadow 160ms ease, transform 160ms ease; } .btn.sure { background: var(--danger) !important; color: #fff !important; } :host([dark]) .btn.sure { background: #b93c3c !important; } .btn:disabled, .row select:disabled { opacity: .45; cursor: default; }
 /* setting up Wi-Fi and the energy manager, inside the settings card */
@@ -332,9 +336,18 @@ button.chip, a.chip { cursor: pointer; min-height: 40px; font-weight: 600; } .ch
 .edit dl { display: grid; gap: 10px; margin: 0; } .edit dt { color: var(--fg-2); } .edit dd { margin: 2px 0 0; font-weight: 600; overflow-wrap: anywhere; user-select: text; } .ski { font: 600 var(--fs-m)/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .flag { display: flex; align-items: center; justify-content: space-between; gap: 16px; } .flag b { display: block; font-weight: 600; } .flag small { font-size: var(--fs-xs); color: var(--fg-3); }
 .sw { flex: none; width: 52px; height: 32px; padding: 4px; border: 0; border-radius: 10px; background: var(--well); box-shadow: var(--pressed); cursor: pointer; } .sw i { display: block; width: 22px; height: 24px; border-radius: 7px; background: var(--cap); box-shadow: var(--lift); transition: transform 180ms ease; } .sw[aria-checked="true"] { background: var(--accent); } .sw[aria-checked="true"] i { transform: translateX(22px); } .sw:disabled { opacity: .5; }
-.log p { margin: 0; color: var(--fg-2); font-size: var(--fs-m); } .log > .link { margin-top: 10px; } .bare { min-height: 0; padding: 0; border: 0; box-shadow: none; } .row.bare select { max-width: 100%; } .sums { display: flex; flex-wrap: wrap; gap: 14px 40px; padding: 10px 0 16px; } .sums b { display: block; font: 700 var(--fs-2xl)/1.2 var(--font-display); } .sums span { font-size: var(--fs-s); color: var(--fg-2); }
-.trips { list-style: none; margin: 0; padding: 0; font-size: var(--fs-m); } .trips li { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 92px 72px; align-items: center; gap: 4px 20px; min-height: 58px; padding: 9px 0; border-top: 1px solid var(--cut-d); box-shadow: inset 0 1px 0 var(--cut-l); } .trips small { display: block; font-size: var(--fs-xs); color: var(--fg-3); } .trips b { font-weight: 600; } .trips .who { overflow-wrap: anywhere; } .trips .much { text-align: right; } .trips .link { min-width: 64px; text-align: right; } .trips .link.sure { color: var(--danger); }
-@media (max-width: 560px) { .trips li { grid-template-columns: minmax(0, 1fr) auto; } .trips .who:empty { display: none; } .trips .who { grid-column: 1; } .trips .much { grid-column: 2; grid-row: 1; } .trips .link, .trips li > i { grid-column: 2; } }
+.log p { margin: 0; color: var(--fg-2); font-size: var(--fs-m); } .log > .link { margin-top: 10px; } .row.bare { min-height: 0; padding: 0; border: 0; box-shadow: none; } .row.bare select { max-width: 100%; } .sums { display: flex; flex-wrap: wrap; gap: 14px 40px; padding: 10px 0 16px; } .sums b { display: block; font: 700 var(--fs-2xl)/1.2 var(--font-display); } .sums span { font-size: var(--fs-s); color: var(--fg-2); }
+.trips { list-style: none; margin: 0; padding: 0; font-size: var(--fs-m); } .trips li { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 84px 62px; align-items: center; gap: 4px 14px; min-height: 54px; padding: 7px 0; border-top: 1px solid var(--cut-d); box-shadow: inset 0 1px 0 var(--cut-l); } .trips.brief li { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 84px; } .trips li:first-child { border-top: 0; box-shadow: none; } .trips small { display: block; font-size: var(--fs-xs); color: var(--fg-3); } .trips b { font-weight: 600; } .trips .who { overflow-wrap: anywhere; } .trips .much { text-align: right; } .trips .link { min-width: 64px; text-align: right; } .trips .link.sure { color: var(--danger); }
+.hist { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.car { display: contents; }
+/* without phases the wallbox needs little room, the charging values get it */
+@container page (min-width: 901px) { .top.slim { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } .slim .unit { grid-template-columns: minmax(120px, 190px) minmax(0, 1fr); gap: 30px; padding-bottom: 0; } .slim .unit .reads { grid-template-columns: minmax(0, 1fr); row-gap: 14px; } .slim .unit .read { border-left: 0; box-shadow: none; padding-left: 0; }
+  .slim .facts { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); } .slim .car:not(:empty) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 14px 40px; align-items: center; margin-top: auto; border-top: 1px solid var(--cut-d); box-shadow: inset 0 1px 0 var(--cut-l); padding-top: 14px; } }
+@container page (min-width: 901px) and (max-width: 1240px) { .slim .unit { grid-template-columns: 112px minmax(0, 1fr); gap: 20px; } }
+/* alone in the row, the log has its sums beside the sessions; beside the chart it is as high as the chart and scrolls */
+@container page (min-width: 900px) { .view > .log .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 20px 40px; } .view > .log .sums.list { display: grid; gap: 0; padding: 4px 0 0; } .sums.list > div { display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: center; min-height: 46px; border-top: 1px solid var(--cut-d); box-shadow: inset 0 1px 0 var(--cut-l); } .sums.list > div:first-child { border-top: 0; box-shadow: none; } }
+@container page (min-width: 1092px) { .hist { grid-template-columns: minmax(0, 58fr) minmax(0, 42fr); } .hist > .log { display: flex; flex-direction: column; height: 0; min-height: 100%; } .hist .split { flex: 1; min-height: 0; display: flex; flex-direction: column; } .hist .trips { flex: 1; min-height: 0; overflow-y: auto; margin-right: -10px; padding-right: 10px; scrollbar-width: thin; } }
+@media (max-width: 560px) { .sums { justify-content: space-between; gap: 14px 12px; } .trips li, .trips.brief li { grid-template-columns: minmax(0, 1fr) auto; } .trips .who:empty { display: none; } .trips .who { grid-column: 1; } .trips .much { grid-column: 2; grid-row: 1; } .trips .link, .trips li > i { grid-column: 2; } }
 .say { font-size: var(--fs-xs); color: var(--fg-3); } .part { margin: 22px 0 4px; font-size: var(--fs-s); font-weight: 650; color: var(--fg-2); } .part:first-child { margin-top: 14px; } .part + .row { border-top: 0; box-shadow: none; }
 .dips { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 16px; } .dip { margin: 0; display: grid; gap: 8px; align-content: space-between; } .dip b { display: block; font-weight: 650; } .dip small { font-size: var(--fs-xs); color: var(--fg-3); }
 .bank { display: flex; align-items: flex-start; gap: 12px; justify-self: start; padding: 12px 16px 8px; border-radius: 14px; background: var(--well); box-shadow: var(--pressed); } .bank em { font: 700 10px/16px var(--font); letter-spacing: .04em; color: var(--fg-3); }
@@ -347,12 +360,13 @@ div.line { min-height: 34px; align-items: center; cursor: default; } div.line b 
 .picks { display: grid; gap: 10px; } .pick { display: grid; gap: 2px; min-height: 52px; padding: 9px 14px; border: 0; border-radius: 12px; background: var(--face-hi); box-shadow: var(--raised); text-align: left; cursor: pointer; overflow-wrap: anywhere; } .pick b { font-weight: 600; } .pick small { font-size: var(--fs-xs); color: var(--fg-3); } .pick[aria-pressed="true"] { box-shadow: var(--pressed); outline: 2px solid var(--accent); outline-offset: 0; }
 .links { display: flex; flex-wrap: wrap; gap: 0 20px; padding: 8px 0; border-top: 1px solid var(--cut-d); box-shadow: inset 0 1px 0 var(--cut-l); }
 .toast { position: fixed; z-index: 30; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); max-width: min(520px, calc(100vw - 32px)); padding: 12px 18px; border-radius: 16px; background: var(--surface-solid); font-size: var(--fs-s); font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
-@media (max-width: 900px) { .top { grid-template-columns: minmax(0, 1fr); } }
+@container page (max-width: 1000px) { .main > .reads { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 14px; } .main > .reads .read:nth-child(odd) { border-left: 0; box-shadow: none; padding-left: 0; } }
+@container page (max-width: 900px) { .top { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 600px) {
   .page { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
   .tabs { position: fixed; z-index: 15; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); gap: 4px; padding: 5px; border-radius: 999px; background: var(--surface-solid); box-shadow: 0 8px 24px rgba(0,0,0,.18); }
   .tabs button { display: grid; justify-items: center; gap: 2px; min-width: 92px; padding: 7px 10px 6px; border-radius: 999px; font-size: var(--fs-xs); } .tabs svg { display: block; }
-  .tiles { gap: 12px; } .tile { padding: 12px 18px; min-height: 72px; } .reads { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 14px; } .read:nth-child(odd) { border-left: 0; box-shadow: none; padding-left: 0; } .unit { grid-template-columns: 104px minmax(0, 1fr); gap: 18px; padding: 12px 0 4px; } .unit .reads { grid-template-columns: minmax(0, 1fr); row-gap: 8px; } .unit .read { border-left: 0; box-shadow: none; padding-left: 0; } .meter { grid-template-columns: 20px minmax(0, 1fr) 58px; gap: 8px; } .meter b { font-size: var(--fs-l); } .scale { margin: 0 66px 0 28px; } .toast { bottom: calc(98px + env(safe-area-inset-bottom, 0px)); }
+  .tiles { gap: 12px; } .tile { padding: 12px 18px; min-height: 72px; } .unit { grid-template-columns: 104px minmax(0, 1fr); gap: 18px; padding: 12px 0 4px; } .unit .reads { grid-template-columns: minmax(0, 1fr); row-gap: 8px; } .unit .read { border-left: 0; box-shadow: none; padding-left: 0; } .meter { grid-template-columns: 20px minmax(0, 1fr) 58px; gap: 8px; } .meter b { font-size: var(--fs-l); } .scale { margin: 0 66px 0 28px; } .toast { bottom: calc(98px + env(safe-area-inset-bottom, 0px)); }
 }
 @media (prefers-reduced-motion: reduce) { .dev .led.go, .cells i.next { animation: none; } .track i, .btn, .read .more { transition: none; } .busy i { animation-duration: 6s; } .sw i { transition: none; } }
 /* ---------- Relief: everything is formed out of one surface, light from the top left ---------- */
@@ -382,6 +396,8 @@ div.line { min-height: 34px; align-items: center; cursor: default; } div.line b 
 @media (max-width: 600px) { :host .tabs { border-radius: 999px; background: var(--face); box-shadow: var(--shadow); } :host .tabs button { border-radius: 999px; } }
 `;
 
+const WIDE = 1060;  // from here on the chart and the log stand side by side, as in the styles
+const BUILD = new URL(import.meta.url).searchParams.get("v"), BUILD_KEY = "openwallbox-build";  // the script that is running
 let resume = null;  // Home Assistant starts the page anew when linked sensors change: the wallbox to go on with
 
 class OpenWallboxPanel extends HTMLElement {
@@ -391,14 +407,22 @@ class OpenWallboxPanel extends HTMLElement {
     const root = this.attachShadow({ mode: "open" });
     root.innerHTML = `<style>${STYLE}</style><div class="page"></div><div class="toast" role="status" hidden></div>`;
     this._page = root.querySelector(".page"); this._toastEl = root.querySelector(".toast");
-    this._logs = {}; this._month = "";
+    this._logs = {}; this._notes = {}; this._asked = new Set(); this._month = "";
     root.addEventListener("click", e => this._click(e));
     root.addEventListener("change", e => this._change(e));
     root.addEventListener("submit", e => { e.preventDefault(); this._submit(e.target); });
     root.addEventListener("pointermove", e => { this._hover(e); this._light(e); }); root.addEventListener("pointerdown", e => this._hover(e));
     root.addEventListener("pointerout", e => { if (this._at != null && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest(".plot"))) { this._at = null; this._render(); } });
   }
-  set panel(p) { this._config = (p && p.config) || {}; this._render(); }
+  set panel(p) { this._config = (p && p.config) || {}; this._update(); this._render(); }
+  // After an update Home Assistant hands over the new configuration, but the browser keeps the old script until the page
+  // is loaded again. Once per build, so it never goes round in circles.
+  _update() {
+    const build = this._config.build; if (!BUILD || !build || build === BUILD) return;
+    try { if (sessionStorage.getItem(BUILD_KEY) === build) return; sessionStorage.setItem(BUILD_KEY, build); } catch (_) { return; }
+    this._reload();
+  }
+  _reload() { location.reload(); }
   set narrow(n) { this._narrow = n; this._render(); }
   set hass(h) { const first = !this._hass; this._hass = h; if (first) this._loadLook(); this._render(); }
   connectedCallback() {
@@ -426,7 +450,8 @@ class OpenWallboxPanel extends HTMLElement {
       }
       boxes.get(dev.id).ids[e.translation_key] = e.entity_id;
     }
-    return [...boxes.values()].map(b => this._read(b)).sort((a, b) => a.name.localeCompare(b.name, h.language, { numeric: true }));
+    const all = [...boxes.values()].map(b => this._read(b)); for (const b of all) b.twin = all.find(o => o !== b && b.links.charge_power && o.links.charge_power === b.links.charge_power);
+    return all.sort((a, b) => a.name.localeCompare(b.name, h.language, { numeric: true }));
   }
   _read(b) {
     const states = this._hass.states, st = id => (id ? states[id] : undefined);
@@ -437,7 +462,7 @@ class OpenWallboxPanel extends HTMLElement {
     const link = k => b.misfit.includes(k) ? null : val(b.links[k]);
     const p = st(b.links.charge_power), unit = p && p.attributes.unit_of_measurement, w = link("charge_power");
     b.power = w === null ? null : w * ({ kW: 1000, MW: 1e6 }[unit] || 1);
-    b.soc = link("vehicle_soc");
+    b.soc = link("vehicle_soc") || (this._isEvcc(b.links.vehicle_soc) ? null : link("vehicle_soc"));  // EVCC says 0 if it does not know
     b.energy = link("session_energy") === null ? null : st(b.links.session_energy);
     b.total = !!b.energy && this._counter(b.links.session_energy);
     b.linked = LINKS.some(k => b.links[k]);
@@ -453,6 +478,7 @@ class OpenWallboxPanel extends HTMLElement {
     b.alerts = !load || DEAD.has(load.state) ? [] : load.state === "invalid" ? ["invalid"] : [/1/.test((la.dip_group_a || "").slice(0, 4)) && hems && !DEAD.has(hems.state) && hems.state !== "not_paired" && "both", la.rated_current < la.building_limit && "rated"].filter(Boolean);
     return b;
   }
+  _isEvcc(id) { return ((this._hass.entities || {})[id] || {}).platform === EVCC; }
   _fits(key, s) {
     const unit = s.attributes.unit_of_measurement, v = parseFloat(s.state);
     return (!unit || KINDS[key].units.includes(unit)) && !(key === "vehicle_soc" && (v < 0 || v > 100)) && !(key === "active_phases" && ![0, 1, 2, 3].includes(v) && !Number.isNaN(v));
@@ -479,7 +505,9 @@ class OpenWallboxPanel extends HTMLElement {
       : k.endsWith("_energy") ? this._energy(s) : /current/.test(k) ? this._amp(v) : k === "active_phases" && v ? t.phasesOf(v) : this._text(s);
   }
   _names() { const t = this.t; return { charge_power: t.power, vehicle_soc: t.soc, session_energy: t.session, ...t.valueNames }; }
-  _misfit(k) { return this.t.misfit[k] || this.t.misfitAny(this._names()[k]); }
+  _misfit(k, id) {  // names the sensor, so it is clear which one to replace
+    const s = this._hass.states[id]; return `${this.t.misfit[k] || this.t.misfitAny(this._names()[k])}${s ? ` ${this.t.misfitIs(s.attributes.friendly_name || id, this._text(s))}` : ""}`;
+  }
   _amp(v) { return v === null ? "–" : `${this.num(v, 1)} A`; }
 
   // ---------- look ----------
@@ -521,7 +549,7 @@ class OpenWallboxPanel extends HTMLElement {
     const d = b.dataset;
     if ("menu" in d) this.dispatchEvent(new CustomEvent("hass-toggle-menu", { bubbles: true, composed: true }));
     else if (d.tab) this._glide(b, () => { this._tab = d.tab; this._at = null; this._render(); this._load(); });
-    else if (d.box) this._glide(b, () => { this._sel = d.box; this._at = null; this._render(); this._load(); });
+    else if (d.box) this._glide(b, () => { this._sel = d.box; this._at = null; if (this._edit && !this._edit.busy) this._edit = null; this._render(); this._load(); });
     else if (d.more) this._more(d.more);
     else if (d.range) this._glide(b, () => { this._range = d.range; this._at = null; this._render(); this._load(); });
     else if (d.color) this._glide(b, () => this._saveLook({ color: d.color }));
@@ -569,7 +597,7 @@ class OpenWallboxPanel extends HTMLElement {
     const box = this._boxes().find(b => b.id === id), e = this._edit; if (!box || (e && e.busy)) { if (go) this._reveal(); return; }
     if (e && e.kind === kind && e.id === id && !go) { this._edit = null; this._render(); return; }
     this._edit = { kind, id, entry: box.entry };
-    if (go) { this._tab = "settings"; this._reveal(); }
+    this._sel = id; if (go) { this._tab = "settings"; this._reveal(); }
     if (kind === "values") this._values(box); else if (kind === "wifi") this._scan(); else if (kind === "eebus") this._pairing(); else if (kind === "notify") this._fetch("notify"); else if (kind === "price") this._fetch("log"); else if (kind === "password") this._render();
     else { const e = this._edit, a = (box.st("lan") || { attributes: {} }).attributes; e.host = box.url.replace(/^https?:\/\//, "").replace(/\/.*$/, ""); if (kind === "lan") { e.mode = a.ipv4_mode === "static" ? "static" : "dhcp"; e.ip = { subnet_mask: "255.255.255.0", ...Object.fromEntries(IP_FIELDS.filter(k => a[k]).map(k => [k, a[k]])) }; } this._render(); }
   }
@@ -590,14 +618,19 @@ class OpenWallboxPanel extends HTMLElement {
     const points = {};  // a charging point of EVCC is a device with these sensors
     for (const id of all) { const r = reg[id]; if (evcc(id) && r.device_id) for (const k of LINKS) { const rank = KINDS[k].evcc.indexOf(r.translation_key); if (rank < 0 || !this._fits(k, h.states[id])) continue; const p = points[r.device_id] = points[r.device_id] || { rank: {} }; if (!(p.rank[k] <= rank)) { p[k] = id; p.rank[k] = rank; } } }
     e.points = Object.entries(points).filter(([, p]) => p.charge_power).map(([dev, p]) => { const d = (h.devices || {})[dev] || {}; return { dev, name: d.name_by_user || d.name || "EVCC", ...Object.fromEntries(LINKS.map(k => [k, p[k] || ""])) }; }).sort((a, b) => a.name.localeCompare(b.name, h.language, { numeric: true }));
-    e.sel = Object.fromEntries(LINKS.map(k => [k, box.misfit.includes(k) ? "" : box.links[k] || ""])); e.wrong = box.misfit;
+    e.sel = Object.fromEntries(LINKS.map(k => [k, box.misfit.includes(k) ? "" : box.links[k] || ""])); e.wrong = box.misfit; e.old = box.links;
     // Which charging point it is: the only one, or the only one that has the name of the wallbox. It is saved only by a tap.
-    const low = x => x.toLowerCase(), named = e.points.filter(p => low(p.name).includes(low(box.name)));
+    const low = x => x.toLowerCase(), others = this._boxes().filter(b => b.id !== box.id);
+    for (const p of e.points) p.taken = (others.find(b => b.links.charge_power === p.charge_power) || {}).name;
+    const named = e.points.filter(p => !p.taken && low(p.name).includes(low(box.name)));
     const sure = e.points.length === 1 && this._boxes().length === 1 ? e.points[0] : named.length === 1 ? named[0] : null;
     if (!box.linked && sure) this._take(sure);
     e.linked = box.linked; e.free = !e.points.length || (box.linked && !this._point());  // each value on its own, instead of what the charging point has
     e.open = new Set(e.points.length ? ["charge"] : ["charge", "current"]);
     for (const [g, keys] of Object.entries(GROUPS)) if (keys.some(k => e.wrong.includes(k))) e.open.add(g).add("rest");
+    // A link that does not fit is replaced by what the same charging point has for it, saved only by a tap.
+    const same = e.points.find(p => p.charge_power === box.links.charge_power) || sure;
+    if (same) { for (const k of e.wrong) e.sel[k] = same[k]; e.wrong = e.wrong.filter(k => !e.sel[k]); e.free = !this._point(); }
     this._render(); if (e.points.length) this._disabled(e);
   }
   // EVCC's integration creates the sensors for the current per phase disabled. Only the registry knows them then.
@@ -712,7 +745,7 @@ class OpenWallboxPanel extends HTMLElement {
     else if (what === "free") { e.free = true; this._render(); }
     else if (what === "scan") this._scan();
     else if (what === "again") { this._edit = { kind: e.kind, id: e.id, entry: e.entry }; if (e.kind === "wifi") this._scan(); else { this._edit = null; this._open(e.kind, e.id); } }
-    else if (what === "notify") { if (await this._ask("notify/save", t.saving, { done: e.info.done, offline: e.info.offline, dip: e.info.dip, to: e.info.to })) { this._edit = null; this._toast(t.saved); this._render(); } }
+    else if (what === "notify") { if (await this._ask("notify/save", t.saving, { done: e.info.done, offline: e.info.offline, dip: e.info.dip, to: e.info.to })) { this._edit = null; delete this._notes[e.id]; this._toast(t.saved); this._render(); } }
     else if (what === "test") { const r = await this._ask("notify/test", t.saving, { to: e.info.to }); if (r) { e.said = r.sent ? t.notifySent : t.notifyFailed; this._render(); } }
     else if (what === "form") { e.form = true; e.out = null; this._render(); }
     else if (what === "on" || what === "off" || what === "closeap") {
@@ -750,11 +783,12 @@ class OpenWallboxPanel extends HTMLElement {
     this.toggleAttribute("dark", dark);
     if (this.getAttribute("color") !== this._look.color) this.setAttribute("color", this._look.color);
     let box = boxes.find(b => b.id === this._sel) || boxes.find(b => b.charging) || boxes[0]; if (box) this._sel = box.id;  // stays, also when another one starts charging
+    if (box && this._tab !== "history") { this._loadLog(box, false, 300000); if (this._tab === "settings") this._loadNotes(box); }
     const measured = boxes.filter(b => b.meters || b.links.charge_power);  // the phases, and the charging log
     if (this._tab === "history" && !measured.length) this._tab = "home";
     if (this._tab === "history" && !measured.includes(box)) box = measured[0];
     this._box = box;
-    const view = !box && this._tab !== "settings" ? this._empty() : this._tab === "home" ? this._home(boxes, box) : this._tab === "history" ? this._history(measured, box) : this._settings(boxes);
+    const view = !box && this._tab !== "settings" ? this._empty() : this._tab === "home" ? this._home(boxes, box) : this._tab === "history" ? this._history(measured, box) : this._settings(boxes, box);
     const next = document.createElement("div");
     next.innerHTML = `<header class="head"><div class="ttl"><button class="menu" data-menu aria-label="${t.menu}" ${this._narrow ? "" : "hidden"}>${I.menu}</button><div><h1>${t[this._tab]}</h1>${this._tab === "home" && box ? this._status(boxes) : ""}</div></div>
       <div class="tabs" role="tablist">${["home", ...(measured.length ? ["history"] : []), "settings"].map(k => `<button role="tab" data-tab="${k}" aria-selected="${k === this._tab}">${I[k]}${t[k]}</button>`).join("")}</div></header>
@@ -782,27 +816,29 @@ class OpenWallboxPanel extends HTMLElement {
   }
   _status(boxes) {
     const t = this.t, down = boxes.filter(b => !b.online), load = boxes.filter(b => b.charging);
-    const look = boxes.filter(b => b.online && b.alerts.length);
+    const look = boxes.filter(b => (b.online && b.alerts.length) || b.twin);
     const kw = load.length > 1 ? `, ${this.num(load.reduce((s, b) => s + b.power, 0) / 1000, 1)} kW` : "";  // one alone is shown below anyway
     return down.length ? `<p class="sub bad"><i class="lamp"></i><span>${esc(down.map(b => b.name).join(", "))} ${t.offline}</span></p>`
       : look.length ? `<p class="sub bad"><i class="lamp"></i><span>${esc(t.check(look.map(b => b.name).join(", ")))}</span></p>`
       : `<p class="sub num"><i class="lamp"></i><span>${t.ok}, ${t.reach(boxes.length, boxes.length)}${kw}</span></p>`;
   }
   _home(boxes, box) {
-    const t = this.t;
+    const t = this.t, conn = this._conn ? this._connections(box) : "", wide = this.clientWidth > 900;  // the details get a card of their own where the two others stand side by side
     return `${this._tiles(boxes, box)}
-      <div class="top ${this._conn ? "open" : ""}" data-key="${box.id}"><section class="card"><div class="c-head"><h2>${esc(box.name)}</h2><span class="state"><i class="lamp ${!box.online ? "bad" : box.charging ? "on" : ""}"></i>${!box.online ? t.offline : box.charging ? t.charging : box.power !== null ? t.idle : t.ready}</span></div>
+      <div class="top ${box.meters ? "" : "slim"}" data-key="${box.id}"><section class="card main"><div class="c-head"><h2>${esc(box.name)}</h2><span class="state"><i class="lamp ${!box.online ? "bad" : box.charging ? "on" : ""}"></i>${!box.online ? t.offline : box.charging ? t.charging : box.power !== null ? t.idle : t.ready}</span></div>
         ${box.online ? "" : `<div class="warn">${I.alert}<span>${t.offlineLong}${this._hass.user && this._hass.user.is_admin ? ` <a class="link" href="${CONFIG_URL}">${t.newAddress}</a>` : ""}${this._mayDiagnose() && box.entry ? ` <button class="link" data-diag="${esc(box.entry)}">${t.diagOffline}</button>` : ""}</span></div>`}
         ${box.online ? box.alerts.map(k => `<div class="warn">${I.alert}<span>${t.alerts[k]}${this._admin() && box.entry ? ` <button class="link" data-set="load" data-go data-box-id="${esc(box.id)}">${t.view}</button>` : ""}</span></div>`).join("") : ""}
         ${this._unit(box, box.meters ? "" : this._reads(box))}
         ${box.meters ? this._reads(box) : ""}
-        ${this._conn ? this._connections(box) : ""}</section>
-        ${this._charge(box)}</div>`;
+        ${wide ? "" : conn}</section>
+        ${this._charge(box)}</div>${conn && wide ? `<section class="card" data-key="conn">${conn}</section>` : ""}${this._log(box, true)}`;
   }
+  // the maximum current stands with the charging values as long as these leave room for it, else with the connections
+  _room(b) { const L = b.links; return !b.linked || !(L.vehicle || L.vehicle_connected || L.charge_mode); }
   _reads(box) {
-    const t = this.t;
-    return `<div class="reads">${[this._onLan(box) ? "lan:lan" : "wifi:wlan", "eebus:eebus", "firmware:firmware", "cellular:cellular"].map(p => { const [k, key] = p.split(":"); const id = box.ids[key], opens = k !== "firmware";
-          return id ? `<button class="read" ${opens ? `data-conn aria-expanded="${!!this._conn}"` : `data-more="${id}"`}><span>${I[k]}${t[k]}${opens ? I.more.replace("<svg", '<svg class="more"') : ""}</span><b>${esc(this._text(box.st(key)))}</b></button>` : ""; }).join("")}</div>`;
+    const t = this.t, amp = (k, n) => { const v = box.val(k); return v === null ? "" : `<span class="nb">${this.num(v, 0)} A ${t.phasesOf(n)}</span>`; }, max = [amp("max_current_3p", 3), amp("max_current_1p", 1)].filter(Boolean).join(" "), id = box.ids.max_current_3p || box.ids.max_current_1p;
+    return `<div class="reads">${[this._onLan(box) ? "lan:lan" : "wifi:wlan", "eebus:eebus", ...(!this._room(box) && max ? [] : ["firmware:firmware"]), "cellular:cellular"].map(p => { const [k, key] = p.split(":"); const id = box.ids[key], opens = k !== "firmware";
+          return id ? `<button class="read" ${opens ? `data-conn aria-expanded="${!!this._conn}"` : `data-more="${id}"`}><span>${I[k]}${t[k]}${opens ? I.more.replace("<svg", '<svg class="more"') : ""}</span><b>${esc(this._text(box.st(key)))}</b></button>` : ""; }).join("")}${!this._room(box) && max ? `<button class="read" data-more="${id}" title="${t.dip}"><span>${I.max}${t.maxCurrent}</span><b class="num">${max}</b></button>` : ""}</div>`;
   }
   // the wallbox is in the network by cable: LAN is on and there is no Wi-Fi connection
   _onLan(b) { const s = k => (b.st(k) || {}).state; return s("lan") === "enabled" && ["disabled", "disconnected"].includes(s("wlan")); }
@@ -851,10 +887,11 @@ class OpenWallboxPanel extends HTMLElement {
     const soc = L.vehicle_soc ? `<button class="soc" data-more="${L.vehicle_soc}"><span>${t.soc}<b class="huge num" data-roll>${b.soc === null ? "–" : `${this.num(b.soc, 0)} %`}</b></span>
       <span class="cells ${b.soc !== null && b.soc < 15 ? "low" : ""}" aria-hidden="true">${[...Array(20)].map((_, n) => `<i class="${n < lit ? "full" : n === lit && b.charging ? "next" : ""}"></i>`).join("")}</span></button>` : "";
     const set = this._admin() && b.entry ? (text => `<button class="link" data-set="values" data-go>${text}</button>`) : () => "";
-    const wrong = b.misfit.length ? `<div class="note wrong"><p>${b.misfit.map(k => this._misfit(k)).join(" ")}</p>${set(t.change)}</div>` : "";
+    const twin = b.twin ? `<div class="note wrong"><p>${esc(t.twin(b.twin.name))}</p>${set(t.change)}</div>` : "";
+    const wrong = b.misfit.length ? `<div class="note wrong"><p>${esc(b.misfit.map(k => this._misfit(k, L[k])).join(" "))}</p>${set(t.change)}</div>` : "";
     return `<section class="card side ${b.online && b.charging ? "lit" : ""}" data-box-id="${esc(b.id)}"><div class="c-head"><h2>${b.linked ? t.charge : t.maxCurrent}</h2></div>
-      ${soc}${facts.length ? `<div class="facts">${facts.map(([id, v, l]) => `<button class="fact" data-more="${id}"><b class="huge num" data-roll>${esc(v)}</b><span>${l}</span></button>`).join("")}</div>` : ""}${this._vehicle(b)}${wrong}
-      <div class="limits" ${b.linked ? "" : 'style="border:0;box-shadow:none;padding:0;margin:0"'}>${b.linked ? `<span class="label">${t.maxCurrent}</span>` : ""}${limit(t.phase3, i3, 3)}${limit(t.phase1, i1, 1)}${i3 === null && i1 === null ? "<div>–</div>" : ""}<p class="hint">${t.dip}</p></div>
+      ${soc}${facts.length ? `<div class="facts">${facts.map(([id, v, l]) => `<button class="fact" data-more="${id}"><b class="huge num" data-roll>${esc(v)}</b><span>${l}</span></button>`).join("")}</div>` : ""}<div class="car">${this._vehicle(b)}</div>${twin}${wrong}
+      ${!this._room(b) ? "" : `<div class="limits ${b.linked ? "low" : ""}">${b.linked ? `<span class="label">${t.maxCurrent}</span>` : ""}${limit(t.phase3, i3, 3)}${limit(t.phase1, i1, 1)}${i3 === null && i1 === null ? "<div>–</div>" : ""}<p class="hint">${t.dip}</p></div>`}
       ${b.linked ? "" : `<div class="note"><span class="label">${t.link}</span><p>${t.linkText}</p>${set(t.valuesDo)}</div>`}</section>`;
   }
 
@@ -886,10 +923,16 @@ class OpenWallboxPanel extends HTMLElement {
     if (this._key() !== key) return;  // another wallbox or period was chosen meanwhile
     this._hist = hist; this._render();
   }
-  async _loadLog(b, again) {
-    const had = this._logs[b.id]; if (!b.entry || !b.links.charge_power || (had && !again && Date.now() - had.at < 60000)) return;
-    let got; try { got = await this._hass.callWS({ type: `${DOMAIN}/log`, entry_id: b.entry }); } catch (_) { got = { failed: true }; }
-    this._logs[b.id] = { ...got, at: Date.now() }; this._render();
+  async _loadLog(b, again, age = 60000) {
+    const had = this._logs[b.id]; if (!b.entry || !b.links.charge_power || this._asked.has(b.id) || (had && !again && Date.now() - had.at < age)) return;
+    this._asked.add(b.id); let got; try { got = await this._hass.callWS({ type: `${DOMAIN}/log`, entry_id: b.entry }); } catch (_) { got = { failed: true }; }
+    this._asked.delete(b.id); this._logs[b.id] = { ...got, at: Date.now() }; this._render();
+  }
+  // how many notifications are on, for the overview in the settings
+  async _loadNotes(b) {
+    if (!b.entry || !this._admin() || b.id in this._notes) return;
+    this._notes[b.id] = null;
+    try { const n = await this._hass.callWS({ type: `${DOMAIN}/notify`, entry_id: b.entry }); this._notes[b.id] = [n.done, n.offline, n.dip].filter(Boolean).length; this._render(); } catch (_) { /* the row shows no number then */ }
   }
   async _drop(start) {  // asks once, inline, like the restart
     clearTimeout(this._sureTimer);
@@ -900,20 +943,21 @@ class OpenWallboxPanel extends HTMLElement {
     this._loadLog(b, true);
   }
   // The charging sessions of one month with their sum. A session counts to the month it began in.
-  _log(b) {
-    const t = this.t, h = this._hass, lang = h.language, l = this._logs[b.id], zone = h.config && h.config.time_zone ? { timeZone: h.config.time_zone } : {}, frame = x => `<section class="card log" data-key="log"><div class="c-head"><h2>${t.log}</h2>${x}</section>`;
+  _log(b, brief) {  // brief: only the latest ones, below the wallbox
+    const t = this.t, h = this._hass, lang = h.language, l = this._logs[b.id], zone = h.config && h.config.time_zone ? { timeZone: h.config.time_zone } : {}, frame = x => `<section class="card log" data-key="log"><div class="c-head"><h2>${brief ? t.logLast : t.log}</h2>${x}</section>`;
+    if (brief && !(l && !l.failed && (l.open || l.sessions.length))) return "";
     if (!b.links.charge_power) return frame(`</div><p>${t.logLink}</p>${this._admin() && b.entry ? `<button class="link" data-set="values" data-go data-box-id="${esc(b.id)}">${t.valuesChange}</button>` : ""}`);
     if (!l || l.failed) return frame(`</div><p>${l ? t.logFail : t.loading}</p>`);
     const all = [...l.sessions, ...(l.open ? [{ ...l.open, now: true, ...(l.price === null ? {} : { price: l.price }) }] : [])].reverse(); if (!all.length) return frame(`</div><p>${t.logNone}</p>`);
     const ym = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", ...zone }), of = s => { const p = Object.fromEntries(ym.formatToParts(s.start * 1000).map(x => [x.type, x.value])); return `${p.year}-${p.month}`; };
-    const months = [...new Set(all.map(of))]; if (!months.includes(this._month)) this._month = months[0];
-    const list = all.filter(s => of(s) === this._month), done = list.filter(s => !s.now), kwh = list.reduce((x, s) => x + s.kwh, 0), paid = list.filter(s => s.price !== undefined), money = v => new Intl.NumberFormat(lang, { style: "currency", currency: l.currency || "EUR" }).format(v);
+    const months = [...new Set(all.map(of))]; if (!months.includes(this._month)) this._month = months[0]; const month = brief ? months[0] : this._month;
+    const list = all.filter(s => of(s) === month), done = list.filter(s => !s.now), kwh = list.reduce((x, s) => x + s.kwh, 0), paid = list.filter(s => s.price !== undefined), money = v => new Intl.NumberFormat(lang, { style: "currency", currency: l.currency || "EUR" }).format(v);
     const name = m => new Date(`${m}-15T12:00:00Z`).toLocaleDateString(lang, { month: "long", year: "numeric" }), day = s => new Date(s.start * 1000).toLocaleDateString(lang, { weekday: "short", day: "numeric", month: "numeric", ...zone }), clock = x => new Date(x * 1000).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit", ...zone });
     const last = s => { const m = Math.max(1, Math.round((s.end - s.start) / 60)); return t.minutes(Math.floor(m / 60), m % 60); }, none = done.filter(s => s.price === undefined).length;
-    return frame(`<label class="row bare"><select data-month aria-label="${t.logMonth}">${months.map(m => `<option value="${m}">${esc(name(m))}</option>`).join("")}</select></label></div>
-      <div class="sums"><div><b class="num">${this.num(kwh, 1)} kWh</b><span>${t.logSum}</span></div><div><b class="num">${list.length}</b><span>${t.logCount}</span></div>${paid.length ? `<div><b class="num">${esc(money(paid.reduce((x, s) => x + s.kwh * s.price, 0)))}</b><span>${t.logCost}</span></div>` : ""}</div>
-      ${paid.length && none ? `<p class="hint">${t.logPartly(none)}</p>` : ""}
-      <ul class="trips">${list.map(s => `<li data-key="${s.start}"><span><b>${esc(day(s))}</b><small class="num">${s.now ? `${t.logNow(esc(clock(s.start)))}` : `${esc(clock(s.start))}–${esc(clock(s.end))}`}, ${last(s)}</small></span><span class="who">${esc(s.vehicle || "")}${s.soc !== undefined ? `<small class="num">${t.soc} ${this.num(s.soc, 0)} %</small>` : ""}</span><span class="much"><b class="num">${this.num(s.kwh, 1)} kWh</b>${s.price !== undefined ? `<small class="num">${esc(money(s.kwh * s.price))}</small>` : ""}</span>${this._admin() ? s.now ? "<i></i>" : `<button class="link ${this._sure === `log${s.start}` ? "sure" : ""}" data-drop="${s.start}" aria-label="${esc(t.logDeleteOf(day(s)))}">${this._sure === `log${s.start}` ? t.logSure : t.logDelete}</button>` : ""}</li>`).join("")}</ul>`);
+    return frame(`${brief ? `<button class="link" data-tab="history">${t.logAll}</button>` : `<label class="row bare"><select data-month aria-label="${t.logMonth}">${months.map(m => `<option value="${m}">${esc(name(m))}</option>`).join("")}</select></label>`}</div>
+      <div class="split"><div>${brief ? `<span class="label">${esc(name(month))}</span>` : ""}<div class="sums ${brief ? "list" : ""}"><div><b class="num">${this.num(kwh, 1)} kWh</b><span>${t.logSum}</span></div><div><b class="num">${list.length}</b><span>${t.logCount}</span></div>${paid.length ? `<div><b class="num">${esc(money(paid.reduce((x, s) => x + s.kwh * s.price, 0)))}</b><span>${t.logCost}</span></div>` : ""}</div>
+      ${paid.length && none ? `<p class="hint">${t.logPartly(none)}</p>` : ""}</div>
+      <ul class="trips ${brief ? "brief" : ""}" ${brief ? "" : 'tabindex="0"'} aria-label="${t.log}">${(brief ? all.slice(0, 3) : list).map(s => `<li data-key="${s.start}"><span><b>${esc(day(s))}</b><small class="num">${s.now ? `${t.logNow(esc(clock(s.start)))}` : `${esc(clock(s.start))}–${esc(clock(s.end))}`}, ${last(s)}</small></span><span class="who">${esc(s.vehicle || "")}${s.soc !== undefined ? `<small class="num">${t.soc} ${this.num(s.soc, 0)} %</small>` : ""}</span><span class="much"><b class="num">${this.num(s.kwh, 1)} kWh</b>${s.price !== undefined ? `<small class="num">${esc(money(s.kwh * s.price))}</small>` : ""}</span>${this._admin() && !brief ? s.now ? "<i></i>" : `<button class="link ${this._sure === `log${s.start}` ? "sure" : ""}" data-drop="${s.start}" aria-label="${esc(t.logDeleteOf(day(s)))}">${this._sure === `log${s.start}` ? t.logSure : t.logDelete}</button>` : ""}</li>`).join("")}</ul></div>`);
   }
   // the highest value per slot; a value holds until the next one, an unavailable wallbox leaves a gap
   _slots(rows, n) {
@@ -926,12 +970,16 @@ class OpenWallboxPanel extends HTMLElement {
     });
     return out;
   }
+  _pick(boxes, box) {
+    const t = this.t, bad = b => !b.online || b.alerts.length || b.twin || b.misfit.length;
+    return boxes.length > 1 ? `<div class="seg" role="group" aria-label="${t.box}">${boxes.map(b => `<button data-box="${b.id}" aria-pressed="${b === box}">${esc(b.name)}${bad(b) ? `<i class="lamp bad" role="img" aria-label="${esc(t.check(b.name))}"></i>` : ""}</button>`).join("")}</div>` : `<h2 class="label">${esc(box.name)}</h2>`;
+  }
   _history(boxes, box) {
     const t = this.t, h = this._hist && this._hist.key === this._key() ? this._hist : null;
-    const pick = boxes.length > 1 ? `<div class="seg" role="group" aria-label="${t.box}">${boxes.map(b => `<button data-box="${b.id}" aria-pressed="${b === box}">${esc(b.name)}</button>`).join("")}</div>` : `<h2 class="label">${esc(box.name)}</h2>`;
+    const pick = this._pick(boxes, box);
     let plot = `<p>${!h || h.loading ? t.loading : t.noHist}</p>`, legend = "";
     if (h && h.rows) {
-      const W = Math.max(260, (this.clientWidth || 800) - 104), H = W < 500 ? 240 : 340, L = 38, B = 26, T = 10, n = Math.min(360, Math.floor(W / 2));
+      const full = Math.min(this.clientWidth || 800, 1400) - 32, W = Math.max(260, (full >= WIDE ? (full - 20) * .58 : full) - 64), H = W < 500 ? 240 : full >= WIDE ? 400 : 340, L = 38, B = 26, T = 10, n = Math.min(360, Math.floor(W / 2));
       const data = box.meters.map(id => this._slots(h.rows[id], n)), all = data.flat().filter(v => v !== null);
       if (!all.length) plot = `<p>${t.noData}</p>`;
       else {
@@ -954,7 +1002,7 @@ class OpenWallboxPanel extends HTMLElement {
     }
     if (!box.meters) return `<div class="bar">${pick}</div>${this._log(box)}`;
     return `<div class="bar">${pick}<div class="seg" role="group">${Object.keys(RANGES).map(r => `<button data-range="${r}" aria-pressed="${r === this._range}">${t[r]}</button>`).join("")}</div></div>
-      <section class="card"><h2 class="label" style="margin:0">${box.byLink ? t.currents : t.current}</h2><div class="legend">${legend}</div><div class="plot">${plot}</div><p class="hint" style="margin-top:10px">${t.peak}</p></section>${this._log(box)}`;
+      <div class="hist"><section class="card"><h2 class="label" style="margin:0">${box.byLink ? t.currents : t.current}</h2><div class="legend">${legend}</div><div class="plot">${plot}</div><p class="hint" style="margin-top:10px">${t.peak}</p></section>${this._log(box)}</div>`;
   }
   _hover(e) {
     const svg = e.target.closest && e.target.closest(".plot svg"); if (!svg) return;
@@ -963,18 +1011,23 @@ class OpenWallboxPanel extends HTMLElement {
 
   // ---------- settings ----------
   // a row with the current state and the button that opens the setup below it
+  _row(b, kind, label, now, { e, bad, off, icon } = {}) {
+    return `<button class="row set" data-set="${kind}" aria-expanded="${!!e}" ${(e ? e.busy : off || (this._edit && this._edit.busy)) ? "disabled" : ""}><span>${label}</span>${bad ? "" : `<b class="num">${esc(now)}</b>`}${off && !e ? "" : I.more}${bad ? `<small class="bad">${esc(now)}</small>` : ""}</button>`;
+  }
   _setup(b, kind, key) {
     if (!["wifi", "eebus", "values"].includes(kind)) return this._setupMore(b, kind, key);
     const t = this.t, values = kind === "values", s = b.st(key), e = this._edit && this._edit.kind === kind && this._edit.id === b.id ? this._edit : null; if ((!s && !values) || !this._admin() || !b.entry) return "";
-    const names = { ...this._names(), ...(b.total ? { session_energy: t.total } : {}) }, has = LINKS.filter(k => b.links[k]), few = has.length > 4 ? 3 : 4;
-    const now = !values ? this._text(s) : b.misfit.length ? b.misfit.map(k => this._misfit(k)).join(" ") : has.length ? has.slice(0, few).map(k => names[k]).join(", ") + (has.length > few ? t.andMore(has.length - few) : "") : t.valuesNone;
-    return `<div class="row"><span>${t[kind]}<small class="${values && b.misfit.length ? "bad" : ""}">${esc(now)}</small></span><button class="btn" data-set="${kind}" aria-expanded="${!!e}" aria-label="${e ? t.close : t[`${kind}Change`]}, ${esc(b.name)}" ${(e ? e.busy : (!b.online && !values) || (this._edit && this._edit.busy)) ? "disabled" : ""}>${e ? t.close : kind === "eebus" ? t.manage : values && !b.linked ? t.valuesDo : t.change}</button></div>
+    const has = LINKS.filter(k => b.links[k]).length, bad = values && (b.misfit.length || b.twin);
+    const now = !values ? this._text(s) : b.misfit.length ? b.misfit.map(k => this._misfit(k, b.links[k])).join(" ") : b.twin ? t.twin(b.twin.name) : has ? t.linkedAll(has) : t.valuesNone;
+    return `${this._row(b, kind, t[kind], now, { e, bad, off: !b.online && !values })}
       ${e ? `<div class="edit" data-key="${kind}-${b.id}">${values ? this._valuesForm(e) : kind === "wifi" ? this._wifi(e) : this._eebus(e)}</div>` : ""}`;
   }
   // Rows for what belongs to Home Assistant and not to an entity of the wallbox.
   _setupOwn(b, kind) {
     const t = this.t, e = this._edit && this._edit.kind === kind && this._edit.id === b.id ? this._edit : null; if (!this._admin() || !b.entry) return "";
-    return `<div class="row"><span>${t[kind]}<small>${t[`${kind}Sub`]}</small></span><button class="btn" data-set="${kind}" aria-expanded="${!!e}" aria-label="${e ? t.close : t[`${kind}Change`]}, ${esc(b.name)}" ${(e ? e.busy : (kind === "password" && !b.online) || (this._edit && this._edit.busy)) ? "disabled" : ""}>${e ? t.close : t.change}</button></div>
+    const log = this._logs[b.id] || {}, notes = this._notes[b.id];
+    const now = kind === "price" ? (log.price === undefined ? "" : log.price === null ? t.priceNone : `${new Intl.NumberFormat(this._hass.language, { style: "currency", currency: log.currency || "EUR", maximumFractionDigits: 5 }).format(log.price)}/kWh`) : kind === "notify" && typeof notes === "number" ? t.notesOn(notes) : "";
+    return `${this._row(b, kind, t[kind], now, { e, off: kind === "password" && !b.online })}
       ${e ? `<div class="edit" data-key="${kind}-${b.id}">${kind === "password" ? this._password(e) : e.info ? kind === "notify" ? this._notify(b, e) : this._price(e) : e.busy ? this._busy(e.busy) : `<p class="bad" role="alert">${esc(e.fail || "")}</p>`}</div>` : ""}`;
   }
   _password(e) {
@@ -998,7 +1051,7 @@ class OpenWallboxPanel extends HTMLElement {
     const a = s.attributes, on = s.state === "enabled", bad = kind === "load" && b.alerts.length > 0;
     const now = bad ? b.alerts.map(k => t.alerts[k]).join(" ") : kind === "lan" && s.state === "disabled" ? t.lanNoCable : [this._text(s), kind === "lan" && a.ip_address, kind === "load" && a.building_limit ? t.upTo(this.num(a.building_limit, 0)) : ""].filter(Boolean).join(", ");
     const can = kind === "lan" || kind === "hotspot" ? on : !DEAD.has(s.state);
-    return `<div class="row"><span>${t[kind]}<small class="${bad ? "bad" : ""}">${esc(now)}</small></span>${kind === "hotspot" && !on && !e ? "" : `<button class="btn" data-set="${kind}" aria-expanded="${!!e}" aria-label="${e ? t.close : t[`${kind}Change`]}, ${esc(b.name)}" ${(e ? e.busy : !b.online || !can || (this._edit && this._edit.busy)) ? "disabled" : ""}>${e ? t.close : kind === "load" ? t.view : kind === "hotspot" ? t.turnOff : t.change}</button>`}</div>
+    return `${this._row(b, kind, t[kind], now, { e, bad, off: !b.online || !can })}
       ${e ? `<div class="edit" data-key="${kind}-${b.id}">${kind === "lan" ? this._lan(e) : kind === "load" ? this._power(b, e) : this._switch(b, e)}</div>` : ""}`;
   }
   _busy(text) { return `<div class="busy" data-key="busy" role="status"><i></i><p>${esc(text)}</p></div>`; }
@@ -1069,7 +1122,7 @@ class OpenWallboxPanel extends HTMLElement {
   _valuesForm(e) {
     const t = this.t, h = this._hass, bad = e.errors || {}, now = id => id && h.states[id] ? this._text(h.states[id]) : "–"; if (!e.lists) return "";
     const label = this._names(), point = this._point(), dis = e.busy ? "disabled" : "";
-    const hint = k => bad[k] ? t.err[bad[k]] : e.wrong.includes(k) ? this._misfit(k) : !e.sel[k] ? t.valuesHint[k] : k === "session_energy" && this._counter(e.sel[k]) ? `${t.now(now(e.sel[k]))}. ${t.counter}` : t.now(k === "vehicle" ? this._car(h.states[e.sel[k]]) : now(e.sel[k]));
+    const hint = k => bad[k] ? t.err[bad[k]] : e.wrong.includes(k) ? this._misfit(k, e.old[k]) : !e.sel[k] ? t.valuesHint[k] : k === "session_energy" && this._counter(e.sel[k]) ? `${t.now(now(e.sel[k]))}. ${t.counter}` : t.now(k === "vehicle" ? this._car(h.states[e.sel[k]]) : now(e.sel[k]));
     const field = k => `<label class="f" data-key="${k}"><span>${label[k]}</span><select data-link="${k}" ${e.busy ? "disabled" : ""}>${e.lists[k]}</select><small class="num ${bad[k] || e.wrong.includes(k) ? "bad" : ""}">${esc(hint(k))}</small></label>`;
     const off = point && point.off && Object.keys(point.off).length ? `<div class="f" data-key="off"><p>${t.evccOff}</p><button class="btn first" data-do="enable" ${e.busy ? "disabled" : ""}>${t.evccOn}</button></div>` : e.waits ? `<p data-key="waits" role="status">${t.evccWait}</p>` : "";
     const all = () => Object.entries(GROUPS).map(([g, keys]) => { const open = e.open.has(g);
@@ -1078,7 +1131,7 @@ class OpenWallboxPanel extends HTMLElement {
     const fixed = () => { const rest = LINKS.filter(k => e.sel[k] !== point[k] || !this._live(point, k)), open = e.open.has("rest");
       return `<section class="kinds" data-key="fixed"><span class="label">${esc(t.evccFrom(point.name))}</span><div>${LINKS.filter(k => !rest.includes(k)).map(k => `<div class="line" data-key="${k}"><span>${label[k]}</span><span><b class="num">${esc(this._value(k, e.sel[k]))}</b></span></div>`).join("")}</div></section>
         ${rest.length ? `<section class="kinds" data-key="rest"><button class="fold" data-group="rest" aria-expanded="${open}"><span><b>${t.evccNot}</b><small>${rest.map(k => label[k]).join(", ")}</small></span>${I.more}</button>${open ? `<p>${t.evccNotText}</p>${rest.map(field).join("")}` : ""}</section>` : ""}`; };
-    return `${e.points.length ? `<div class="f" data-key="points"><span>${t.evcc}</span><div class="picks">${e.points.map(p => `<button class="pick" data-key="${esc(p.dev)}" data-point="${esc(p.dev)}" aria-pressed="${p === point}" ${e.busy ? "disabled" : ""}><b>${esc(p.name)}</b><small class="num">${t.evccNow} ${esc(now(p.charge_power))}</small></button>`).join("")}</div></div>` : ""}
+    return `${e.points.length ? `<div class="f" data-key="points"><span>${t.evcc}</span><div class="picks">${e.points.map(p => `<button class="pick" data-key="${esc(p.dev)}" data-point="${esc(p.dev)}" aria-pressed="${p === point}" ${e.busy ? "disabled" : ""}><b>${esc(p.name)}</b><small class="num">${t.evccNow} ${esc(now(p.charge_power))}${p.taken ? `, ${esc(t.taken(p.taken))}` : ""}</small></button>`).join("")}</div></div>` : ""}
       ${off}${e.free ? all() : point ? fixed() : ""}
       ${e.sure ? `<div class="ask" data-key="ask" role="alert">${I.alert}<p>${t.unlinkAsk}</p></div>` : ""}
       <p class="bad" data-key="fail" role="alert" ${e.fail ? "" : "hidden"}>${esc(e.fail || "")}</p>
@@ -1101,22 +1154,28 @@ class OpenWallboxPanel extends HTMLElement {
       <dl data-key="own">${ski(i.own_ski)}</dl>
       <div class="acts" data-key="acts"><button class="btn first" data-do="search">${t.rescan}</button>${pick ? `<button class="btn go" data-do="pair">${t.pair}</button>` : ""}</div>`;
   }
-  _settings(boxes) {
+  _settings(boxes, box) {
     const diag = this._mayDiagnose();
     const t = this.t, seg = (key, list, now) => `<div class="seg" role="group">${list.map(v => `<button data-${key}="${v}" aria-pressed="${v === now}">${t[v]}</button>`).join("")}</div>`;
     const select = (b, key, label) => { const s = b.st(key); if (!s) return ""; const o = s.attributes.options || [];
       return `<div class="row"><span>${label}</span><select data-entity="${b.ids[key]}" data-value="${esc(s.state)}" aria-label="${label}, ${esc(b.name)}" ${DEAD.has(s.state) && !o.length ? "disabled" : ""}>${(o.includes(s.state) ? o : [s.state, ...o]).map(x => `<option value="${esc(x)}" ${x === s.state ? "selected" : ""}>${DEAD.has(x) ? "–" : esc(x)}</option>`).join("")}</select></div>`; };
-    const part = (title, rows) => rows.trim() ? `<h3 class="part">${title}</h3>${rows}` : "";
-    const fact = (b, key, label) => b.st(key) ? `<div class="row"><span>${label}</span><b class="num">${esc(this._text(b.st(key)))}</b></div>` : "";
-    return `<div class="sets">${boxes.map(b => { const r = b.ids.reboot;
-      return `<section class="group" data-key="${b.id}" data-box-id="${esc(b.id)}"><h2>${esc(b.name)}</h2><div class="card">${part(t.parts.net, `${this._setup(b, "wifi", "wlan")}${this._setup(b, "lan", "lan")}${this._setup(b, "cellular", "cellular")}${this._setup(b, "hotspot", "hotspot")}${this._setup(b, "eebus", "eebus")}`)}${part(t.parts.charge, `${this._setup(b, "values")}${this._setupOwn(b, "price")}${this._setup(b, "load", "load_management")}`)}
-        <h3 class="part">${t.parts.device}</h3>${this._setupOwn(b, "notify")}${this._setupOwn(b, "password")}${select(b, "language", t.language)}${select(b, "temperature_unit", t.unit)}
-        ${r ? `<div class="row"><span>${t.reboot}<small>${t.rebootSub}</small></span><button class="btn ${this._sure === r ? "sure" : ""}" data-reboot="${r}" ${b.online ? "" : "disabled"}>${this._sure === r ? t.rebootSure : t.rebootDo}</button></div>` : ""}
-        ${diag && b.entry ? `<div class="row"><span>${t.diag}<small>${t.diagSub}</small></span><button class="btn" data-diag="${esc(b.entry)}">${t.diagDo}</button></div>` : ""}
-        ${fact(b, "firmware", t.firmware)}${fact(b, "commboard_serial", t.commboard)}${fact(b, "powerboard_serial", t.powerboard)}
-        <div class="links"><a class="link" href="/config/devices/device/${esc(b.id)}">${t.device}</a><a class="link" href="${CONFIG_URL}">${t.configure}</a></div></div></section>`; }).join("")}
-      <section class="group" data-key="look"><h2>${t.look}</h2><div class="card"><div class="row wrap"><span>${t.color}</span>${seg("color", COLORS, this._look.color)}</div></div><p class="hint">${t.lookFoot}</p>
-        <div><a class="chip" href="${CONFIG_URL}">${I.plus}${boxes.length ? t.boxes : t.add}</a></div></section></div>`;
+    const part = (key, title, rows) => rows.trim() ? `<section class="card group" data-key="${key}"><h2>${title}</h2>${rows}</section>` : "";
+    const fact = (key, label) => box.st(key) ? `<div class="row"><span>${label}</span><b class="num">${esc(this._text(box.st(key)))}</b></div>` : "";
+    const add = `<a class="chip" href="${CONFIG_URL}">${I.plus}${boxes.length ? t.boxes : t.add}</a>`;
+    const look = part("look", t.look, `<div class="row wrap"><span>${t.color}</span>${seg("color", COLORS, this._look.color)}</div><p class="hint">${t.lookFoot}</p>`);
+    if (!box) return `<div class="bar">${add}</div><div class="sets"><div>${look}</div></div>`;
+    // One wallbox at a time. The cards stand in fixed columns, so nothing jumps to another place when one opens.
+    const b = box, id = b.id, r = b.ids.reboot;
+    const net = part(`net-${id}`, t.parts.net, `${this._setup(b, "wifi", "wlan")}${this._setup(b, "lan", "lan")}${this._setup(b, "cellular", "cellular")}${this._setup(b, "hotspot", "hotspot")}${this._setup(b, "eebus", "eebus")}`);
+    const charge = part(`charge-${id}`, t.parts.charge, `${this._setup(b, "values")}${this._setupOwn(b, "price")}${this._setupOwn(b, "notify")}${this._setup(b, "load", "load_management")}`);
+    const device = part(`device-${id}`, t.parts.device, `${select(b, "language", t.language)}${select(b, "temperature_unit", t.unit)}${this._setupOwn(b, "password")}
+      ${r ? `<div class="row"><span>${t.reboot}<small>${t.rebootSub}</small></span><button class="btn ${this._sure === r ? "sure" : ""}" data-reboot="${r}" ${b.online ? "" : "disabled"}>${this._sure === r ? t.rebootSure : t.rebootDo}</button></div>` : ""}`);
+    const about = part(`about-${id}`, t.parts.about, `${fact("firmware", t.firmware)}${fact("commboard_serial", t.commboard)}${fact("powerboard_serial", t.powerboard)}
+      ${diag && b.entry ? `<div class="row"><span>${t.diag}<small>${t.diagSub}</small></span><button class="btn" data-diag="${esc(b.entry)}">${t.diagDo}</button></div>` : ""}
+      <div class="links"><a class="link" href="/config/devices/device/${esc(id)}">${t.device}</a><a class="link" href="${CONFIG_URL}">${t.configure}</a></div>`);
+    const w = Math.min(this.clientWidth || 800, 1400) - 32, cols = w >= WIDE ? [[net, look], [charge, device], [about]] : w >= 700 ? [[net, about], [charge, device, look]] : [[charge, net, device, about, look]];
+    return `<div class="bar">${this._pick(boxes, box)}${add}</div>
+      <div class="sets" data-key="sets-${cols.length}" data-box-id="${esc(id)}" style="--n:${cols.length}">${cols.map(c => `<div>${c.join("")}</div>`).join("")}</div>`;
   }
 }
 

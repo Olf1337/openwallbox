@@ -9,7 +9,6 @@ another. Reauth reloads the config entry, which creates a fresh client.
 from __future__ import annotations
 
 import asyncio
-import json
 import logging
 import time
 
@@ -209,22 +208,6 @@ class ElliClient:
             self._apply_tokens(data)
             self._password = password
             return True
-
-    async def async_probe(self, path: str) -> dict:
-        """What an endpoint nobody has seen yet answers. Reads only and never logs in, so it costs no attempt."""
-        if not self._access or time.monotonic() >= self._access_exp:
-            return {"path": path, "status": None}
-        try:
-            async with asyncio.timeout(REQUEST_TIMEOUT):
-                resp = await self._session.get(f"{self._base}{path}", headers={"Authorization": f"Bearer {self._access}"})
-                text = await resp.text() if resp.status == 200 else ""
-        except (aiohttp.ClientError, asyncio.TimeoutError, UnicodeDecodeError):
-            return {"path": path, "status": "no answer"}
-        try:
-            answer = json.loads(text) if text else None
-        except ValueError:
-            answer = text
-        return {"path": path, "status": resp.status, "answer": answer}
 
     async def async_validate(self) -> dict:
         """Used by the config flow: login + fetch identifying system info."""

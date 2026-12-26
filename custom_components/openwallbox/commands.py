@@ -22,6 +22,7 @@ from homeassistant.helpers import entity_registry as er
 from .api import ElliAuthError, ElliConnectionError, ElliError
 from .const import CONF_HOST, CONF_NOTIFY, CONF_PASSWORD, DOMAIN, LINKED, fits, load_management
 from .coordinator import ElliCoordinator, _ip_settings
+from .names import async_adopt_name
 from .panel import async_update_panel
 from .watch import KINDS, BoxWatch, get_watch
 
@@ -480,6 +481,8 @@ async def link(hass: HomeAssistant, connection: websocket_api.ActiveConnection, 
     if not errors:
         kept = {key: value for key, value in entry.options.items() if key not in LINKED}
         hass.config_entries.async_update_entry(entry, options={**kept, **chosen})
+        for box in hass.config_entries.async_entries(DOMAIN):  # the others too: this may have ended a double link
+            async_adopt_name(hass, box)
         await async_update_panel(hass)  # an entry whose setup failed has no update listener
     connection.send_result(msg["id"], {"errors": errors})
 
