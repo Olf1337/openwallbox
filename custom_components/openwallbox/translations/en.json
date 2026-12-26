@@ -1,5 +1,6 @@
 {
   "config": {
+    "flow_title": "{name}",
     "step": {
       "user": {
         "title": "Connect Elli / VW wallbox",
@@ -7,6 +8,18 @@
         "data": {
           "name": "Name",
           "host": "IP address",
+          "password": "Configuration password",
+          "ct_coils": "Measuring coils (CT) are connected"
+        },
+        "data_description": {
+          "ct_coils": "Only switch this on if measuring coils for the phase currents are installed at the wallbox. You can change it later under “Configure”."
+        }
+      },
+      "discovered": {
+        "title": "Wallbox found",
+        "description": "The wallbox with the serial number {serial} answers at {host}. Enter its configuration password (from the sticker).",
+        "data": {
+          "name": "Name",
           "password": "Configuration password",
           "ct_coils": "Measuring coils (CT) are connected"
         },
@@ -41,6 +54,8 @@
     },
     "abort": {
       "already_configured": "This wallbox is already configured.",
+      "already_in_progress": "This wallbox is already being set up.",
+      "no_ipv4": "The wallbox has no IPv4 address.",
       "reauth_successful": "Re-authenticated.",
       "nothing_changed": "Nothing was changed.",
       "reconfigure_successful": "Saved. The wallbox is being reconnected."

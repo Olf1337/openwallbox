@@ -59,7 +59,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """A wallbox was deleted, and its log with it: refresh the page, or remove it with the last one."""
     await async_stop_watch(hass, entry, remove=True)
-    if hass.config_entries.async_entries(DOMAIN):
+    if hass.config_entries.async_entries(DOMAIN, include_ignore=False):
         await async_update_panel(hass)
     else:
         async_remove_panel(hass)

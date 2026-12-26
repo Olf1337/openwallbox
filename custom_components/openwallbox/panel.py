@@ -37,7 +37,7 @@ def _boxes(hass: HomeAssistant) -> dict[str, dict[str, Any]]:
             **{key: entry.options.get(key) for key in LINKED},
             CONF_CT_COILS: entry.options.get(CONF_CT_COILS) is True,
         }
-        for entry in hass.config_entries.async_entries(DOMAIN)
+        for entry in hass.config_entries.async_entries(DOMAIN, include_ignore=False)
     }
 
 

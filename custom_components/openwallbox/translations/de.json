@@ -1,5 +1,6 @@
 {
   "config": {
+    "flow_title": "{name}",
     "step": {
       "user": {
         "title": "Elli / VW Wallbox verbinden",
@@ -7,6 +8,18 @@
         "data": {
           "name": "Name",
           "host": "IP-Adresse",
+          "password": "Konfigurationspasswort",
+          "ct_coils": "Messspulen (CT) sind angeschlossen"
+        },
+        "data_description": {
+          "ct_coils": "Nur einschalten, wenn an der Wallbox Messspulen für die Phasenströme installiert sind. Lässt sich später unter „Konfigurieren“ ändern."
+        }
+      },
+      "discovered": {
+        "title": "Wallbox gefunden",
+        "description": "Die Wallbox mit der Seriennummer {serial} meldet sich unter {host}. Gib ihr Konfigurationspasswort ein (steht auf dem Aufkleber).",
+        "data": {
+          "name": "Name",
           "password": "Konfigurationspasswort",
           "ct_coils": "Messspulen (CT) sind angeschlossen"
         },
@@ -41,6 +54,8 @@
     },
     "abort": {
       "already_configured": "Diese Wallbox ist bereits eingerichtet.",
+      "already_in_progress": "Diese Wallbox wird gerade schon eingerichtet.",
+      "no_ipv4": "Die Wallbox hat keine IPv4-Adresse.",
       "reauth_successful": "Neu angemeldet.",
       "nothing_changed": "Es wurde nichts geändert.",
       "reconfigure_successful": "Gespeichert. Die Wallbox wird neu verbunden."

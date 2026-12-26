@@ -22,7 +22,9 @@ Exploit.
 
 - **Eigene Seite „Wallbox“** in der Seitenleiste, für Handy, Tablet und Desktop: alle Wallboxen auf
   einen Blick, Ladestand, Verbindungen, Einstellungen, Phasenströme und deren Verlauf. Hell und dunkel, vier Akzentfarben
+- **Gastfahrzeuge:** Kennt EVCC das Auto nicht, zeigt die Seite statt eines Ladestands, wie viel schon geladen ist und seit wann
 - **Karte fürs Dashboard:** Status, Ladestand und Ladeleistung einer oder aller Wallboxen
+- **Automatische Erkennung:** Home Assistant schlägt Wallboxen im Netzwerk selbst vor und übernimmt eine geänderte IP-Adresse
 - **Mehrere Wallboxen**, jede mit eigenem Namen, eigener Adresse und eigenem Passwort
 - **Sensoren:** Firmware-Version, WLAN (SSID/Status), gekoppelter Energiemanager (EEBUS),
   Seriennummern von Com- und Power-Board, maximaler Ladestrom 3- und 1-phasig (aus den
@@ -84,8 +86,15 @@ Home Assistant neu starten.
 
 ## Einrichten
 
-Einstellungen → Geräte & Dienste → **Integration hinzufügen** → **OpenWallbox**, dann
-Name, IP-Adresse und Konfigurationspasswort eingeben. Für jede weitere Wallbox wiederholen.
+Nach dem Neustart findet Home Assistant die Wallbox meist selbst. Sie steht dann unter Einstellungen → Geräte & Dienste bei
+„Entdeckt“: **Hinzufügen** antippen, Namen und Konfigurationspasswort eingeben, fertig. Vorher sendet OpenWallbox nichts an sie.
+
+Erscheint sie dort nicht, geht es von Hand: Einstellungen → Geräte & Dienste → **Integration hinzufügen** → **OpenWallbox**, dann
+Name, IP-Adresse und Konfigurationspasswort eingeben. Für jede weitere Wallbox wiederholen. Von selbst gefunden wird sie nur, wenn
+sie im selben Netzwerk wie Home Assistant ist, also zum Beispiel nicht in einem Gastnetz.
+
+**Neue IP-Adresse:** Vergibt der Router der Wallbox eine andere Adresse, trägt OpenWallbox sie nach, sobald die Wallbox sich dort
+meldet und unter der alten nicht mehr antwortet.
 
 **Messspulen:** Setze den Haken bei „Messspulen (CT) sind angeschlossen“ nur, wenn an der Wallbox Messspulen
 installiert sind. Ohne Spulen meldet sie trotzdem Ströme, die nichts aussagen, deshalb bleiben diese Werte und die
@@ -207,6 +216,7 @@ EVBox G5). It talks to the wallbox's own API on your network. No flashing, no ro
 - **What you get:** a “Wallbox” page in the sidebar and a dashboard card (**Add card** → **Wallbox**), both in
   English or German, support for several wallboxes, sensors for firmware, Wi-Fi, LAN, energy manager, maximum charge current, IP and MAC addresses and other device details and, with
   measuring coils, CT current per phase, a reboot button, and selects for language and temperature unit.
+- **Discovery:** Home Assistant finds wallboxes in the same network by itself and follows them to a new IP address. Otherwise add them by hand.
 - **Live charging values:** the wallbox does not offer them locally. Link them from another
   integration on the page “Wallbox” → **Settings** → **Charging values**: power, state of charge, energy, current per phase, number of
   phases, vehicle and charging mode. With [EVCC](https://github.com/marq24/ha-evcc) one tap on the charging point links them all
