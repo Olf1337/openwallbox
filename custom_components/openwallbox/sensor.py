@@ -52,6 +52,13 @@ def _fields(source: str, *names: str) -> Callable[[dict], dict]:
     return read
 
 
+def _wifi_details(d: dict) -> dict:
+    return {
+        **_fields("wifi", "hostname", "mac_address")(d),
+        **_fields("wifi_profile", "ipv4_mode", "ip_address", "subnet_mask", "gateway", "dns_server")(d),
+    }
+
+
 def _cellular_details(d: dict) -> dict:
     """A modem that is off reports a signal of 0, which is no signal strength."""
     details = _fields("cellular", "apn", "RSSI")(d)
@@ -89,7 +96,7 @@ SENSORS: tuple[ElliSensorDescription, ...] = (
     ElliSensorDescription(
         key="wlan", translation_key="wlan", icon="mdi:wifi",
         value_fn=_wifi_state,
-        details_fn=_fields("wifi", "hostname", "mac_address"),
+        details_fn=_wifi_details,
     ),
     ElliSensorDescription(
         key="lan", translation_key="lan", icon="mdi:ethernet",
@@ -168,7 +175,10 @@ class ElliSensor(ElliEntity, SensorEntity):
 
     entity_description: ElliSensorDescription
     # Details of a connection are for looking up, not for the history database.
-    _unrecorded_attributes = frozenset({"hostname", "mac_address", "brand", "model", "apn", "rssi"})
+    _unrecorded_attributes = frozenset({
+        "hostname", "mac_address", "ipv4_mode", "ip_address", "subnet_mask", "gateway", "dns_server",
+        "brand", "model", "apn", "rssi",
+    })
 
     def __init__(self, coordinator: ElliCoordinator, description: ElliSensorDescription) -> None:
         super().__init__(coordinator, description.key)

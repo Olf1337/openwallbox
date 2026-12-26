@@ -16,6 +16,17 @@ from .const import DEFAULT_SCAN_INTERVAL, DOMAIN
 _LOGGER = logging.getLogger(__name__)
 
 
+def _ip_settings(profiles) -> dict:
+    """The IP settings of the connected Wi-Fi profile. Only these: a profile may also hold the Wi-Fi password."""
+    for profile in profiles if isinstance(profiles, list) else []:
+        if isinstance(profile, dict) and profile.get("connected"):
+            settings = profile.get("ipv4_setting")
+            settings = settings if isinstance(settings, dict) else {}
+            names = ("ip_address", "subnet_mask", "gateway", "dns_server")
+            return {"ipv4_mode": profile.get("ipv4_mode"), **{name: settings.get(name) for name in names}}
+    return {}
+
+
 class ElliCoordinator(DataUpdateCoordinator[dict]):
     """Polls the wallbox's local API and caches the result."""
 
@@ -34,6 +45,9 @@ class ElliCoordinator(DataUpdateCoordinator[dict]):
         # For the diagnostics: endpoints without an answer in the last poll, and when it last worked.
         self.failed: dict[str, str] = {}
         self.last_success: datetime | None = None
+        # For the page (commands.py): a Wi-Fi change is running, and the energy managers of the last search.
+        self.wifi_busy = False
+        self.eebus_found: dict[str, dict] = {}
 
     async def _async_get(self, path: str):
         """GET that tolerates missing endpoints (404 -> None)."""
@@ -61,6 +75,7 @@ class ElliCoordinator(DataUpdateCoordinator[dict]):
                 "software": await self._async_get("/software"),
                 "sysinfo": sysinfo,
                 "wifi": await self._async_get("/interfaces/wifi/client"),
+                "wifi_profile": _ip_settings(await self._async_get("/interfaces/wifi/client/profile")),
                 "ethernet": await self._async_get("/interfaces/ethernet"),
                 "cellular": await self._async_get("/interfaces/cellular"),
                 "eebus": await self._async_get("/eebus-settings/paired-devices"),

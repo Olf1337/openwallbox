@@ -13,7 +13,8 @@ const TEXT = {
     charge: "Laden", soc: "Ladestand", session: "Geladen", power: "Ladeleistung",
     link: "Ladeleistung anzeigen", linkText: "Die Wallbox gibt lokal keine Live-Ladewerte aus. Verknüpfe Sensoren, z. B. von EVCC, unter „Konfigurieren“.",
     wifi: "WLAN", eebus: "Energiemanager", firmware: "Firmware", cellular: "Mobilfunk", lan: "LAN", conn: "Verbindungen", network: "Netzwerk", hostname: "Hostname", mac_address: "MAC-Adresse", brand: "Hersteller", model: "Modell", apn: "Zugangspunkt (APN)", rssi: "Signal", state: "Status", connected: "Verbunden", paired: "Gekoppelt", name: "Name",
-    address: "Adresse in Home Assistant", netText: "WLAN, LAN und eine feste IP-Adresse stellst du in der Weboberfläche der Wallbox ein.", netOpen: "Weboberfläche öffnen",
+    address: "Adresse in Home Assistant", netOpen: "Weboberfläche der Wallbox öffnen",
+    ipv4_mode: "IP-Adresse beziehen", ip_address: "IP-Adresse", subnet_mask: "Subnetzmaske", gateway: "Gateway", dns_server: "DNS-Server", ipAuto: "Automatisch (DHCP)", ipFixed: "Fest eingestellt",
     none: "Noch keine Wallbox eingerichtet", noneText: "Füge deine erste Wallbox mit IP-Adresse und Konfigurationspasswort hinzu.",
     add: "Wallbox hinzufügen", current: "Strom an den Messspulen", peak: "Höchstwert je Zeitabschnitt, in Ampere.",
     h6: "6 h", h24: "24 h", d7: "7 Tage", loading: "Lädt …", noData: "Für diesen Zeitraum gibt es keine Werte.", noHist: "Der Verlauf konnte nicht geladen werden.",
@@ -22,6 +23,26 @@ const TEXT = {
     language: "Sprache", unit: "Temperatureinheit", reboot: "Neustart", rebootSub: "Die Wallbox ist danach kurz nicht erreichbar.",
     rebootDo: "Neu starten", rebootSure: "Wirklich?", rebooted: "Neustart gesendet", device: "Gerät öffnen", configure: "Konfigurieren",
     commboard: "Com-Board", powerboard: "Power-Board", failed: "Das hat nicht geklappt", diag: "Diagnose", diagSub: "Für Fehlermeldungen. Ohne Passwort, Adressen und Seriennummern.", diagDo: "Herunterladen", diagOffline: "Diagnose herunterladen", boxes: "Weitere Wallbox",
+    change: "Ändern", manage: "Verwalten", close: "Schließen", cancel: "Abbrechen", back: "Zurück", next: "Weiter", done: "Fertig", retry: "Erneut versuchen",
+    wifiChange: "WLAN ändern", eebusChange: "Energiemanager verwalten",
+    scanning: "Die Wallbox sucht nach Netzwerken …", rescan: "Erneut suchen", other: "Anderes Netzwerk …", ssid: "Name des Netzwerks", password: "WLAN-Passwort", passwordHint: "Das Netzwerk muss mit WPA2 verschlüsselt sein. Das Passwort geht nur an die Wallbox.", show: "Anzeigen", hide: "Verbergen",
+    dhcp: "Automatisch", static: "Feste Adresse", staticHint: "Nimm eine Adresse, die dein Router nicht an andere Geräte vergibt.",
+    wifiAsk: n => `Die Wallbox verlässt ihr aktuelles WLAN und verbindet sich mit „${n}“. Klappt das nicht, ist sie womöglich nur noch per LAN-Kabel oder über ihren Hotspot erreichbar.`, wifiDo: "Jetzt verbinden",
+    wifiBusy: n => `Die Wallbox verbindet sich mit „${n}“. Das dauert bis zu einer Minute. Schalte sie jetzt nicht aus.`,
+    out: {
+      connected: n => `Die Wallbox ist mit „${n}“ verbunden.`, moved: (n, h) => `Die Wallbox ist mit „${n}“ verbunden. Home Assistant nutzt jetzt ihre neue Adresse ${h}.`,
+      not_connected: n => `Die Wallbox antwortet, ist aber nicht mit „${n}“ verbunden. Prüfe das Passwort und versuche es noch einmal.`,
+      unconfirmed: (n, h) => `Die Wallbox hat die neuen Einstellungen, antwortet aber nicht unter ${h}. Hat sie eine neue IP-Adresse bekommen, sieh im Router nach und trag sie unter Einstellungen → Geräte & Dienste → OpenWallbox → ⋮ → „Neu konfigurieren“ ein. Steht sie auch dort nicht, verbinde sie per LAN-Kabel oder über ihren Hotspot und prüfe das WLAN-Passwort.`,
+    },
+    err: {
+      invalid_ssid: "Gib den Namen des Netzwerks ein, höchstens 32 Zeichen.", invalid_password: "Ein WLAN-Passwort hat 8 bis 64 Zeichen.", invalid_ip: "Das ist keine gültige IP-Adresse.", invalid_mask: "Das ist keine gültige Subnetzmaske, zum Beispiel 255.255.255.0.",
+      invalid_gateway: "Das Gateway muss eine andere Adresse im selben Netzwerk sein.", address_in_use: "Diese Adresse nutzt schon eine andere eingerichtete Wallbox.",
+      offline: "Die Wallbox antwortet gerade nicht.", refused: "Die Wallbox hat das abgelehnt. Es wurde nichts geändert.", busy: "Die Wallbox wechselt gerade schon das WLAN.", not_found: "Das Gerät ist nicht mehr zu finden. Suche noch einmal.",
+    },
+    skiDevice: "Kennung (SKI) des Energiemanagers", skiOwn: "Kennung (SKI) dieser Wallbox", eebusLoad: "Kopplung wird abgefragt …", eebusUp: "Gekoppelt und verbunden", eebusDown: "Gekoppelt, gerade nicht verbunden",
+    unpair: "Kopplung aufheben", unpairAsk: n => `„${n}“ kann diese Wallbox dann nicht mehr steuern, zum Beispiel für das Laden mit Solarstrom, und bekommt keine Werte mehr von ihr. Um ihn wieder zu nutzen, musst du beide neu koppeln.`, unpaired: "Die Kopplung ist aufgehoben.",
+    searching: "Die Wallbox sucht nach Energiemanagern …", foundNone: "Kein Energiemanager gefunden. Er muss eingeschaltet und im selben Netzwerk wie die Wallbox sein.", found: "Gefundene Geräte", compare: "Stimmt diese Kennung mit der überein, die dein Energiemanager anzeigt?", pair: "Koppeln",
+    pairing: "Wird gekoppelt …", unpairing: "Kopplung wird aufgehoben …", pairedNow: "Gekoppelt. Verbindet sich der Energiemanager nicht, erlaube dort die Wallbox mit ihrer Kennung.",
   },
   en: {
     home: "Wallboxes", history: "History", settings: "Settings", menu: "Menu",
@@ -34,7 +55,8 @@ const TEXT = {
     charge: "Charging", soc: "State of charge", session: "Charged", power: "Charging power",
     link: "Show charging power", linkText: "The wallbox has no local live charging values. Link sensors, e.g. from EVCC, under “Configure”.",
     wifi: "Wi-Fi", eebus: "Energy manager", firmware: "Firmware", cellular: "Cellular", lan: "LAN", conn: "Connections", network: "Network", hostname: "Host name", mac_address: "MAC address", brand: "Manufacturer", model: "Model", apn: "Access point (APN)", rssi: "Signal", state: "Status", connected: "Connected", paired: "Paired", name: "Name",
-    address: "Address in Home Assistant", netText: "Wi-Fi, LAN and a fixed IP address are set in the wallbox's own web interface.", netOpen: "Open web interface",
+    address: "Address in Home Assistant", netOpen: "Open the wallbox's web interface",
+    ipv4_mode: "IP address assignment", ip_address: "IP address", subnet_mask: "Subnet mask", gateway: "Gateway", dns_server: "DNS server", ipAuto: "Automatic (DHCP)", ipFixed: "Fixed",
     none: "No wallbox set up yet", noneText: "Add your first wallbox with its IP address and configuration password.",
     add: "Add wallbox", current: "Current at the CT coils", peak: "Highest value per time slot, in amperes.",
     h6: "6 h", h24: "24 h", d7: "7 days", loading: "Loading …", noData: "There are no values for this period.", noHist: "The history could not be loaded.",
@@ -43,6 +65,26 @@ const TEXT = {
     language: "Language", unit: "Temperature unit", reboot: "Reboot", rebootSub: "The wallbox is unreachable for a moment afterwards.",
     rebootDo: "Reboot", rebootSure: "Really?", rebooted: "Reboot sent", device: "Open device", configure: "Configure",
     commboard: "Com board", powerboard: "Power board", failed: "That did not work", diag: "Diagnostics", diagSub: "For bug reports. Without password, addresses and serial numbers.", diagDo: "Download", diagOffline: "Download diagnostics", boxes: "Another wallbox",
+    change: "Change", manage: "Manage", close: "Close", cancel: "Cancel", back: "Back", next: "Next", done: "Done", retry: "Try again",
+    wifiChange: "Change Wi-Fi", eebusChange: "Manage energy manager",
+    scanning: "The wallbox is looking for networks …", rescan: "Search again", other: "Other network …", ssid: "Network name", password: "Wi-Fi password", passwordHint: "The network has to use WPA2. The password is only sent to the wallbox.", show: "Show", hide: "Hide",
+    dhcp: "Automatic", static: "Fixed address", staticHint: "Pick an address your router does not hand out to other devices.",
+    wifiAsk: n => `The wallbox leaves its current Wi-Fi and connects to “${n}”. If that fails, it may only be reachable by LAN cable or through its own hotspot.`, wifiDo: "Connect now",
+    wifiBusy: n => `The wallbox is connecting to “${n}”. This takes up to a minute. Do not switch it off now.`,
+    out: {
+      connected: n => `The wallbox is connected to “${n}”.`, moved: (n, h) => `The wallbox is connected to “${n}”. Home Assistant now uses its new address ${h}.`,
+      not_connected: n => `The wallbox answers, but it is not connected to “${n}”. Check the password and try again.`,
+      unconfirmed: (n, h) => `The wallbox has the new settings but does not answer at ${h}. If it got a new IP address, look it up in your router and enter it under Settings → Devices & services → OpenWallbox → ⋮ → “Reconfigure”. If it is not listed there either, connect it by LAN cable or through its hotspot and check the Wi-Fi password.`,
+    },
+    err: {
+      invalid_ssid: "Enter the name of the network, at most 32 characters.", invalid_password: "A Wi-Fi password has 8 to 64 characters.", invalid_ip: "This is not a valid IP address.", invalid_mask: "This is not a valid subnet mask, for example 255.255.255.0.",
+      invalid_gateway: "The gateway has to be another address in the same network.", address_in_use: "Another configured wallbox already uses this address.",
+      offline: "The wallbox does not answer at the moment.", refused: "The wallbox refused this. Nothing was changed.", busy: "The wallbox is already changing its Wi-Fi.", not_found: "The device can no longer be found. Search again.",
+    },
+    skiDevice: "ID (SKI) of the energy manager", skiOwn: "ID (SKI) of this wallbox", eebusLoad: "Reading the pairing …", eebusUp: "Paired and connected", eebusDown: "Paired, not connected at the moment",
+    unpair: "Remove pairing", unpairAsk: n => `“${n}” can then no longer control this wallbox, for example for solar charging, and gets no more values from it. To use it again, you have to pair both anew.`, unpaired: "The pairing was removed.",
+    searching: "The wallbox is looking for energy managers …", foundNone: "No energy manager found. It has to be switched on and in the same network as the wallbox.", found: "Devices found", compare: "Does this ID match the one your energy manager shows?", pair: "Pair",
+    pairing: "Pairing …", unpairing: "Removing the pairing …", pairedNow: "Paired. If the energy manager does not connect, allow the wallbox there with its ID.",
   },
 };
 
@@ -53,6 +95,7 @@ const CONFIG_URL = `/config/integrations/integration/${DOMAIN}`;
 const RANGES = { h6: 6, h24: 24, d7: 168 };
 const PHASES = ["ct_l1", "ct_l2", "ct_l3"];
 const CHARGING_W = 50;  // below that a charger only idles
+const IP_FIELDS = ["ip_address", "subnet_mask", "gateway", "dns_server"];
 const DEAD = new Set(["unavailable", "unknown"]);
 
 const ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
@@ -190,6 +233,17 @@ button.chip, a.chip { cursor: pointer; min-height: 40px; font-weight: 600; } .ch
 .row { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; min-height: 58px; padding: 10px 0; border-top: 1px solid var(--cut-d); box-shadow: inset 0 1px 0 var(--cut-l); font-size: var(--fs-m); } .row:first-child { border-top: 0; box-shadow: none; } .row small { display: block; font-size: var(--fs-xs); color: var(--fg-3); } .row > span { min-width: 0; } .row > b { font-weight: 600; overflow-wrap: anywhere; text-align: right; } .row > .btn { flex: none; } .row.wrap { flex-wrap: wrap; }
 .row select { appearance: none; -webkit-appearance: none; min-height: 40px; max-width: 60%; padding: 6px 34px 6px 14px; border-radius: 12px; font-size: var(--fs-s); font-weight: 600; text-overflow: ellipsis; border: 1px solid var(--line); background: var(--surface-solid); cursor: pointer; }
 .btn { min-height: 40px; padding: 8px 16px; border-radius: 12px; border: 0; background: var(--line); font-size: var(--fs-s); font-weight: 600; cursor: pointer; transition: box-shadow 160ms ease, transform 160ms ease; } .btn.sure { background: var(--danger) !important; color: #fff !important; } :host([dark]) .btn.sure { background: #b93c3c !important; } .btn:disabled, .row select:disabled { opacity: .45; cursor: default; }
+/* setting up Wi-Fi and the energy manager, inside the settings card */
+.edit { display: grid; gap: 14px; padding: 2px 0 18px; font-size: var(--fs-s); } .edit form, .edit fieldset { display: grid; gap: 14px; min-width: 0; margin: 0; padding: 0; border: 0; } .edit p { margin: 0; color: var(--fg-2); overflow-wrap: anywhere; } .edit fieldset:disabled { opacity: .55; }
+.f { display: grid; gap: 6px; min-width: 0; } .f > span { font-weight: 600; } .f small { font-size: var(--fs-xs); color: var(--fg-3); } .f small.bad, .edit p.bad { color: var(--danger); font-weight: 600; } .f small:empty { display: none; }
+.f input, .f select { width: 100%; min-width: 0; min-height: 44px; padding: 8px 14px; border: 0; border-radius: 12px; font: 500 16px/1.3 var(--font); color: var(--fg); } .f input { background: var(--well); box-shadow: var(--pressed); } .f input[aria-invalid="true"] { outline: 2px solid var(--danger); outline-offset: 1px; }
+.f .seg { justify-self: start; } .pw { display: flex; gap: 10px; } .pw input { flex: 1; } .four { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 14px; }
+.acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; } .acts .first { margin-right: auto; }
+:host .btn.go { background: var(--accent); color: var(--on-accent); }
+.ask { display: flex; gap: 12px; align-items: flex-start; } .ask svg { flex: none; margin-top: 1px; color: var(--warm); } .edit .ask p { color: var(--fg); }
+.busy { display: flex; gap: 12px; align-items: center; min-height: 44px; } .busy i { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--cut-d); border-top-color: var(--accent); animation: turn .9s linear infinite; } @keyframes turn { to { transform: rotate(1turn); } }
+.edit dl { display: grid; gap: 10px; margin: 0; } .edit dt { color: var(--fg-2); } .edit dd { margin: 2px 0 0; font-weight: 600; overflow-wrap: anywhere; user-select: text; } .ski { font: 600 var(--fs-m)/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.picks { display: grid; gap: 10px; } .pick { display: grid; gap: 2px; min-height: 52px; padding: 9px 14px; border: 0; border-radius: 12px; background: var(--face-hi); box-shadow: var(--raised); text-align: left; cursor: pointer; overflow-wrap: anywhere; } .pick b { font-weight: 600; } .pick small { font-size: var(--fs-xs); color: var(--fg-3); } .pick[aria-pressed="true"] { box-shadow: var(--pressed); outline: 2px solid var(--accent); outline-offset: 0; }
 .links { display: flex; flex-wrap: wrap; gap: 0 20px; padding: 8px 0; border-top: 1px solid var(--cut-d); box-shadow: inset 0 1px 0 var(--cut-l); }
 .toast { position: fixed; z-index: 30; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); max-width: min(520px, calc(100vw - 32px)); padding: 12px 18px; border-radius: 16px; background: var(--surface-solid); font-size: var(--fs-s); font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
 @media (max-width: 900px) { .top { grid-template-columns: minmax(0, 1fr); } }
@@ -199,7 +253,7 @@ button.chip, a.chip { cursor: pointer; min-height: 40px; font-weight: 600; } .ch
   .tabs button { display: grid; justify-items: center; gap: 2px; min-width: 92px; padding: 7px 10px 6px; border-radius: 999px; font-size: var(--fs-xs); } .tabs svg { display: block; }
   .tiles { gap: 12px; } .tile { padding: 12px 18px; min-height: 72px; } .reads { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 14px; } .read:nth-child(odd) { border-left: 0; box-shadow: none; padding-left: 0; } .unit { grid-template-columns: 104px minmax(0, 1fr); gap: 18px; padding: 12px 0 4px; } .unit .reads { grid-template-columns: minmax(0, 1fr); row-gap: 8px; } .unit .read { border-left: 0; box-shadow: none; padding-left: 0; } .meter { grid-template-columns: 20px minmax(0, 1fr) 58px; gap: 8px; } .meter b { font-size: var(--fs-l); } .scale { margin: 0 66px 0 28px; } .toast { bottom: calc(98px + env(safe-area-inset-bottom, 0px)); }
 }
-@media (prefers-reduced-motion: reduce) { .dev .led.go, .cells i.next { animation: none; } .track i, .btn, .read .more { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .dev .led.go, .cells i.next { animation: none; } .track i, .btn, .read .more { transition: none; } .busy i { animation-duration: 6s; } }
 /* ---------- Relief: everything is formed out of one surface, light from the top left ---------- */
 :host {
   --bg: #e1e6ec; --s-lo: #b4bec9; --face-hi: #edf1f5; --face-lo: #d6dde4; --rim: #ffffffd0; --surface-solid: var(--face-hi);
@@ -222,7 +276,7 @@ button.chip, a.chip { cursor: pointer; min-height: 40px; font-weight: 600; } .ch
 :host .card.lit { --glow: 0 14px 34px -10px color-mix(in srgb, var(--live) 55%, transparent); background: radial-gradient(120% 90% at 50% 125%, color-mix(in srgb, var(--live) 34%, transparent), transparent 72%), var(--face); }
 .roll { display: inline-block; clip-path: inset(0 -.08em); } .roll > span { display: inline-block; position: relative; } .roll > span::before { content: attr(data-o); position: absolute; left: 0; top: -100%; } .roll.down > span::before { top: 100%; }
 :host .btn { background: var(--cap); color: var(--key-ink); box-shadow: var(--lift); } :host .btn:not(:disabled):active { box-shadow: var(--sunk); transform: scale(.96); }
-:host .row select { background: var(--face-hi) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%237c8894' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.500 6 8l3.500-3.500'/%3E%3C/svg%3E") no-repeat right 12px center; border-color: transparent; box-shadow: var(--raised); } :host .plot { padding: 12px; border-radius: 16px; background: var(--well); box-shadow: var(--pressed); }
+:host :is(.row, .f) select { appearance: none; -webkit-appearance: none; padding-right: 34px; background: var(--face-hi) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%237c8894' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.500 6 8l3.500-3.500'/%3E%3C/svg%3E") no-repeat right 12px center; border-color: transparent; box-shadow: var(--raised); } :host .plot { padding: 12px; border-radius: 16px; background: var(--well); box-shadow: var(--pressed); }
 :host .cells { background: var(--well); box-shadow: var(--pressed); } :host .track { background: var(--well); }
 @media (max-width: 600px) { :host .tabs { border-radius: 999px; background: var(--face); box-shadow: var(--shadow); } :host .tabs button { border-radius: 999px; } }
 `;
@@ -236,6 +290,7 @@ class OpenWallboxPanel extends HTMLElement {
     this._page = root.querySelector(".page"); this._toastEl = root.querySelector(".toast");
     root.addEventListener("click", e => this._click(e));
     root.addEventListener("change", e => this._change(e));
+    root.addEventListener("submit", e => { e.preventDefault(); this._wifiSubmit(e.target); });
     root.addEventListener("pointermove", e => { this._hover(e); this._light(e); }); root.addEventListener("pointerdown", e => this._hover(e));
     root.addEventListener("pointerout", e => { if (this._at != null && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest(".plot"))) { this._at = null; this._render(); } });
   }
@@ -315,7 +370,7 @@ class OpenWallboxPanel extends HTMLElement {
   async _click(e) {
     const a = e.target.closest("a[href^='/']");
     if (a) { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); this._go(a.getAttribute("href")); return; }
-    const b = e.target.closest("[data-tab],[data-box],[data-more],[data-range],[data-color],[data-reboot],[data-diag],[data-conn],[data-menu]"); if (!b) return;
+    const b = e.target.closest("[data-tab],[data-box],[data-more],[data-range],[data-color],[data-reboot],[data-diag],[data-conn],[data-menu],[data-set],[data-mode],[data-pick],[data-do]"); if (!b) return;
     const d = b.dataset;
     if ("menu" in d) this.dispatchEvent(new CustomEvent("hass-toggle-menu", { bubbles: true, composed: true }));
     else if (d.tab) this._glide(b, () => { this._tab = d.tab; this._at = null; this._render(); this._load(); });
@@ -325,6 +380,10 @@ class OpenWallboxPanel extends HTMLElement {
     else if (d.color) this._glide(b, () => this._saveLook({ color: d.color }));
     else if ("conn" in d) { this._conn = !this._conn; this._render(); }
     else if (d.diag) this._diagnostics(d.diag);
+    else if (d.set) this._open(d.set, b.closest("[data-box-id]").dataset.boxId, "go" in d);
+    else if (d.mode) this._glide(b, () => { this._edit.mode = d.mode; this._render(); });
+    else if (d.pick) { this._edit.pick = d.pick; this._edit.fail = ""; this._render(); }
+    else if (d.do) this._do(d.do);
     else if (d.reboot) {  // asks once, inline: a second tap within 4 s does it
       clearTimeout(this._sureTimer);
       if (this._sure !== d.reboot) { this._sure = d.reboot; this._sureTimer = setTimeout(() => { this._sure = null; this._render(); }, 4000); this._render(); return; }
@@ -342,9 +401,74 @@ class OpenWallboxPanel extends HTMLElement {
     } catch (err) { this._toast(this._why(err)); }
   }
   async _change(e) {
+    if (e.target.matches("select[data-net]")) { this._edit.ssid = e.target.value; this._render(); return; }
     const s = e.target.closest("select[data-entity]"); if (!s) return;
     await this._call("select", "select_option", { entity_id: s.dataset.entity, option: s.value });
     this._render();  // a failed choice goes back to what the wallbox reports
+  }
+
+  // ---------- setting up Wi-Fi and the energy manager ----------
+  // One is open at a time. What is typed stays in the fields only: the password is never kept here or drawn into the page.
+  _admin() { return !!(this._hass.user && this._hass.user.is_admin); }
+  _open(kind, id, go) {
+    const box = this._boxes().find(b => b.id === id), e = this._edit; if (!box || (e && e.busy)) { if (go) this._reveal(); return; }
+    if (e && e.kind === kind && e.id === id && !go) { this._edit = null; this._render(); return; }
+    this._edit = { kind, id, entry: box.entry };
+    if (go) { this._tab = "settings"; this._reveal(); }
+    if (kind === "wifi") this._scan(); else this._pairing();
+  }
+  _reveal() { this._tab = "settings"; this._render(); const el = this.shadowRoot.querySelector(".edit"); if (el) el.parentElement.scrollIntoView({ block: "start", behavior: calm.matches ? "auto" : "smooth" }); }
+  // Sends a command for the open wallbox. Shows `busy` meanwhile and the reason if it fails; null then, or if the user has moved on.
+  async _ask(command, busy, data = {}) {
+    const e = this._edit; e.busy = busy; e.fail = ""; this._render();
+    let r = null;
+    try { r = await this._hass.callWS({ type: `${DOMAIN}/${command}`, entry_id: e.entry, ...data }); }
+    catch (err) { e.fail = this.t.err[err && err.code] || this._why(err); }
+    e.busy = ""; if (this._edit !== e) return null;
+    this._render(); return r;
+  }
+  async _scan() {
+    const e = this._edit, r = await this._ask("wifi/scan", this.t.scanning); if (this._edit !== e) return;
+    const list = (r && r.networks) || [], names = list.map(n => n.ssid), ip = (r && r.ip) || {};
+    if (!e.nets) { e.mode = ip.ipv4_mode === "static" ? "static" : "dhcp"; e.ip = { subnet_mask: "255.255.255.0", ...Object.fromEntries(IP_FIELDS.filter(k => ip[k]).map(k => [k, ip[k]])) }; e.ssid = r && r.current && names.includes(r.current) ? r.current : names[0] || ""; }
+    e.nets = list; if (e.ssid && !names.includes(e.ssid)) e.ssid = names[0] || "";
+    this._render();
+  }
+  async _wifiSubmit(form) {
+    const e = this._edit; if (!e || e.busy) return;
+    const v = n => form.elements[n].value, name = e.ssid || v("ssid"), sure = e.sure;
+    const data = { ssid: name, password: v("password"), ipv4_mode: e.mode, ...(e.mode === "static" ? { ipv4_setting: Object.fromEntries(IP_FIELDS.map(k => [k, v(k)])) } : {}) };
+    if (sure) e.sent = true;
+    const r = await this._ask("wifi/connect", sure ? this.t.wifiBusy(name) : " ", sure ? data : { ...data, check: true });
+    if (this._edit !== e) return;
+    e.sent = false; e.name = name; e.errors = (r && r.errors) || {};
+    e.sure = !sure && !!r && !Object.keys(e.errors).length;
+    if (r && r.outcome) e.out = r;
+    this._render();
+    const at = this.shadowRoot.querySelector(e.sure ? ".edit .go" : '.edit [aria-invalid="true"]'); if (at) at.focus();
+  }
+  async _pairing() {
+    const e = this._edit, r = await this._ask("eebus/status", this.t.eebusLoad); if (!r) return;
+    e.info = r; this._render(); if (!r.paired) this._search();
+  }
+  async _search() {
+    const e = this._edit; e.pick = ""; const r = await this._ask("eebus/devices", this.t.searching); if (!r) return;
+    e.found = r.devices; if (e.found.length === 1) e.pick = e.found[0].ski; this._render();
+  }
+  async _do(what) {
+    const e = this._edit, t = this.t; if (!e || e.busy) return;
+    if (what === "close") { this._edit = null; this._render(); }
+    else if (what === "back") { e.sure = false; this._render(); }
+    else if (what === "ask") { e.sure = true; this._render(); }
+    else if (what === "show") { e.show = !e.show; this._render(); }
+    else if (what === "scan") this._scan();
+    else if (what === "again") { this._edit = { kind: e.kind, id: e.id, entry: e.entry }; this._scan(); }
+    else if (what === "search") { e.note = ""; if (e.info) this._search(); else this._pairing(); }
+    else if (what === "pair" || what === "unpair") {
+      const r = await this._ask(`eebus/${what}`, what === "pair" ? t.pairing : t.unpairing, what === "pair" ? { ski: e.pick } : {});
+      if (this._edit !== e) return;
+      e.sure = false; if (r) { e.note = what === "pair" ? t.pairedNow : t.unpaired; e.info = null; e.found = null; await this._pairing(); } else this._render();
+    }
   }
 
   // where the mouse is over a card: its light follows
@@ -379,6 +503,7 @@ class OpenWallboxPanel extends HTMLElement {
       <div class="tabs" role="tablist">${["home", ...(measured.length ? ["history"] : []), "settings"].map(k => `<button role="tab" data-tab="${k}" aria-selected="${k === this._tab}">${I[k]}${t[k]}</button>`).join("")}</div></header>
       <main class="view" data-key="${this._tab}">${view}</main>`;
     morph(this._page, next);
+    const net = this.shadowRoot.querySelector("select[data-net]"); if (net && net.value !== this._edit.ssid) net.value = this._edit.ssid;
     this.shadowRoot.querySelectorAll("select[data-entity]").forEach(s => { if (s.value !== s.dataset.value && this.shadowRoot.activeElement !== s) s.value = s.dataset.value; });
   }
   _empty() {
@@ -417,16 +542,16 @@ class OpenWallboxPanel extends HTMLElement {
   }
   // the wallbox is in the network by cable: LAN is on and there is no Wi-Fi connection
   _onLan(b) { const s = k => (b.st(k) || {}).state; return s("lan") === "enabled" && ["disabled", "disconnected"].includes(s("wlan")); }
-  // what the wallbox reports about its connections; it has no local values for IP settings or Wi-Fi signal
+  // what the wallbox reports about its connections; it has no local value for the Wi-Fi signal
   _connections(b) {
     // the state of these two is the name of the network or device, unless it is one of the fixed words
     const t = this.t, named = { wlan: [t.connected, t.network, "disabled", "disconnected"], eebus: [t.paired, t.name, "paired", "not_paired"] };
     const part = (icon, key, ...names) => { const s = b.st(key); if (!s) return "";
       const [yes, label, ...words] = named[key] || [], rows = yes && !DEAD.has(s.state) && !words.includes(s.state) ? [[t.state, yes], [label, s.state]] : [[t.state, this._text(s)]];
-      for (const n of names) { const v = s.attributes[n]; if (v !== undefined && v !== null && v !== "") rows.push([t[n], n === "rssi" ? `${v} dBm` : v]); }
-      return `<section data-key="${key}"><h3>${I[icon]}${t[icon]}</h3><dl>${rows.map(([l, v]) => `<dt>${l}</dt><dd>${esc(String(v))}</dd>`).join("")}</dl></section>`; };
-    return `<div class="conn" role="group" aria-label="${t.conn}">${part("wifi", "wlan", "hostname", "mac_address")}${part("lan", "lan", "hostname", "mac_address")}${part("cellular", "cellular", "rssi", "apn")}${part("eebus", "eebus", "brand", "model")}
-      ${b.url ? `<footer><dl><dt>${t.address}</dt><dd>${esc(b.url.replace(/^https?:\/\//, "").replace(/\/$/, ""))}</dd></dl><p>${t.netText}</p><a class="link" href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">${t.netOpen}</a></footer>` : ""}</div>`;
+      for (const n of names) { const v = s.attributes[n]; if (v !== undefined && v !== null && v !== "") rows.push([t[n], n === "rssi" ? `${v} dBm` : n === "ipv4_mode" ? (v === "static" ? t.ipFixed : t.ipAuto) : v]); }
+      return `<section data-key="${key}"><h3>${I[icon]}${t[icon]}</h3><dl>${rows.map(([l, v]) => `<dt>${l}</dt><dd>${esc(String(v))}</dd>`).join("")}</dl>${["wifi", "eebus"].includes(icon) && this._admin() && b.online && b.entry ? `<button class="link" data-set="${icon}" data-go>${t[`${icon}Change`]}</button>` : ""}</section>`; };
+    return `<div class="conn" role="group" data-box-id="${esc(b.id)}" aria-label="${t.conn}">${part("wifi", "wlan", "ipv4_mode", "ip_address", "subnet_mask", "gateway", "dns_server", "hostname", "mac_address")}${part("lan", "lan", "hostname", "mac_address")}${part("cellular", "cellular", "rssi", "apn")}${part("eebus", "eebus", "brand", "model")}
+      ${b.url ? `<footer><dl><dt>${t.address}</dt><dd>${esc(b.url.replace(/^https?:\/\//, "").replace(/\/$/, ""))}</dd></dl><a class="link" href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">${t.netOpen}</a></footer>` : ""}</div>`;
   }
   // the device as a front view (housing, glass front with status light, Type 2 connector) and beside it one meter per phase, or what else there is to say
   _unit(b, beside) {
@@ -526,6 +651,48 @@ class OpenWallboxPanel extends HTMLElement {
   }
 
   // ---------- settings ----------
+  // a row with the current state and the button that opens the setup below it
+  _setup(b, kind, key) {
+    const t = this.t, s = b.st(key), e = this._edit && this._edit.kind === kind && this._edit.id === b.id ? this._edit : null; if (!s || !this._admin() || !b.entry) return "";
+    return `<div class="row"><span>${t[kind]}<small>${esc(this._text(s))}</small></span><button class="btn" data-set="${kind}" aria-expanded="${!!e}" aria-label="${e ? t.close : t[`${kind}Change`]}, ${esc(b.name)}" ${(e ? e.busy : !b.online || (this._edit && this._edit.busy)) ? "disabled" : ""}>${e ? t.close : kind === "wifi" ? t.change : t.manage}</button></div>
+      ${e ? `<div class="edit" data-key="${kind}-${b.id}">${kind === "wifi" ? this._wifi(e) : this._eebus(e)}</div>` : ""}`;
+  }
+  _busy(text) { return `<div class="busy" data-key="busy" role="status"><i></i><p>${esc(text)}</p></div>`; }
+  // All parts of the form stay in place and are only hidden, so an update of the page never touches what is typed.
+  _wifi(e) {
+    const t = this.t, bad = e.errors || {};
+    if (e.out) { const good = ["connected", "moved"].includes(e.out.outcome);
+      return `<p data-key="out" role="status" class="${good ? "" : "bad"}">${esc(t.out[e.out.outcome](e.name, e.out.host))}</p><div class="acts" data-key="end">${good ? "" : `<button class="btn" data-do="again">${t.retry}</button>`}<button class="btn go" data-do="close">${t.done}</button></div>`; }
+    if (!e.nets) return e.busy ? this._busy(e.busy) : "";
+    const field = (name, label, type, value, hint = "") => `<label class="f" data-key="${name}"><span>${label}</span>${type === "password" ? `<span class="pw"><input name="${name}" type="${e.show ? "text" : type}" autocomplete="new-password" autocapitalize="off" spellcheck="false" aria-invalid="${!!bad[name]}"><button type="button" class="btn" data-do="show" aria-pressed="${!!e.show}">${e.show ? t.hide : t.show}</button></span>`
+      : `<input name="${name}" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(value)}" aria-invalid="${!!bad[name]}">`}<small class="${bad[name] ? "bad" : ""}">${bad[name] ? t.err[bad[name]] : hint}</small></label>`;
+    return `<form data-key="form" novalidate><div data-key="wait" ${e.sent || (e.busy && e.busy !== " ") ? "" : "hidden"}>${this._busy(e.busy || "")}</div>
+      <fieldset ${e.sure || e.busy ? "disabled" : ""} ${e.sent ? "hidden" : ""}>
+        <label class="f" data-key="net"><span>${t.network}</span><select data-net>${e.nets.map(n => `<option value="${esc(n.ssid)}">${esc(n.ssid)}${n.strength ? ` (${this.num(n.strength, 0)} %)` : ""}</option>`).join("")}<option value="">${t.other}</option></select></label>
+        <div data-key="own" ${e.ssid ? "hidden" : ""}>${field("ssid", t.ssid, "text", "")}</div>
+        ${field("password", t.password, "password", "", t.passwordHint)}
+        <div class="f" data-key="mode"><span>${t.ipv4_mode}</span><div class="seg" role="group" aria-label="${t.ipv4_mode}">${["dhcp", "static"].map(m => `<button type="button" data-mode="${m}" aria-pressed="${m === e.mode}">${t[m]}</button>`).join("")}</div></div>
+        <div class="f" data-key="fixed" ${e.mode === "static" ? "" : "hidden"}><div class="four">${IP_FIELDS.map(k => field(k, t[k], "text", e.ip[k] || "")).join("")}</div><small>${t.staticHint}</small></div>
+      </fieldset>
+      <div class="ask" data-key="ask" role="alert" ${e.sure && !e.sent ? "" : "hidden"}>${I.alert}<p>${e.sure ? esc(t.wifiAsk(e.name)) : ""}</p></div>
+      <p class="bad" data-key="fail" role="alert" ${e.fail ? "" : "hidden"}>${esc(e.fail || "")}</p>
+      <div class="acts" data-key="acts" ${e.sent ? "hidden" : ""}><button type="button" class="btn first" data-do="scan" ${e.sure ? "hidden" : ""} ${e.busy ? "disabled" : ""}>${t.rescan}</button><button type="button" class="btn" data-do="${e.sure ? "back" : "close"}" ${e.busy ? "disabled" : ""}>${e.sure ? t.back : t.cancel}</button><button class="btn go" ${e.busy ? "disabled" : ""}>${e.sure ? t.wifiDo : t.next}</button></div></form>`;
+  }
+  _eebus(e) {
+    const t = this.t, i = e.info, name = d => d.device_name || d.ship_id || d.brand || d.ski, kind = d => [d.brand, d.model].filter(Boolean).join(" ");
+    const row = (label, v, cls = "") => v ? `<div><dt>${label}</dt><dd class="${cls}">${esc(v)}</dd></div>` : "", ski = v => row(t.skiOwn, v, "ski");
+    const fail = e.fail ? `<p class="bad" data-key="fail" role="alert">${esc(e.fail)}</p>` : "", note = e.note ? `<p data-key="note" role="status">${esc(e.note)}</p>` : "";
+    if (e.busy) return `${note}${this._busy(e.busy)}`;
+    if (!i) return `${note}${fail}<div class="acts" data-key="retry"><button class="btn" data-do="search">${t.retry}</button></div>`;
+    if (i.paired) return `${note}<dl data-key="paired">${row(t.state, i.connected ? t.eebusUp : t.eebusDown)}${row(t.name, [name(i.paired), kind(i.paired) && `(${kind(i.paired)})`].filter(Boolean).join(" "))}${row(t.skiDevice, i.paired.ski, "ski")}${ski(i.own_ski)}</dl>
+      ${e.sure ? `<div class="ask" data-key="ask" role="alert">${I.alert}<p>${esc(t.unpairAsk(name(i.paired)))}</p></div>` : ""}${fail}
+      <div class="acts" data-key="acts-${!!e.sure}">${e.sure ? `<button class="btn" data-do="back">${t.back}</button><button class="btn sure" data-do="unpair">${t.unpair}</button>` : `<button class="btn" data-do="ask">${t.unpair}</button>`}</div>`;
+    const list = e.found || [], pick = list.find(d => d.ski === e.pick);
+    return `${note}${fail}${list.length ? `<div class="f" data-key="found"><span>${t.found}</span><div class="picks">${list.map(d => `<button class="pick" data-key="${esc(d.ski)}" data-pick="${esc(d.ski)}" aria-pressed="${d === pick}"><b>${esc(name(d))}</b><small>${esc(kind(d))}</small></button>`).join("")}</div></div>` : e.fail ? "" : `<p data-key="none">${t.foundNone}</p>`}
+      ${pick ? `<div class="ask" data-key="compare">${I.alert}<div><p>${t.compare}</p><p class="ski">${esc(pick.ski)}</p></div></div>` : ""}
+      <dl data-key="own">${ski(i.own_ski)}</dl>
+      <div class="acts" data-key="acts"><button class="btn first" data-do="search">${t.rescan}</button>${pick ? `<button class="btn go" data-do="pair">${t.pair}</button>` : ""}</div>`;
+  }
   _settings(boxes) {
     const diag = this._mayDiagnose();
     const t = this.t, seg = (key, list, now) => `<div class="seg" role="group">${list.map(v => `<button data-${key}="${v}" aria-pressed="${v === now}">${t[v]}</button>`).join("")}</div>`;
@@ -533,7 +700,7 @@ class OpenWallboxPanel extends HTMLElement {
       return `<div class="row"><span>${label}</span><select data-entity="${b.ids[key]}" data-value="${esc(s.state)}" aria-label="${label}, ${esc(b.name)}" ${DEAD.has(s.state) && !o.length ? "disabled" : ""}>${(o.includes(s.state) ? o : [s.state, ...o]).map(x => `<option value="${esc(x)}" ${x === s.state ? "selected" : ""}>${DEAD.has(x) ? "–" : esc(x)}</option>`).join("")}</select></div>`; };
     const fact = (b, key, label) => b.st(key) ? `<div class="row"><span>${label}</span><b class="num">${esc(this._text(b.st(key)))}</b></div>` : "";
     return `<div class="sets">${boxes.map(b => { const r = b.ids.reboot;
-      return `<section class="group" data-key="${b.id}"><h2>${esc(b.name)}</h2><div class="card">${select(b, "language", t.language)}${select(b, "temperature_unit", t.unit)}
+      return `<section class="group" data-key="${b.id}" data-box-id="${esc(b.id)}"><h2>${esc(b.name)}</h2><div class="card">${this._setup(b, "wifi", "wlan")}${this._setup(b, "eebus", "eebus")}${select(b, "language", t.language)}${select(b, "temperature_unit", t.unit)}
         ${r ? `<div class="row"><span>${t.reboot}<small>${t.rebootSub}</small></span><button class="btn ${this._sure === r ? "sure" : ""}" data-reboot="${r}" ${b.online ? "" : "disabled"}>${this._sure === r ? t.rebootSure : t.rebootDo}</button></div>` : ""}
         ${diag && b.entry ? `<div class="row"><span>${t.diag}<small>${t.diagSub}</small></span><button class="btn" data-diag="${esc(b.entry)}">${t.diagDo}</button></div>` : ""}
         ${fact(b, "firmware", t.firmware)}${fact(b, "commboard_serial", t.commboard)}${fact(b, "powerboard_serial", t.powerboard)}

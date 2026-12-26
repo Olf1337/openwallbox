@@ -16,6 +16,7 @@ RESPONSES = {
     "/sys-settings/profile/temperature-units": [{"id": 1, "unit": "C"}, {"id": 2, "unit": "F"}],
     "/software": {"version": "1.2.3"},
     "/interfaces/wifi/client": {"enabled": False},
+    "/interfaces/wifi/client/profile": [],
     "/interfaces/ethernet": {},
     "/interfaces/cellular": {"enabled": False},
     "/eebus-settings/paired-devices": [],

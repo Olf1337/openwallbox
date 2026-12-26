@@ -26,6 +26,10 @@ class ElliError(Exception):
     """Generic communication error."""
 
 
+class ElliConnectionError(ElliError):
+    """No answer. Whether the wallbox carried out the request is unknown."""
+
+
 class ElliAuthError(ElliError):
     """Authentication failed (bad password / rejected) — do NOT retry blindly."""
 
@@ -61,7 +65,7 @@ class ElliClient:
                     f"{self._base}/auth/login", json={"password": self._password}
                 )
         except (aiohttp.ClientError, asyncio.TimeoutError) as err:
-            raise ElliError(f"Login request failed: {err}") from err
+            raise ElliConnectionError(f"Login request failed: {err}") from err
 
         if resp.status in (400, 401, 403, 423):
             self._login_rejected = True
@@ -115,25 +119,27 @@ class ElliClient:
             return self._access
 
     # ---------- requests ----------
-    async def _request(self, method: str, path: str, json: dict | None = None):
+    async def _request(
+        self, method: str, path: str, json: dict | None = None, timeout: float = REQUEST_TIMEOUT
+    ):
         token = await self._ensure_token()
         url = f"{self._base}{path}"
         headers = {"Authorization": f"Bearer {token}"}
         try:
-            async with asyncio.timeout(REQUEST_TIMEOUT):
+            async with asyncio.timeout(timeout):
                 resp = await self._session.request(method, url, json=json, headers=headers)
             if resp.status == 401:
                 # token likely expired early — refresh or login ONCE, then retry ONCE
                 token = await self._ensure_token(rejected=token)
                 headers = {"Authorization": f"Bearer {token}"}
-                async with asyncio.timeout(REQUEST_TIMEOUT):
+                async with asyncio.timeout(timeout):
                     resp = await self._session.request(method, url, json=json, headers=headers)
         except (aiohttp.ClientError, asyncio.TimeoutError) as err:
-            raise ElliError(f"{method} {path} failed: {err}") from err
+            raise ElliConnectionError(f"{method} {path} failed: {err}") from err
 
         if resp.status in (401, 403):
             raise ElliAuthError(f"{method} {path} unauthorized (HTTP {resp.status})")
-        if resp.status == 404:
+        if resp.status == 404 and method == "GET":  # a command that does not exist must not look successful
             return None
         if resp.status >= 400:
             raise ElliError(f"{method} {path} failed (HTTP {resp.status})")
@@ -144,14 +150,29 @@ class ElliClient:
                 return None
         return True
 
-    async def get(self, path: str):
-        return await self._request("GET", path)
+    async def get(self, path: str, timeout: float = REQUEST_TIMEOUT):
+        return await self._request("GET", path, timeout=timeout)
 
-    async def post(self, path: str, json: dict | None = None):
-        return await self._request("POST", path, json)
+    async def post(self, path: str, json: dict | None = None, timeout: float = REQUEST_TIMEOUT):
+        return await self._request("POST", path, json, timeout)
 
-    async def put(self, path: str, json: dict | None = None):
-        return await self._request("PUT", path, json)
+    async def put(self, path: str, json: dict | None = None, timeout: float = REQUEST_TIMEOUT):
+        return await self._request("PUT", path, json, timeout)
+
+    async def async_answers_at(self, host: str, serial: str | None) -> bool:
+        """Whether this wallbox is now reachable at another address. Never logs in, so it costs no attempt."""
+        if not self._access:
+            return False
+        try:
+            async with asyncio.timeout(REQUEST_TIMEOUT):
+                resp = await self._session.get(
+                    f"https://{host}/api/v1/sys-information",
+                    headers={"Authorization": f"Bearer {self._access}"},
+                )
+                info = await resp.json(content_type=None) if resp.status == 200 else None
+        except (aiohttp.ClientError, asyncio.TimeoutError, ValueError):
+            return False
+        return isinstance(info, dict) and info.get("commboard_serial_number") == serial
 
     async def async_validate(self) -> dict:
         """Used by the config flow: login + fetch identifying system info."""

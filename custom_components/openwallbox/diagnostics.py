@@ -37,6 +37,8 @@ _ADDRESS = re.compile(
 
 def _is_personal(key: str) -> bool:
     low = key.lower()
+    if low == "ipv4_mode":  # dhcp or static, no address
+        return False
     return any(part in low for part in _PARTS) or any(w.lower() in _WORDS for w in _WORD.findall(key))
 
 

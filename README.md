@@ -28,6 +28,8 @@ Exploit.
   Seriennummern von Com- und Power-Board, maximaler Ladestrom 3- und 1-phasig (aus den
   DIP-Schaltern dekodiert), CT-Strom pro Phase (L1/L2/L3, nur mit Messspulen), LAN- und Mobilfunk-Status
 - **Button:** Neustart
+- **WLAN und Energiemanager einrichten:** direkt auf der Seite „Wallbox“ das Netzwerk wechseln, eine feste IP-Adresse vergeben,
+  einen Energiemanager wie EVCC per EEBUS koppeln
 - **Auswahlfelder:** Sprache, Temperatureinheit
 
 Einen lokalen Endpunkt für den Live-Ladestatus hat die Wallbox nicht. Liefert
@@ -69,8 +71,21 @@ CT-Sensoren dann weg. Ändern kannst du das jederzeit unter Einstellungen → Ge
 > trotzdem als ein Versuch.
 
 **Verbindungsdetails:** Tippe auf der Seite „Wallbox“ auf WLAN, Energiemanager oder Mobilfunk. Du siehst dann Status,
-Netzwerk, Hostname und MAC-Adresse von WLAN und LAN. IP-Einstellungen und WLAN-Signalstärke gibt die Wallbox lokal nicht
-aus. Ändern kannst du WLAN und LAN in ihrer eigenen Weboberfläche, der Link steht unter den Details.
+Netzwerk, IP-Einstellungen, Hostname und MAC-Adresse. Die WLAN-Signalstärke der bestehenden Verbindung gibt die Wallbox
+lokal nicht aus.
+
+**WLAN ändern:** Seite „Wallbox“ → **Einstellungen** → bei **WLAN** auf **Ändern**. Das geht nur als Administrator. Wähle ein
+Netzwerk, gib sein Passwort ein und entscheide dich für DHCP oder eine feste Adresse. Mit fester Adresse trägt
+OpenWallbox die neue Adresse auch in Home Assistant ein, sobald die Wallbox dort antwortet. Das WLAN-Passwort wird nur an die Wallbox geschickt und
+nicht in Home Assistant gespeichert.
+
+> [!WARNING]
+> Mit falschem WLAN-Passwort oder falscher Adresse ist die Wallbox womöglich nicht mehr erreichbar. Dann brauchst du ein
+> LAN-Kabel oder ihren Hotspot, um sie neu einzurichten.
+
+**Energiemanager koppeln:** Seite „Wallbox“ → **Einstellungen** → bei **Energiemanager** auf **Verwalten**. OpenWallbox zeigt die Geräte, die die Wallbox
+gefunden hat, und die Kennungen (SKI) beider Seiten zum Vergleichen. Eine bestehende Kopplung kannst du dort aufheben. Danach
+kann der Energiemanager die Wallbox nicht mehr steuern, bis du beide neu koppelst.
 
 **Neue IP-Adresse oder neues Passwort?** Einstellungen → Geräte & Dienste → OpenWallbox → ⋮ bei der Wallbox →
 **Neu konfigurieren**. Entitäten, Verlauf und verknüpfte Sensoren bleiben erhalten. Damit sich die Adresse gar nicht
@@ -138,6 +153,9 @@ EVBox G5). It talks to the wallbox's own API on your network. No flashing, no ro
   **Configure**.
 - **Phase currents:** shown only if you tick “Measuring coils (CT) are connected” during setup or later under
   **Configure**. Without coils the wallbox reports meaningless values. After an update from 0.3 they are hidden at first.
+- **Wi-Fi and energy manager:** on the page “Wallbox” under **Settings**, admins can move the wallbox to another Wi-Fi, give it a fixed IP address
+  and pair an energy manager such as EVCC over EEBUS. With a wrong Wi-Fi password or address the wallbox may become unreachable, and
+  you then need a LAN cable or its hotspot.
 - **New IP address or password:** Settings → Devices & services → OpenWallbox → ⋮ → **Reconfigure**. Entities,
   history and linked sensors are kept.
 - **You need:** Home Assistant 2024.12 or newer, the wallbox's IP address and the configuration

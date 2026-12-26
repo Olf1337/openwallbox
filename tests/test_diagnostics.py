@@ -24,6 +24,10 @@ PERSONAL = {
         "profiles": [{"SSID": "FamilieMuster", "password": "wlan-geheim", "hidden": False}],
         "macAddress": "00:1a:2b:3c:4d:5e", "ip": {"v4": "192.0.2.77"},
     },
+    "/interfaces/wifi/client/profile": [{
+        "SSID": "FamilieMuster", "connected": True, "password": "wlan-geheim", "ipv4_mode": "static",
+        "ipv4_setting": {"ip_address": "192.0.2.77", "gateway": "192.0.2.1", "dns_server": "192.0.2.1"},
+    }],
     "/interfaces/ethernet": {"static": "gw 192.0.2.1", "lease": "fe80::21a:2bff:fe3c:4d5e", "enabled": False},
     "/eebus-settings/paired-devices": [{"device_name": "Keller Max", "brand": "EVCC", "ski": "ab12cd34", "trusted": True}],
 }
@@ -76,6 +80,7 @@ async def test_download_without_personal_data(hass, hass_client, private_box, pr
     assert data["answers"]["software"] == {"version": "1.14.2.7"}
     assert data["answers"]["wifi"]["enabled"] is True
     assert data["answers"]["wifi"]["signal_strength"] == -61
+    assert data["answers"]["wifi_profile"]["ipv4_mode"] == "static"
     assert data["answers"]["eebus"] == [
         {"device_name": REDACTED, "brand": "EVCC", "ski": REDACTED, "trusted": True}
     ]

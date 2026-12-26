@@ -1,6 +1,7 @@
 """The connections of the wallbox: LAN sensor and details as attributes."""
 import pytest
 
+from custom_components.openwallbox.const import DOMAIN
 from custom_components.openwallbox.sensor import ElliSensor
 
 from .conftest import BASE, RESPONSES
@@ -21,7 +22,7 @@ def answer(hass, aioclient_mock, entry):
     """Start the wallbox with other answers for some endpoints."""
     async def run(**changed):
         paths = {
-            "wifi": "/interfaces/wifi/client", "lan": "/interfaces/ethernet",
+            "wifi": "/interfaces/wifi/client", "profiles": "/interfaces/wifi/client/profile", "lan": "/interfaces/ethernet",
             "cellular": "/interfaces/cellular", "eebus": "/eebus-settings/paired-devices",
         }
         answers = {**RESPONSES, **{paths[k]: v for k, v in changed.items()}}
@@ -50,6 +51,18 @@ async def test_details_of_every_connection(answer):
     assert pick(found, "energy_manager") == ("EVCC_HEMS_01", {"brand": "EVCC", "model": "HEMS"})
 
 
+async def test_ip_settings_of_the_connected_network(hass, answer):
+    other = {"SSID": "Alt", "connected": False, "ipv4_mode": "static", "ipv4_setting": {"ip_address": "192.0.2.99"}}
+    ip = {"ip_address": "192.0.2.10", "subnet_mask": "255.255.255.0", "gateway": "192.0.2.1", "dns_server": "192.0.2.1"}
+    now = {"SSID": "Musternetz", "connected": True, "ipv4_mode": "dhcp", "ipv4_setting": ip, "password": "wlan-geheim"}
+    found = await answer(wifi=WIFI, profiles=[other, now])
+    assert pick(found, "wi_fi")[1] == {
+        "hostname": "wallbox-1", "mac_address": "00:00:5e:00:53:01", "ipv4_mode": "dhcp", **ip,
+    }
+    coordinator = next(iter(hass.data[DOMAIN].values()))
+    assert "wlan-geheim" not in str(coordinator.data)
+
+
 async def test_enabled_lan_and_modem(answer):
     found = await answer(
         lan={**LAN, "enabled": True}, cellular={"enabled": True, "status": "connected", "RSSI": -71, "apn": "iot"}
@@ -60,6 +73,6 @@ async def test_enabled_lan_and_modem(answer):
 
 @pytest.mark.parametrize("strange", [None, [], "off", {}])
 async def test_unexpected_answers_do_not_break_the_sensors(answer, strange):
-    found = await answer(wifi=strange, lan=strange, cellular=strange, eebus=strange)
+    found = await answer(wifi=strange, profiles=strange, lan=strange, cellular=strange, eebus=strange)
     assert pick(found, "_lan") == ("unknown", {})
     assert pick(found, "firmware")[0] == "1.2.3"
