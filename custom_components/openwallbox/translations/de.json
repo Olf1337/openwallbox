@@ -49,12 +49,9 @@
   "options": {
     "step": {
       "init": {
-        "title": "Ladewerte und Messspulen",
-        "description": "Die Wallbox liefert lokal keine Live-Ladewerte. Wähle Sensoren einer anderen Integration, z. B. EVCC; die Seite „Wallbox“ zeigt sie bei dieser Wallbox an. Alle Felder sind optional.",
+        "title": "Messspulen",
+        "description": "Ladeleistung, Ladestand und andere Ladewerte verknüpfst du auf der Seite „Wallbox“ unter Einstellungen → Ladewerte.",
         "data": {
-          "charge_power": "Ladeleistung",
-          "vehicle_soc": "Ladestand des Autos",
-          "session_energy": "Geladene Energie (Ladevorgang)",
           "ct_coils": "Messspulen (CT) sind angeschlossen"
         },
         "data_description": {
@@ -76,7 +73,21 @@
       "ct_l1": { "name": "CT-Strom L1" },
       "ct_l2": { "name": "CT-Strom L2" },
       "ct_l3": { "name": "CT-Strom L3" },
-      "cellular": { "name": "Mobilfunk", "state": { "active": "Aktiv", "disabled": "Ausgeschaltet" } }
+      "cellular": { "name": "Mobilfunk", "state": { "active": "Aktiv", "disabled": "Ausgeschaltet" } },
+      "wifi_ip": { "name": "IP-Adresse (WLAN)" },
+      "wifi_ip_mode": { "name": "IP-Vergabe (WLAN)", "state": { "dhcp": "Automatisch (DHCP)", "static": "Fest eingestellt" } },
+      "wifi_subnet": { "name": "Subnetzmaske (WLAN)" },
+      "wifi_gateway": { "name": "Gateway (WLAN)" },
+      "wifi_dns": { "name": "DNS-Server (WLAN)" },
+      "wifi_mac": { "name": "MAC-Adresse (WLAN)" },
+      "lan_ip": { "name": "IP-Adresse (LAN)" },
+      "lan_mac": { "name": "MAC-Adresse (LAN)" },
+      "hostname": { "name": "Hostname" },
+      "commboard_product": { "name": "Com-Board Artikelnummer" },
+      "powerboard_product": { "name": "Power-Board Artikelnummer" },
+      "num_phases": { "name": "Phasen am Anschluss" },
+      "ground_monitoring": { "name": "Erdschlussüberwachung", "state": { "enabled": "Eingeschaltet", "disabled": "Ausgeschaltet" } },
+      "facility_current": { "name": "Max. Strom des Gebäudes je Phase" }
     },
     "button": {
       "reboot": { "name": "Neustart" }

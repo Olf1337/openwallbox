@@ -11,7 +11,7 @@ const TEXT = {
     max: "max.", peakShort: "Höchstwert", maxCurrent: "Max. Ladestrom", phase3: "3-phasig", phase1: "1-phasig", dip: "Eingestellt über die DIP-Schalter in der Wallbox.",
     box: "Wallbox",
     charge: "Laden", soc: "Ladestand", session: "Geladen", power: "Ladeleistung",
-    link: "Ladeleistung anzeigen", linkText: "Die Wallbox gibt lokal keine Live-Ladewerte aus. Verknüpfe Sensoren, z. B. von EVCC, unter „Konfigurieren“.",
+    link: "Ladeleistung anzeigen", linkText: "Die Wallbox gibt lokal keine Live-Ladewerte aus. Verknüpfe Sensoren, z. B. von EVCC.", total: "Insgesamt geladen",
     wifi: "WLAN", eebus: "Energiemanager", firmware: "Firmware", cellular: "Mobilfunk", lan: "LAN", conn: "Verbindungen", network: "Netzwerk", hostname: "Hostname", mac_address: "MAC-Adresse", brand: "Hersteller", model: "Modell", apn: "Zugangspunkt (APN)", rssi: "Signal", state: "Status", connected: "Verbunden", paired: "Gekoppelt", name: "Name",
     address: "Adresse in Home Assistant", netOpen: "Weboberfläche der Wallbox öffnen",
     ipv4_mode: "IP-Adresse beziehen", ip_address: "IP-Adresse", subnet_mask: "Subnetzmaske", gateway: "Gateway", dns_server: "DNS-Server", ipAuto: "Automatisch (DHCP)", ipFixed: "Fest eingestellt",
@@ -23,6 +23,18 @@ const TEXT = {
     language: "Sprache", unit: "Temperatureinheit", reboot: "Neustart", rebootSub: "Die Wallbox ist danach kurz nicht erreichbar.",
     rebootDo: "Neu starten", rebootSure: "Wirklich?", rebooted: "Neustart gesendet", device: "Gerät öffnen", configure: "Konfigurieren",
     commboard: "Com-Board", powerboard: "Power-Board", failed: "Das hat nicht geklappt", diag: "Diagnose", diagSub: "Für Fehlermeldungen. Ohne Passwort, Adressen und Seriennummern.", diagDo: "Herunterladen", diagOffline: "Diagnose herunterladen", boxes: "Weitere Wallbox",
+    values: "Ladewerte", valuesChange: "Ladewerte verknüpfen", valuesNone: "Nicht verknüpft", valuesDo: "Verknüpfen", save: "Speichern", saving: "Wird gespeichert …", saved: "Gespeichert",
+    evcc: "Ladepunkt aus EVCC übernehmen", evccNow: "jetzt", evccSensors: "Von EVCC", otherSensors: "Weitere Sensoren", nothing: "Nicht anzeigen", now: v => `Aktuell: ${v}`,
+    valuesHint: { charge_power: "Sensor in W oder kW.", vehicle_soc: "Sensor in %, vom Auto oder von EVCC.", session_energy: "Energie des aktuellen Ladevorgangs in kWh.", total_energy: "Zähler in kWh, der immer weiter läuft.",
+      charge_current: "Sensor in A. EVCC meldet hier den vorgegebenen Strom.", current_l1: "Gemessener Strom in A.", current_l2: "Gemessener Strom in A.", current_l3: "Gemessener Strom in A.", active_phases: "Sensor mit 1, 2 oder 3.",
+      vehicle: "Auswahl oder Sensor mit dem Namen.", vehicle_connected: "Sensor, der Ein meldet, wenn ein Auto angesteckt ist.", charge_mode: "Auswahl, z. B. Aus, Smart, Sofort. Lässt sich auf der Seite umschalten." },
+    valueNames: { total_energy: "Insgesamt geladen", charge_current: "Ladestrom", current_l1: "Strom L1", current_l2: "Strom L2", current_l3: "Strom L3", active_phases: "Phasen", vehicle: "Fahrzeug", vehicle_connected: "Fahrzeug angeschlossen", charge_mode: "Lademodus" },
+    groups: { charge: "Laden", current: "Strom und Phasen", car: "Fahrzeug und Lademodus" }, linkedOf: (n, all) => n ? `${n} von ${all} gewählt` : "Nichts gewählt", andMore: n => ` und ${n} weitere`,
+    misfitAny: name => `Der verknüpfte Sensor passt nicht: ${name}.`, currents: "Strom je Phase", phasesOf: n => `${n}-phasig`, plugged: "angeschlossen", unplugged: "nicht angeschlossen", noCar: "Kein Fahrzeug",
+    modes: { off: "Aus", smart: "Smart", pv: "PV", minpv: "Min+PV", now: "Sofort" },
+    evccOff: "EVCC hat die Sensoren für den Strom je Phase, sie sind dort aber ausgeschaltet.", evccOn: "Einschalten", evccWait: "Eingeschaltet. Nach dem Speichern dauert es etwa eine Minute, bis Werte kommen.",
+    misfit: { charge_power: "Der verknüpfte Sensor misst keine Leistung.", vehicle_soc: "Der verknüpfte Sensor liefert keinen Ladestand in %.", session_energy: "Der verknüpfte Sensor misst keine Energie." },
+    counter: "Das ist ein Gesamtzähler. Er zeigt alles, was je geladen wurde, nicht den aktuellen Ladevorgang.",
     change: "Ändern", manage: "Verwalten", close: "Schließen", cancel: "Abbrechen", back: "Zurück", next: "Weiter", done: "Fertig", retry: "Erneut versuchen",
     wifiChange: "WLAN ändern", eebusChange: "Energiemanager verwalten",
     scanning: "Die Wallbox sucht nach Netzwerken …", rescan: "Erneut suchen", other: "Anderes Netzwerk …", ssid: "Name des Netzwerks", password: "WLAN-Passwort", passwordHint: "Das Netzwerk muss mit WPA2 verschlüsselt sein. Das Passwort geht nur an die Wallbox.", show: "Anzeigen", hide: "Verbergen",
@@ -37,7 +49,7 @@ const TEXT = {
     err: {
       invalid_ssid: "Gib den Namen des Netzwerks ein, höchstens 32 Zeichen.", invalid_password: "Ein WLAN-Passwort hat 8 bis 64 Zeichen.", invalid_ip: "Das ist keine gültige IP-Adresse.", invalid_mask: "Das ist keine gültige Subnetzmaske, zum Beispiel 255.255.255.0.",
       invalid_gateway: "Das Gateway muss eine andere Adresse im selben Netzwerk sein.", address_in_use: "Diese Adresse nutzt schon eine andere eingerichtete Wallbox.",
-      offline: "Die Wallbox antwortet gerade nicht.", refused: "Die Wallbox hat das abgelehnt. Es wurde nichts geändert.", busy: "Die Wallbox wechselt gerade schon das WLAN.", not_found: "Das Gerät ist nicht mehr zu finden. Suche noch einmal.",
+      offline: "Die Wallbox antwortet gerade nicht.", refused: "Die Wallbox hat das abgelehnt. Es wurde nichts geändert.", busy: "Die Wallbox wechselt gerade schon das WLAN.", not_found: "Das Gerät ist nicht mehr zu finden. Suche noch einmal.", no_sensor: "Diesen Sensor gibt es nicht mehr.", wrong_unit: "Dieser Sensor hat die falsche Einheit.",
     },
     skiDevice: "Kennung (SKI) des Energiemanagers", skiOwn: "Kennung (SKI) dieser Wallbox", eebusLoad: "Kopplung wird abgefragt …", eebusUp: "Gekoppelt und verbunden", eebusDown: "Gekoppelt, gerade nicht verbunden",
     unpair: "Kopplung aufheben", unpairAsk: n => `„${n}“ kann diese Wallbox dann nicht mehr steuern, zum Beispiel für das Laden mit Solarstrom, und bekommt keine Werte mehr von ihr. Um ihn wieder zu nutzen, musst du beide neu koppeln.`, unpaired: "Die Kopplung ist aufgehoben.",
@@ -53,7 +65,7 @@ const TEXT = {
     max: "max.", peakShort: "Highest value", maxCurrent: "Max. charge current", phase3: "3-phase", phase1: "1-phase", dip: "Set with the DIP switches inside the wallbox.",
     box: "Wallbox",
     charge: "Charging", soc: "State of charge", session: "Charged", power: "Charging power",
-    link: "Show charging power", linkText: "The wallbox has no local live charging values. Link sensors, e.g. from EVCC, under “Configure”.",
+    link: "Show charging power", linkText: "The wallbox has no local live charging values. Link sensors, e.g. from EVCC.", total: "Charged in total",
     wifi: "Wi-Fi", eebus: "Energy manager", firmware: "Firmware", cellular: "Cellular", lan: "LAN", conn: "Connections", network: "Network", hostname: "Host name", mac_address: "MAC address", brand: "Manufacturer", model: "Model", apn: "Access point (APN)", rssi: "Signal", state: "Status", connected: "Connected", paired: "Paired", name: "Name",
     address: "Address in Home Assistant", netOpen: "Open the wallbox's web interface",
     ipv4_mode: "IP address assignment", ip_address: "IP address", subnet_mask: "Subnet mask", gateway: "Gateway", dns_server: "DNS server", ipAuto: "Automatic (DHCP)", ipFixed: "Fixed",
@@ -65,6 +77,18 @@ const TEXT = {
     language: "Language", unit: "Temperature unit", reboot: "Reboot", rebootSub: "The wallbox is unreachable for a moment afterwards.",
     rebootDo: "Reboot", rebootSure: "Really?", rebooted: "Reboot sent", device: "Open device", configure: "Configure",
     commboard: "Com board", powerboard: "Power board", failed: "That did not work", diag: "Diagnostics", diagSub: "For bug reports. Without password, addresses and serial numbers.", diagDo: "Download", diagOffline: "Download diagnostics", boxes: "Another wallbox",
+    values: "Charging values", valuesChange: "Link charging values", valuesNone: "Not linked", valuesDo: "Link", save: "Save", saving: "Saving …", saved: "Saved",
+    evcc: "Use a charging point from EVCC", evccNow: "now", evccSensors: "From EVCC", otherSensors: "Other sensors", nothing: "Do not show", now: v => `Now: ${v}`,
+    valuesHint: { charge_power: "A sensor in W or kW.", vehicle_soc: "A sensor in %, from the car or EVCC.", session_energy: "Energy of the current charging session in kWh.", total_energy: "A meter in kWh that keeps counting.",
+      charge_current: "A sensor in A. From EVCC this is the current it asks for.", current_l1: "Measured current in A.", current_l2: "Measured current in A.", current_l3: "Measured current in A.", active_phases: "A sensor with 1, 2 or 3.",
+      vehicle: "A select or sensor with the name.", vehicle_connected: "A sensor that is on while a car is plugged in.", charge_mode: "A select, e.g. off, smart, now. It can be switched on the page." },
+    valueNames: { total_energy: "Charged in total", charge_current: "Charge current", current_l1: "Current L1", current_l2: "Current L2", current_l3: "Current L3", active_phases: "Phases", vehicle: "Vehicle", vehicle_connected: "Vehicle plugged in", charge_mode: "Charging mode" },
+    groups: { charge: "Charging", current: "Current and phases", car: "Vehicle and charging mode" }, linkedOf: (n, all) => n ? `${n} of ${all} chosen` : "Nothing chosen", andMore: n => ` and ${n} more`,
+    misfitAny: name => `The linked sensor does not fit: ${name}.`, currents: "Current per phase", phasesOf: n => `${n}-phase`, plugged: "plugged in", unplugged: "not plugged in", noCar: "No vehicle",
+    modes: { off: "Off", smart: "Smart", pv: "Solar", minpv: "Min+Solar", now: "Now" },
+    evccOff: "EVCC has sensors for the current per phase, but they are disabled there.", evccOn: "Enable", evccWait: "Enabled. After saving it takes about a minute until values arrive.",
+    misfit: { charge_power: "The linked sensor does not measure power.", vehicle_soc: "The linked sensor has no state of charge in %.", session_energy: "The linked sensor does not measure energy." },
+    counter: "This is a total counter. It shows everything ever charged, not the current session.",
     change: "Change", manage: "Manage", close: "Close", cancel: "Cancel", back: "Back", next: "Next", done: "Done", retry: "Try again",
     wifiChange: "Change Wi-Fi", eebusChange: "Manage energy manager",
     scanning: "The wallbox is looking for networks …", rescan: "Search again", other: "Other network …", ssid: "Network name", password: "Wi-Fi password", passwordHint: "The network has to use WPA2. The password is only sent to the wallbox.", show: "Show", hide: "Hide",
@@ -79,7 +103,7 @@ const TEXT = {
     err: {
       invalid_ssid: "Enter the name of the network, at most 32 characters.", invalid_password: "A Wi-Fi password has 8 to 64 characters.", invalid_ip: "This is not a valid IP address.", invalid_mask: "This is not a valid subnet mask, for example 255.255.255.0.",
       invalid_gateway: "The gateway has to be another address in the same network.", address_in_use: "Another configured wallbox already uses this address.",
-      offline: "The wallbox does not answer at the moment.", refused: "The wallbox refused this. Nothing was changed.", busy: "The wallbox is already changing its Wi-Fi.", not_found: "The device can no longer be found. Search again.",
+      offline: "The wallbox does not answer at the moment.", refused: "The wallbox refused this. Nothing was changed.", busy: "The wallbox is already changing its Wi-Fi.", not_found: "The device can no longer be found. Search again.", no_sensor: "This sensor no longer exists.", wrong_unit: "This sensor has the wrong unit.",
     },
     skiDevice: "ID (SKI) of the energy manager", skiOwn: "ID (SKI) of this wallbox", eebusLoad: "Reading the pairing …", eebusUp: "Paired and connected", eebusDown: "Paired, not connected at the moment",
     unpair: "Remove pairing", unpairAsk: n => `“${n}” can then no longer control this wallbox, for example for solar charging, and gets no more values from it. To use it again, you have to pair both anew.`, unpaired: "The pairing was removed.",
@@ -96,6 +120,20 @@ const RANGES = { h6: 6, h24: 24, d7: 168 };
 const PHASES = ["ct_l1", "ct_l2", "ct_l3"];
 const CHARGING_W = 50;  // below that a charger only idles
 const IP_FIELDS = ["ip_address", "subnet_mask", "gateway", "dns_server"];
+// What can be linked: which domains and units it may have (as in const.py; no units: it must not have one), and what EVCC's integration calls it.
+const amps = n => ({ dom: ["sensor"], units: ["A"], evcc: [`chargecurrents_${n}`] }), kwh = (...evcc) => ({ dom: ["sensor"], units: ["Wh", "kWh", "MWh"], evcc });
+const KINDS = {
+  charge_power: { dom: ["sensor"], units: ["W", "kW", "MW"], evcc: ["chargepower"] }, vehicle_soc: { dom: ["sensor"], units: ["%"], evcc: ["vehiclesoc"] },
+  session_energy: kwh("sessionenergy", "chargedenergy"), total_energy: kwh("chargetotalimport"),
+  charge_current: { dom: ["sensor"], units: ["A"], evcc: ["chargecurrent"] }, current_l1: amps(0), current_l2: amps(1), current_l3: amps(2),
+  active_phases: { dom: ["sensor"], units: [], evcc: ["phasesactive", "phasesenabled"] },
+  vehicle: { dom: ["select", "input_select", "sensor"], units: [], evcc: ["vehiclename"] }, vehicle_connected: { dom: ["binary_sensor"], units: [], evcc: ["connected"] },
+  charge_mode: { dom: ["select", "input_select"], units: [], evcc: ["mode", "mode_alt"] },
+};
+const LINKS = Object.keys(KINDS), CURRENTS = ["current_l1", "current_l2", "current_l3"], EVCC = "evcc_intg", EVCC_TOTAL = "chargetotalimport";
+const GROUPS = { charge: ["charge_power", "vehicle_soc", "session_energy", "total_energy"], current: ["charge_current", ...CURRENTS, "active_phases"], car: ["vehicle", "vehicle_connected", "charge_mode"] };
+const PLUGS = [undefined, null, "plug", "connectivity", "occupancy", "presence"];
+const SESSION_MAX = 300;  // kWh; no car takes that much at once, so it is a counter of everything ever charged
 const DEAD = new Set(["unavailable", "unknown"]);
 
 const ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
@@ -216,9 +254,10 @@ button.chip, a.chip { cursor: pointer; min-height: 40px; font-weight: 600; } .ch
 .soc { display: grid; gap: 10px; width: 100%; border: 0; background: none; padding: 0; text-align: left; cursor: pointer; } .soc > span:first-child { display: flex; justify-content: space-between; align-items: baseline; color: var(--fg-2); font-size: var(--fs-s); } .soc .huge { font: 700 var(--fs-4xl)/1 var(--font-display); letter-spacing: -.03em; color: var(--fg); }
 .cells { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 3px; height: 58px; padding: 8px; border-radius: 10px; background: var(--line); }
 .cells i { border-radius: 3px; background: color-mix(in srgb, var(--fg-3) 16%, transparent); box-shadow: inset 1px 1px 2px var(--cut-d); transition: background-color 400ms ease; } .cells i.full { background: linear-gradient(145deg, color-mix(in srgb, var(--live) 86%, #fff), var(--live) 45%, color-mix(in srgb, var(--live) 88%, #000)); box-shadow: inset 1px 1px 0 #ffffff59, 1px 1px 2px #0003; } .cells.low i.full { background: var(--warm); } .cells i.next { background: var(--live); animation: cell 1.6s ease-in-out infinite alternate; } @keyframes cell { from { opacity: .2; } to { opacity: .85; } }
-.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 14px; } .fact { border: 0; background: none; padding: 0; text-align: left; cursor: pointer; } .fact .huge { display: block; font: 700 var(--fs-2xl)/1.2 var(--font-display); letter-spacing: -.02em; } .fact span { font-size: var(--fs-s); color: var(--fg-2); }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 14px; align-items: start; } .nb { white-space: nowrap; } .fact { border: 0; background: none; padding: 0; text-align: left; cursor: pointer; } .fact .huge { display: block; font: 700 var(--fs-2xl)/1.2 var(--font-display); letter-spacing: -.02em; } .fact span { font-size: var(--fs-s); color: var(--fg-2); }
 .limits { display: grid; gap: 10px; border-top: 1px solid var(--cut-d); box-shadow: inset 0 1px 0 var(--cut-l); padding-top: 14px; } .limits > div { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: var(--fs-s); color: var(--fg-2); } .limits b { color: var(--fg); font-size: var(--fs-l); }
 .note { margin-top: auto; display: grid; gap: 4px; justify-items: start; border-top: 1px solid var(--cut-d); box-shadow: inset 0 1px 0 var(--cut-l); padding-top: 14px; } .note p { margin: 0; font-size: var(--fs-s); color: var(--fg-2); }
+.note.wrong { margin-top: 0; } .note.wrong p, .row small.bad { color: var(--danger); font-weight: 600; }
 .empty { display: grid; gap: 8px; justify-items: start; padding: 28px; } .empty h2 { margin: 0; font: 700 var(--fs-xl)/1.2 var(--font-display); } .empty p { margin: 0 0 8px; color: var(--fg-2); }
 .warn { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: var(--fs-s); font-weight: 600; color: var(--danger); } .warn svg { flex: none; } .warn .link { margin-right: 16px; text-align: left; }
 /* history */
@@ -243,6 +282,9 @@ button.chip, a.chip { cursor: pointer; min-height: 40px; font-weight: 600; } .ch
 .ask { display: flex; gap: 12px; align-items: flex-start; } .ask svg { flex: none; margin-top: 1px; color: var(--warm); } .edit .ask p { color: var(--fg); }
 .busy { display: flex; gap: 12px; align-items: center; min-height: 44px; } .busy i { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--cut-d); border-top-color: var(--accent); animation: turn .9s linear infinite; } @keyframes turn { to { transform: rotate(1turn); } }
 .edit dl { display: grid; gap: 10px; margin: 0; } .edit dt { color: var(--fg-2); } .edit dd { margin: 2px 0 0; font-weight: 600; overflow-wrap: anywhere; user-select: text; } .ski { font: 600 var(--fs-m)/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.kinds { display: grid; gap: 14px; border-top: 1px solid var(--cut-d); box-shadow: inset 0 1px 0 var(--cut-l); padding-top: 4px; } .fold { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 4px 0; border: 0; background: none; text-align: left; cursor: pointer; } .fold b { display: block; font-weight: 650; } .fold small { font-size: var(--fs-xs); color: var(--fg-2); } .fold svg { flex: none; transition: transform 160ms ease; } .fold[aria-expanded="true"] svg { transform: rotate(180deg); } .f > .btn { justify-self: start; }
+.line { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; font-size: var(--fs-s); text-align: left; cursor: pointer; } .line > span:first-child { color: var(--fg-2); } .line > span:last-child { text-align: right; min-width: 0; overflow-wrap: anywhere; } .line b { font-size: var(--fs-m); } .line small { display: block; color: var(--fg-2); font-size: var(--fs-xs); }
+.modes { display: grid; gap: 8px; } .modes .seg button { flex: 1 1 auto; min-height: 40px; } .modes .seg button:disabled { opacity: .5; cursor: default; }
 .picks { display: grid; gap: 10px; } .pick { display: grid; gap: 2px; min-height: 52px; padding: 9px 14px; border: 0; border-radius: 12px; background: var(--face-hi); box-shadow: var(--raised); text-align: left; cursor: pointer; overflow-wrap: anywhere; } .pick b { font-weight: 600; } .pick small { font-size: var(--fs-xs); color: var(--fg-3); } .pick[aria-pressed="true"] { box-shadow: var(--pressed); outline: 2px solid var(--accent); outline-offset: 0; }
 .links { display: flex; flex-wrap: wrap; gap: 0 20px; padding: 8px 0; border-top: 1px solid var(--cut-d); box-shadow: inset 0 1px 0 var(--cut-l); }
 .toast { position: fixed; z-index: 30; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); max-width: min(520px, calc(100vw - 32px)); padding: 12px 18px; border-radius: 16px; background: var(--surface-solid); font-size: var(--fs-s); font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
@@ -281,10 +323,12 @@ button.chip, a.chip { cursor: pointer; min-height: 40px; font-weight: 600; } .ch
 @media (max-width: 600px) { :host .tabs { border-radius: 999px; background: var(--face); box-shadow: var(--shadow); } :host .tabs button { border-radius: 999px; } }
 `;
 
+let resume = null;  // Home Assistant starts the page anew when linked sensors change: the wallbox to go on with
+
 class OpenWallboxPanel extends HTMLElement {
   constructor() {
     super();
-    this._tab = "home"; this._range = "h24"; this._hist = null; this._sure = null; this._look = { color: "green" };
+    this._tab = "home"; this._range = "h24"; this._hist = null; this._had = new Set(); this._want = null; this._sure = null; this._look = { color: "green" };
     const root = this.attachShadow({ mode: "open" });
     root.innerHTML = `<style>${STYLE}</style><div class="page"></div><div class="toast" role="status" hidden></div>`;
     this._page = root.querySelector(".page"); this._toastEl = root.querySelector(".toast");
@@ -299,6 +343,7 @@ class OpenWallboxPanel extends HTMLElement {
   set hass(h) { const first = !this._hass; this._hass = h; if (first) this._loadLook(); this._render(); }
   connectedCallback() {
     this._sel = new URLSearchParams(location.search).get("box") || this._sel;  // opened from a dashboard card
+    if (resume && Date.now() - resume.at < 10000) { this._sel = resume.id; this._saved = true; } resume = null;
     this._size = new ResizeObserver(() => { const w = this.clientWidth; if (w !== this._w) { this._w = w; this._render(); } });
     this._size.observe(this);
     this._timer = setInterval(() => { if (this._tab === "history") this._load(true); }, 300000);
@@ -328,17 +373,46 @@ class OpenWallboxPanel extends HTMLElement {
     const val = id => { const s = st(id); const v = s ? parseFloat(s.state) : NaN; return Number.isFinite(v) ? v : null; };
     b.st = key => st(b.ids[key]); b.val = key => val(b.ids[key]);
     b.online = Object.values(b.ids).some(id => st(id) && st(id).state !== "unavailable");
-    const p = st(b.links.charge_power), unit = p && p.attributes.unit_of_measurement, w = val(b.links.charge_power);
+    b.misfit = LINKS.filter(k => st(b.links[k]) && !this._fits(k, st(b.links[k])));  // e.g. a sensor in kWh linked as state of charge
+    const link = k => b.misfit.includes(k) ? null : val(b.links[k]);
+    const p = st(b.links.charge_power), unit = p && p.attributes.unit_of_measurement, w = link("charge_power");
     b.power = w === null ? null : w * ({ kW: 1000, MW: 1e6 }[unit] || 1);
-    b.soc = val(b.links.vehicle_soc);
-    b.energy = val(b.links.session_energy) === null ? null : st(b.links.session_energy);
-    b.linked = ["charge_power", "vehicle_soc", "session_energy"].some(k => b.links[k]);
-    b.phases = !!b.links.ct_coils && PHASES.some(k => b.ids[k]);  // only with measuring coils, else the wallbox reports idle values
+    b.soc = link("vehicle_soc");
+    b.energy = link("session_energy") === null ? null : st(b.links.session_energy);
+    b.total = !!b.energy && this._counter(b.links.session_energy);
+    b.linked = LINKS.some(k => b.links[k]);
+    // Current per phase: from linked sensors once they gave a value, else from measuring coils. Without coils the wallbox reports idle values.
+    const cur = CURRENTS.map(k => b.misfit.includes(k) ? "" : b.links[k] || ""); if (cur.some(id => val(id) !== null)) this._had.add(cur.join());
+    b.byLink = this._had.has(cur.join());
+    b.meters = b.byLink ? cur : b.links.ct_coils && PHASES.some(k => b.ids[k]) ? PHASES.map(k => b.ids[k] || "") : null;
+    b.sum = link("total_energy") === null ? null : st(b.links.total_energy);
+    b.amps = link("charge_current"); b.active = link("active_phases") || null;
     b.charging = b.power !== null && b.power > CHARGING_W;
     b.max = b.val("max_current_3p") ?? b.val("max_current_1p");
     return b;
   }
+  _fits(key, s) {
+    const unit = s.attributes.unit_of_measurement, v = parseFloat(s.state);
+    return (!unit || KINDS[key].units.includes(unit)) && !(key === "vehicle_soc" && (v < 0 || v > 100)) && !(key === "active_phases" && ![0, 1, 2, 3].includes(v) && !Number.isNaN(v));
+  }
+  // whether to offer it in the form; where a unit cannot tell, only what looks right, and of EVCC's many only the one meant
+  _offers(key, id) {
+    const s = this._hass.states[id], a = s.attributes, r = (this._hass.entities || {})[id] || {}, { dom, units, evcc } = KINDS[key], kind = id.split(".")[0];
+    if (!dom.includes(kind) || !(this._fits(key, s) || DEAD.has(s.state))) return false;
+    if (units.length) return units.includes(a.unit_of_measurement);
+    if (r.platform === EVCC) return evcc.includes(r.translation_key);
+    return key === "active_phases" ? /^[0-3](\.0+)?$/.test(s.state) : key === "vehicle_connected" ? PLUGS.includes(a.device_class) : kind !== "sensor" || (!a.device_class && !a.unit_of_measurement && !DEAD.has(s.state) && Number.isNaN(parseFloat(s.state)));
+  }
+  // counts everything ever charged instead of one session
+  _counter(id) {
+    const s = this._hass.states[id], e = (this._hass.entities || {})[id], v = s ? parseFloat(s.state) * ({ Wh: 0.001, MWh: 1000 }[s.attributes.unit_of_measurement] || 1) : NaN;
+    return (!!e && e.platform === EVCC && e.translation_key === EVCC_TOTAL) || v > SESSION_MAX;
+  }
   _text(s) { return !s || DEAD.has(s.state) ? "–" : this._hass.formatEntityState ? this._hass.formatEntityState(s) : s.state; }
+  _energy(s) { const v = parseFloat(s.state) * ({ Wh: 0.001, MWh: 1000 }[s.attributes.unit_of_measurement] || 1); return `${this.num(v, v >= 100 ? 0 : 1)} kWh`; }
+  _car(s) { return !s || DEAD.has(s.state) ? "–" : ["null", "none", ""].includes(s.state.toLowerCase()) ? this.t.noCar : (s.attributes.vehicle && s.attributes.vehicle.name) || this._text(s); }
+  _names() { const t = this.t; return { charge_power: t.power, vehicle_soc: t.soc, session_energy: t.session, ...t.valueNames }; }
+  _misfit(k) { return this.t.misfit[k] || this.t.misfitAny(this._names()[k]); }
   _amp(v) { return v === null ? "–" : `${this.num(v, 1)} A`; }
 
   // ---------- look ----------
@@ -362,6 +436,12 @@ class OpenWallboxPanel extends HTMLElement {
     this._toastEl.textContent = text; this._toastEl.hidden = false;
     clearTimeout(this._toastTimer); this._toastTimer = setTimeout(() => { this._toastEl.hidden = true; }, 6000);
   }
+  // shown at once; the entity follows when EVCC has answered
+  async _setMode(id, option) {
+    const want = this._want = { id, option }; this._render();
+    const ok = await this._call(id.split(".")[0], "select_option", { entity_id: id, option });
+    setTimeout(() => { if (this._want === want) { this._want = null; this._render(); } }, ok ? 8000 : 0);
+  }
   _more(entityId) { this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId }, bubbles: true, composed: true })); }
   _go(path) { history.pushState(null, "", path); window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } })); }
   async _call(domain, service, data) {
@@ -370,7 +450,7 @@ class OpenWallboxPanel extends HTMLElement {
   async _click(e) {
     const a = e.target.closest("a[href^='/']");
     if (a) { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); this._go(a.getAttribute("href")); return; }
-    const b = e.target.closest("[data-tab],[data-box],[data-more],[data-range],[data-color],[data-reboot],[data-diag],[data-conn],[data-menu],[data-set],[data-mode],[data-pick],[data-do]"); if (!b) return;
+    const b = e.target.closest("[data-tab],[data-box],[data-more],[data-range],[data-color],[data-reboot],[data-diag],[data-conn],[data-menu],[data-set],[data-mode],[data-pick],[data-point],[data-group],[data-option],[data-do]"); if (!b) return;
     const d = b.dataset;
     if ("menu" in d) this.dispatchEvent(new CustomEvent("hass-toggle-menu", { bubbles: true, composed: true }));
     else if (d.tab) this._glide(b, () => { this._tab = d.tab; this._at = null; this._render(); this._load(); });
@@ -382,6 +462,9 @@ class OpenWallboxPanel extends HTMLElement {
     else if (d.diag) this._diagnostics(d.diag);
     else if (d.set) this._open(d.set, b.closest("[data-box-id]").dataset.boxId, "go" in d);
     else if (d.mode) this._glide(b, () => { this._edit.mode = d.mode; this._render(); });
+    else if (d.point) { this._take(this._edit.points.find(p => p.dev === d.point)); this._render(); }
+    else if (d.group) { const o = this._edit.open; if (!o.delete(d.group)) o.add(d.group); this._render(); }
+    else if (d.option) this._glide(b, () => this._setMode(d.on, d.option));
     else if (d.pick) { this._edit.pick = d.pick; this._edit.fail = ""; this._render(); }
     else if (d.do) this._do(d.do);
     else if (d.reboot) {  // asks once, inline: a second tap within 4 s does it
@@ -402,8 +485,9 @@ class OpenWallboxPanel extends HTMLElement {
   }
   async _change(e) {
     if (e.target.matches("select[data-net]")) { this._edit.ssid = e.target.value; this._render(); return; }
+    if (e.target.matches("select[data-link]")) { const k = e.target.dataset.link, x = this._edit; x.sel[k] = e.target.value; x.wrong = x.wrong.filter(w => w !== k); if (x.errors) delete x.errors[k]; this._render(); return; }
     const s = e.target.closest("select[data-entity]"); if (!s) return;
-    await this._call("select", "select_option", { entity_id: s.dataset.entity, option: s.value });
+    await this._call(s.dataset.entity.split(".")[0], "select_option", { entity_id: s.dataset.entity, option: s.value });
     this._render();  // a failed choice goes back to what the wallbox reports
   }
 
@@ -415,7 +499,64 @@ class OpenWallboxPanel extends HTMLElement {
     if (e && e.kind === kind && e.id === id && !go) { this._edit = null; this._render(); return; }
     this._edit = { kind, id, entry: box.entry };
     if (go) { this._tab = "settings"; this._reveal(); }
-    if (kind === "wifi") this._scan(); else this._pairing();
+    if (kind === "values") this._values(box); else if (kind === "wifi") this._scan(); else this._pairing();
+  }
+  // The sensors to choose from are read once: a house may have hundreds, and the page is drawn again with every change.
+  _values(box) {
+    const e = this._edit, h = this._hass, reg = h.entities || {}, name = id => h.states[id].attributes.friendly_name || id;
+    const evcc = id => (reg[id] || {}).platform === EVCC, own = id => (reg[id] || {}).platform === DOMAIN;
+    const all = Object.keys(h.states).filter(id => /^(sensor|binary_sensor|select|input_select)\./.test(id) && !own(id)), seen = {};
+    e.lists = {};
+    for (const k of LINKS) {
+      const fit = all.filter(id => this._offers(k, id));
+      const link = box.links[k], good = link && !box.misfit.includes(k); if (good && !fit.includes(link)) fit.push(link);  // e.g. one without a unit, or gone for the moment
+      const label = id => h.states[id] ? name(id) : id; for (const id of fit) seen[label(id)] = (seen[label(id)] || new Set()).add(id);
+      fit.sort((a, b) => label(a).localeCompare(label(b), h.language, { numeric: true }));
+      const option = id => `<option value="${esc(id)}">${esc(label(id))}${seen[label(id)].size > 1 ? ` (${esc(id)})` : ""}</option>`, group = (title, ids) => ids.length ? `<optgroup label="${esc(title)}">${ids.map(option).join("")}</optgroup>` : "";
+      e.lists[k] = `<option value="">${this.t.nothing}</option>${group(this.t.evccSensors, fit.filter(evcc))}${group(this.t.otherSensors, fit.filter(id => !evcc(id)))}`;
+    }
+    const points = {};  // a charging point of EVCC is a device with these sensors
+    for (const id of all) { const r = reg[id]; if (evcc(id) && r.device_id) for (const k of LINKS) { const rank = KINDS[k].evcc.indexOf(r.translation_key); if (rank < 0 || !this._fits(k, h.states[id])) continue; const p = points[r.device_id] = points[r.device_id] || { rank: {} }; if (!(p.rank[k] <= rank)) { p[k] = id; p.rank[k] = rank; } } }
+    e.points = Object.entries(points).filter(([, p]) => p.charge_power).map(([dev, p]) => { const d = (h.devices || {})[dev] || {}; return { dev, name: d.name_by_user || d.name || "EVCC", ...Object.fromEntries(LINKS.map(k => [k, p[k] || ""])) }; }).sort((a, b) => a.name.localeCompare(b.name, h.language, { numeric: true }));
+    e.sel = Object.fromEntries(LINKS.map(k => [k, box.misfit.includes(k) ? "" : box.links[k] || ""])); e.wrong = box.misfit;
+    // Which charging point it is: the only one, or the only one that has the name of the wallbox. It is saved only by a tap.
+    const low = x => x.toLowerCase(), named = e.points.filter(p => low(p.name).includes(low(box.name)));
+    const sure = e.points.length === 1 && this._boxes().length === 1 ? e.points[0] : named.length === 1 ? named[0] : null;
+    if (!box.linked && sure) this._take(sure);
+    e.open = new Set(e.points.length ? ["charge"] : ["charge", "current"]);
+    for (const [g, keys] of Object.entries(GROUPS)) if (keys.some(k => e.wrong.includes(k))) e.open.add(g);
+    this._render(); if (e.points.length) this._disabled(e);
+  }
+  // EVCC's integration creates the sensors for the current per phase disabled. Only the registry knows them then.
+  async _disabled(e) {
+    let list; try { list = await this._hass.callWS({ type: "config/entity_registry/list" }); } catch (_) { return; }
+    if (this._edit !== e || !Array.isArray(list)) return;
+    for (const r of list) {
+      const p = r.platform === EVCC && r.disabled_by === "integration" && e.points.find(x => x.dev === r.device_id), k = p && CURRENTS.find(c => KINDS[c].evcc.includes(r.translation_key));
+      if (k) (p.off = p.off || {})[k] = { id: r.entity_id, name: r.name || r.original_name || r.entity_id };
+    }
+    this._render();
+  }
+  async _enable() {
+    const e = this._edit, p = e.points.find(x => this._same(x)); if (!p || !p.off) return;
+    e.busy = this.t.saving; e.fail = ""; this._render();
+    try {
+      for (const [k, o] of Object.entries(p.off)) {
+        await this._hass.callWS({ type: "config/entity_registry/update", entity_id: o.id, disabled_by: null });
+        e.lists[k] += `<option value="${esc(o.id)}">${esc(p.name)} ${esc(o.name)}</option>`; p[k] = e.sel[k] = o.id; delete p.off[k];
+      }
+      p.off = null; e.waits = true;
+    } catch (err) { e.fail = this._why(err); }
+    e.busy = ""; this._render();
+  }
+  _same(p) { return LINKS.every(k => p[k] === this._edit.sel[k]); }
+  _take(point) { for (const k of LINKS) this._edit.sel[k] = point[k]; this._edit.wrong = []; this._edit.errors = {}; this._edit.waits = false; }
+  async _saveValues() {
+    const e = this._edit; resume = { id: e.id, at: Date.now() };
+    const r = await this._ask("link", this.t.saving, Object.fromEntries(LINKS.map(k => [k, e.sel[k] || null]))); if (!r) { resume = null; return; }
+    e.errors = r.errors; for (const [g, keys] of Object.entries(GROUPS)) if (keys.some(k => r.errors[k])) e.open.add(g);
+    if (Object.keys(r.errors).length) resume = null; else { this._edit = null; this._tab = "home"; this._sel = e.id; this._saved = true; }  // shows the result
+    this._render();
   }
   _reveal() { this._tab = "settings"; this._render(); const el = this.shadowRoot.querySelector(".edit"); if (el) el.parentElement.scrollIntoView({ block: "start", behavior: calm.matches ? "auto" : "smooth" }); }
   // Sends a command for the open wallbox. Shows `busy` meanwhile and the reason if it fails; null then, or if the user has moved on.
@@ -461,6 +602,8 @@ class OpenWallboxPanel extends HTMLElement {
     else if (what === "back") { e.sure = false; this._render(); }
     else if (what === "ask") { e.sure = true; this._render(); }
     else if (what === "show") { e.show = !e.show; this._render(); }
+    else if (what === "save") this._saveValues();
+    else if (what === "enable") this._enable();
     else if (what === "scan") this._scan();
     else if (what === "again") { this._edit = { kind: e.kind, id: e.id, entry: e.entry }; this._scan(); }
     else if (what === "search") { e.note = ""; if (e.info) this._search(); else this._pairing(); }
@@ -493,9 +636,9 @@ class OpenWallboxPanel extends HTMLElement {
     this.toggleAttribute("dark", dark);
     if (this.getAttribute("color") !== this._look.color) this.setAttribute("color", this._look.color);
     let box = boxes.find(b => b.id === this._sel) || boxes.find(b => b.charging) || boxes[0]; if (box) this._sel = box.id;  // stays, also when another one starts charging
-    const measured = boxes.filter(b => b.phases);  // the history shows the phases, so it is there only with them
+    const measured = boxes.filter(b => b.meters);  // the history shows the phases, so it is there only with them
     if (this._tab === "history" && !measured.length) this._tab = "home";
-    if (this._tab === "history" && !box.phases) box = measured[0];
+    if (this._tab === "history" && !box.meters) box = measured[0];
     this._box = box;
     const view = !box && this._tab !== "settings" ? this._empty() : this._tab === "home" ? this._home(boxes, box) : this._tab === "history" ? this._history(measured, box) : this._settings(boxes);
     const next = document.createElement("div");
@@ -503,7 +646,9 @@ class OpenWallboxPanel extends HTMLElement {
       <div class="tabs" role="tablist">${["home", ...(measured.length ? ["history"] : []), "settings"].map(k => `<button role="tab" data-tab="${k}" aria-selected="${k === this._tab}">${I[k]}${t[k]}</button>`).join("")}</div></header>
       <main class="view" data-key="${this._tab}">${view}</main>`;
     morph(this._page, next);
+    if (this._saved) { this._saved = false; this._toast(t.saved); }
     const net = this.shadowRoot.querySelector("select[data-net]"); if (net && net.value !== this._edit.ssid) net.value = this._edit.ssid;
+    this.shadowRoot.querySelectorAll("select[data-link]").forEach(s => { const v = this._edit.sel[s.dataset.link]; if (s.value !== v) s.value = v; });
     this.shadowRoot.querySelectorAll("select[data-entity]").forEach(s => { if (s.value !== s.dataset.value && this.shadowRoot.activeElement !== s) s.value = s.dataset.value; });
   }
   _empty() {
@@ -530,8 +675,8 @@ class OpenWallboxPanel extends HTMLElement {
     return `${this._tiles(boxes, box)}
       <div class="top ${this._conn ? "open" : ""}" data-key="${box.id}"><section class="card"><div class="c-head"><h2>${esc(box.name)}</h2><span class="state"><i class="lamp ${!box.online ? "bad" : box.charging ? "on" : ""}"></i>${!box.online ? t.offline : box.charging ? t.charging : box.power !== null ? t.idle : t.ready}</span></div>
         ${box.online ? "" : `<div class="warn">${I.alert}<span>${t.offlineLong}${this._hass.user && this._hass.user.is_admin ? ` <a class="link" href="${CONFIG_URL}">${t.newAddress}</a>` : ""}${this._mayDiagnose() && box.entry ? ` <button class="link" data-diag="${esc(box.entry)}">${t.diagOffline}</button>` : ""}</span></div>`}
-        ${this._unit(box, box.phases ? "" : this._reads(box))}
-        ${box.phases ? this._reads(box) : ""}
+        ${this._unit(box, box.meters ? "" : this._reads(box))}
+        ${box.meters ? this._reads(box) : ""}
         ${this._conn ? this._connections(box) : ""}</section>
         ${this._charge(box)}</div>`;
   }
@@ -550,12 +695,12 @@ class OpenWallboxPanel extends HTMLElement {
       const [yes, label, ...words] = named[key] || [], rows = yes && !DEAD.has(s.state) && !words.includes(s.state) ? [[t.state, yes], [label, s.state]] : [[t.state, this._text(s)]];
       for (const n of names) { const v = s.attributes[n]; if (v !== undefined && v !== null && v !== "") rows.push([t[n], n === "rssi" ? `${v} dBm` : n === "ipv4_mode" ? (v === "static" ? t.ipFixed : t.ipAuto) : v]); }
       return `<section data-key="${key}"><h3>${I[icon]}${t[icon]}</h3><dl>${rows.map(([l, v]) => `<dt>${l}</dt><dd>${esc(String(v))}</dd>`).join("")}</dl>${["wifi", "eebus"].includes(icon) && this._admin() && b.online && b.entry ? `<button class="link" data-set="${icon}" data-go>${t[`${icon}Change`]}</button>` : ""}</section>`; };
-    return `<div class="conn" role="group" data-box-id="${esc(b.id)}" aria-label="${t.conn}">${part("wifi", "wlan", "ipv4_mode", "ip_address", "subnet_mask", "gateway", "dns_server", "hostname", "mac_address")}${part("lan", "lan", "hostname", "mac_address")}${part("cellular", "cellular", "rssi", "apn")}${part("eebus", "eebus", "brand", "model")}
+    return `<div class="conn" role="group" data-box-id="${esc(b.id)}" aria-label="${t.conn}">${part("wifi", "wlan", "ipv4_mode", "ip_address", "subnet_mask", "gateway", "dns_server", "hostname", "mac_address")}${part("lan", "lan", "ipv4_mode", "ip_address", "subnet_mask", "gateway", "dns_server", "hostname", "mac_address")}${part("cellular", "cellular", "rssi", "apn")}${part("eebus", "eebus", "brand", "model")}
       ${b.url ? `<footer><dl><dt>${t.address}</dt><dd>${esc(b.url.replace(/^https?:\/\//, "").replace(/\/$/, ""))}</dd></dl><a class="link" href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">${t.netOpen}</a></footer>` : ""}</div>`;
   }
   // the device as a front view (housing, glass front with status light, Type 2 connector) and beside it one meter per phase, or what else there is to say
   _unit(b, beside) {
-    const t = this.t, led = !b.online ? "bad" : b.charging ? "go" : "ok", vals = PHASES.map(k => b.val(k));
+    const t = this.t, led = !b.online ? "bad" : b.charging ? "go" : "ok", ids = b.meters || ["", "", ""], vals = ids.map(id => { const v = id && this._hass.states[id] ? parseFloat(this._hass.states[id].state) : NaN; return Number.isFinite(v) ? v : null; });
     const need = Math.max(b.max ?? 16, ...vals.map(v => Math.abs(v ?? 0))), end = [16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160, 200].find(x => x >= need) || Math.ceil(need);
     const pins = [[-9, -13, 3], [9, -13, 3], [-17, 2, 4.6], [0, 2, 4.6], [17, 2, 4.6], [-9, 17, 4.6], [9, 17, 4.6]];
     const say = !b.online ? t.offline : b.charging ? t.charging : t.ready;
@@ -570,7 +715,7 @@ class OpenWallboxPanel extends HTMLElement {
       <rect class="led ${led}" x="68" y="42" width="64" height="3.500" rx="1.750"/>
       <circle cx="100" cy="126" r="42" fill="#0a0d10" stroke="#3a444e" stroke-width="1.500"/><path d="M74 104a34 34 0 1 0 52 0z" fill="#1b2127" stroke="#4a5560" stroke-width="1.200"/>
       ${pins.map(([x, y, q]) => `<circle cx="${100 + x}" cy="${127 + y}" r="${q}" fill="#07090b" stroke="#6b7782" stroke-width="1.200"/>`).join("")}</svg>
-      ${beside || `<div class="meters"><span class="label">${t.current}</span>${PHASES.map((k, i) => `<button class="meter" data-more="${b.ids[k] || ""}" ${b.ids[k] ? "" : "disabled"}><span>L${i + 1}</span>
+      ${beside || `<div class="meters"><span class="label">${b.byLink ? t.currents : t.current}</span>${ids.map((id, i) => `<button class="meter" data-more="${esc(id)}" ${id ? "" : "disabled"}><span>L${i + 1}</span>
         <span class="track"><i style="--v:${clamp(Math.abs(vals[i] ?? 0) / end, 0, 1).toFixed(3)}"></i></span><b class="num" data-roll>${this._amp(vals[i])}</b></button>`).join("")}
         <div class="scale num" aria-hidden="true"><span>0</span><span>${this.num(end / 2, end % 2 ? 1 : 0)}</span><span>${end} A</span></div></div>`}</div>`;
   }
@@ -579,15 +724,31 @@ class OpenWallboxPanel extends HTMLElement {
     const limit = (label, i, n) => i === null ? "" : `<div><span>${label}</span><span class="num"><b>${this.num(i, 0)} A</b> ≈ ${this.num(i * 230 * n / 1000, 1)} kW</span></div>`;
     const facts = [
       L.charge_power && [L.charge_power, b.power === null ? "–" : `${this.num(b.power / 1000, 1)} kW`, t.power],
-      L.session_energy && [L.session_energy, this._text(b.energy), t.session],
+      L.charge_current ? [L.charge_current, this._amp(b.amps), t.valueNames.charge_current + (b.active ? `, <span class="nb">${t.phasesOf(b.active)}</span>` : "")] : b.active && [L.active_phases, t.phasesOf(b.active), t.valueNames.active_phases],
+      L.session_energy && [L.session_energy, b.energy ? this._energy(b.energy) : "–", b.total ? t.total : t.session],
+      L.total_energy && !b.total && [L.total_energy, b.sum ? this._energy(b.sum) : "–", t.total],
     ].filter(Boolean);
     const lit = b.soc === null ? 0 : clamp(Math.round(b.soc / 5), 0, 20);  // 20 cells of 5 %; the next one pulses while charging
     const soc = L.vehicle_soc ? `<button class="soc" data-more="${L.vehicle_soc}"><span>${t.soc}<b class="huge num" data-roll>${b.soc === null ? "–" : `${this.num(b.soc, 0)} %`}</b></span>
       <span class="cells ${b.soc !== null && b.soc < 15 ? "low" : ""}" aria-hidden="true">${[...Array(20)].map((_, n) => `<i class="${n < lit ? "full" : n === lit && b.charging ? "next" : ""}"></i>`).join("")}</span></button>` : "";
-    return `<section class="card side ${b.online && b.charging ? "lit" : ""}"><div class="c-head"><h2>${b.linked ? t.charge : t.maxCurrent}</h2></div>
-      ${soc}${facts.length ? `<div class="facts">${facts.map(([id, v, l]) => `<button class="fact" data-more="${id}"><b class="huge num" data-roll>${esc(v)}</b><span>${l}</span></button>`).join("")}</div>` : ""}
+    const set = this._admin() && b.entry ? (text => `<button class="link" data-set="values" data-go>${text}</button>`) : () => "";
+    const wrong = b.misfit.length ? `<div class="note wrong"><p>${b.misfit.map(k => this._misfit(k)).join(" ")}</p>${set(t.change)}</div>` : "";
+    return `<section class="card side ${b.online && b.charging ? "lit" : ""}" data-box-id="${esc(b.id)}"><div class="c-head"><h2>${b.linked ? t.charge : t.maxCurrent}</h2></div>
+      ${soc}${facts.length ? `<div class="facts">${facts.map(([id, v, l]) => `<button class="fact" data-more="${id}"><b class="huge num" data-roll>${esc(v)}</b><span>${l}</span></button>`).join("")}</div>` : ""}${this._vehicle(b)}${wrong}
       <div class="limits" ${b.linked ? "" : 'style="border:0;box-shadow:none;padding:0;margin:0"'}>${b.linked ? `<span class="label">${t.maxCurrent}</span>` : ""}${limit(t.phase3, i3, 3)}${limit(t.phase1, i1, 1)}${i3 === null && i1 === null ? "<div>–</div>" : ""}<p class="hint">${t.dip}</p></div>
-      ${b.linked ? "" : `<div class="note"><span class="label">${t.link}</span><p>${t.linkText}</p><a class="link" href="${CONFIG_URL}">${t.configure}</a></div>`}</section>`;
+      ${b.linked ? "" : `<div class="note"><span class="label">${t.link}</span><p>${t.linkText}</p>${set(t.valuesDo)}</div>`}</section>`;
+  }
+
+  // the car and EVCC's charging mode, which can be switched here
+  _vehicle(b) {
+    const t = this.t, L = b.links, states = this._hass.states, id = L.vehicle || L.vehicle_connected, on = L.vehicle_connected && states[L.vehicle_connected];
+    const plug = on && !DEAD.has(on.state) ? (on.state === "on" ? t.plugged : t.unplugged) : "";
+    const car = id && !b.misfit.includes("vehicle") ? `<button class="line" data-more="${esc(id)}"><span>${t.valueNames.vehicle}</span><span><b>${esc(L.vehicle ? this._car(states[L.vehicle]) : plug || "–")}</b>${L.vehicle && plug ? `<small>${plug}</small>` : ""}</span></button>` : "";
+    const m = L.charge_mode && states[L.charge_mode], opts = m && m.attributes.options || []; if (!opts.length) return car;
+    const evcc = ((this._hass.entities || {})[L.charge_mode] || {}).platform === EVCC, name = o => evcc && t.modes[o] || (this._hass.formatEntityState ? this._hass.formatEntityState(m, o) : o);
+    const now = this._want && this._want.id === L.charge_mode ? this._want.option : m.state, dead = m.state === "unavailable" ? "disabled" : "", label = t.valueNames.charge_mode;
+    return car + (opts.length > 4 ? `<div class="row"><span>${label}</span><select data-entity="${esc(L.charge_mode)}" data-value="${esc(m.state)}" aria-label="${label}" ${dead}>${(opts.includes(m.state) ? opts : [m.state, ...opts]).map(o => `<option value="${esc(o)}" ${o === m.state ? "selected" : ""}>${esc(name(o))}</option>`).join("")}</select></div>`
+      : `<div class="modes" data-key="modes"><span class="label">${label}</span><div class="seg" role="group" aria-label="${label}">${opts.map(o => `<button data-option="${esc(o)}" data-on="${esc(L.charge_mode)}" aria-pressed="${o === now}" ${dead}>${esc(name(o))}</button>`).join("")}</div></div>`);
   }
 
   // ---------- history ----------
@@ -595,7 +756,7 @@ class OpenWallboxPanel extends HTMLElement {
   async _load(again) {
     if (this._tab !== "history" || !this._box) return;
     const key = this._key(); if (!again && this._hist && this._hist.key === key && Date.now() - this._hist.end < 60000) return;
-    const ids = PHASES.map(k => this._box.ids[k]).filter(Boolean), end = Date.now(), start = end - RANGES[this._range] * 3600000;
+    const ids = (this._box.meters || []).filter(Boolean), end = Date.now(), start = end - RANGES[this._range] * 3600000;
     if (!this._hist || this._hist.key !== key) { this._hist = { key, loading: true, end }; this._render(); }
     let hist;
     try {
@@ -622,7 +783,7 @@ class OpenWallboxPanel extends HTMLElement {
     let plot = `<p>${!h || h.loading ? t.loading : t.noHist}</p>`, legend = "";
     if (h && h.rows) {
       const W = Math.max(260, (this.clientWidth || 800) - 104), H = W < 500 ? 240 : 340, L = 38, B = 26, T = 10, n = Math.min(360, Math.floor(W / 2));
-      const data = PHASES.map(k => this._slots(h.rows[box.ids[k]], n)), all = data.flat().filter(v => v !== null);
+      const data = box.meters.map(id => this._slots(h.rows[id], n)), all = data.flat().filter(v => v !== null);
       if (!all.length) plot = `<p>${t.noData}</p>`;
       else {
         const top = Math.max(1, ...all), low = Math.min(0, ...all), raw = (top - low) / 4, mag = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= raw);
@@ -637,13 +798,13 @@ class OpenWallboxPanel extends HTMLElement {
         }
         const lines = data.map((d, i) => { let p = "", pen = false; d.forEach((v, k) => { if (v === null) { pen = false; return; } p += `${pen ? "L" : "M"}${X(k).toFixed(1)} ${Y(v).toFixed(1)}${pen ? "" : "h.01"}`; pen = true; }); return `<path d="${p}" fill="none" stroke="var(--p${i + 1})" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`; });
         const at = this._at == null ? null : clamp(Math.floor(((this._at * W) - L) / (W - L - 6) * n), 0, n - 1);
-        plot = `<svg viewBox="0 0 ${W} ${H}" style="height:${H}px" preserveAspectRatio="none" role="img" aria-label="${t.current}">${grid.join("")}${xs.join("")}${lines.join("")}${at === null ? "" : `<path class="cur" d="M${X(at).toFixed(1)} ${T}V${H - B}"/>`}</svg>`;
+        plot = `<svg viewBox="0 0 ${W} ${H}" style="height:${H}px" preserveAspectRatio="none" role="img" aria-label="${box.byLink ? t.currents : t.current}">${grid.join("")}${xs.join("")}${lines.join("")}${at === null ? "" : `<path class="cur" d="M${X(at).toFixed(1)} ${T}V${H - B}"/>`}</svg>`;
         const seen = d => { const v = at === null ? Math.max(...d.filter(x => x !== null)) : d[at]; return v === null || !Number.isFinite(v) ? "–" : this._amp(v); };
         legend = `<span class="num">${at === null ? t.peakShort : when(time(at), true)}</span>` + data.map((d, i) => `<span><i style="background:var(--p${i + 1})"></i>L${i + 1} <b class="num">${seen(d)}</b></span>`).join("");
       }
     }
     return `<div class="bar">${pick}<div class="seg" role="group">${Object.keys(RANGES).map(r => `<button data-range="${r}" aria-pressed="${r === this._range}">${t[r]}</button>`).join("")}</div></div>
-      <section class="card"><h2 class="label" style="margin:0">${t.current}</h2><div class="legend">${legend}</div><div class="plot">${plot}</div><p class="hint" style="margin-top:10px">${t.peak}</p></section>`;
+      <section class="card"><h2 class="label" style="margin:0">${box.byLink ? t.currents : t.current}</h2><div class="legend">${legend}</div><div class="plot">${plot}</div><p class="hint" style="margin-top:10px">${t.peak}</p></section>`;
   }
   _hover(e) {
     const svg = e.target.closest && e.target.closest(".plot svg"); if (!svg) return;
@@ -653,9 +814,11 @@ class OpenWallboxPanel extends HTMLElement {
   // ---------- settings ----------
   // a row with the current state and the button that opens the setup below it
   _setup(b, kind, key) {
-    const t = this.t, s = b.st(key), e = this._edit && this._edit.kind === kind && this._edit.id === b.id ? this._edit : null; if (!s || !this._admin() || !b.entry) return "";
-    return `<div class="row"><span>${t[kind]}<small>${esc(this._text(s))}</small></span><button class="btn" data-set="${kind}" aria-expanded="${!!e}" aria-label="${e ? t.close : t[`${kind}Change`]}, ${esc(b.name)}" ${(e ? e.busy : !b.online || (this._edit && this._edit.busy)) ? "disabled" : ""}>${e ? t.close : kind === "wifi" ? t.change : t.manage}</button></div>
-      ${e ? `<div class="edit" data-key="${kind}-${b.id}">${kind === "wifi" ? this._wifi(e) : this._eebus(e)}</div>` : ""}`;
+    const t = this.t, values = kind === "values", s = b.st(key), e = this._edit && this._edit.kind === kind && this._edit.id === b.id ? this._edit : null; if ((!s && !values) || !this._admin() || !b.entry) return "";
+    const names = { ...this._names(), ...(b.total ? { session_energy: t.total } : {}) }, has = LINKS.filter(k => b.links[k]), few = has.length > 4 ? 3 : 4;
+    const now = !values ? this._text(s) : b.misfit.length ? b.misfit.map(k => this._misfit(k)).join(" ") : has.length ? has.slice(0, few).map(k => names[k]).join(", ") + (has.length > few ? t.andMore(has.length - few) : "") : t.valuesNone;
+    return `<div class="row"><span>${t[kind]}<small class="${values && b.misfit.length ? "bad" : ""}">${esc(now)}</small></span><button class="btn" data-set="${kind}" aria-expanded="${!!e}" aria-label="${e ? t.close : t[`${kind}Change`]}, ${esc(b.name)}" ${(e ? e.busy : (!b.online && !values) || (this._edit && this._edit.busy)) ? "disabled" : ""}>${e ? t.close : kind === "eebus" ? t.manage : values && !b.linked ? t.valuesDo : t.change}</button></div>
+      ${e ? `<div class="edit" data-key="${kind}-${b.id}">${values ? this._valuesForm(e) : kind === "wifi" ? this._wifi(e) : this._eebus(e)}</div>` : ""}`;
   }
   _busy(text) { return `<div class="busy" data-key="busy" role="status"><i></i><p>${esc(text)}</p></div>`; }
   // All parts of the form stay in place and are only hidden, so an update of the page never touches what is typed.
@@ -677,6 +840,18 @@ class OpenWallboxPanel extends HTMLElement {
       <div class="ask" data-key="ask" role="alert" ${e.sure && !e.sent ? "" : "hidden"}>${I.alert}<p>${e.sure ? esc(t.wifiAsk(e.name)) : ""}</p></div>
       <p class="bad" data-key="fail" role="alert" ${e.fail ? "" : "hidden"}>${esc(e.fail || "")}</p>
       <div class="acts" data-key="acts" ${e.sent ? "hidden" : ""}><button type="button" class="btn first" data-do="scan" ${e.sure ? "hidden" : ""} ${e.busy ? "disabled" : ""}>${t.rescan}</button><button type="button" class="btn" data-do="${e.sure ? "back" : "close"}" ${e.busy ? "disabled" : ""}>${e.sure ? t.back : t.cancel}</button><button class="btn go" ${e.busy ? "disabled" : ""}>${e.sure ? t.wifiDo : t.next}</button></div></form>`;
+  }
+  _valuesForm(e) {
+    const t = this.t, h = this._hass, bad = e.errors || {}, now = id => id && h.states[id] ? this._text(h.states[id]) : "–"; if (!e.lists) return "";
+    const same = p => this._same(p), label = this._names(), point = e.points.find(same);
+    const hint = k => bad[k] ? t.err[bad[k]] : e.wrong.includes(k) ? this._misfit(k) : !e.sel[k] ? t.valuesHint[k] : k === "session_energy" && this._counter(e.sel[k]) ? `${t.now(now(e.sel[k]))}. ${t.counter}` : t.now(k === "vehicle" ? this._car(h.states[e.sel[k]]) : now(e.sel[k]));
+    const field = k => `<label class="f" data-key="${k}"><span>${label[k]}</span><select data-link="${k}" ${e.busy ? "disabled" : ""}>${e.lists[k]}</select><small class="num ${bad[k] || e.wrong.includes(k) ? "bad" : ""}">${esc(hint(k))}</small></label>`;
+    const off = point && point.off && Object.keys(point.off).length ? `<div class="f" data-key="off"><p>${t.evccOff}</p><button class="btn first" data-do="enable" ${e.busy ? "disabled" : ""}>${t.evccOn}</button></div>` : e.waits ? `<p data-key="waits" role="status">${t.evccWait}</p>` : "";
+    return `${e.points.length ? `<div class="f" data-key="points"><span>${t.evcc}</span><div class="picks">${e.points.map(p => `<button class="pick" data-key="${esc(p.dev)}" data-point="${esc(p.dev)}" aria-pressed="${same(p)}" ${e.busy ? "disabled" : ""}><b>${esc(p.name)}</b><small class="num">${t.evccNow} ${esc(now(p.charge_power))}</small></button>`).join("")}</div></div>` : ""}
+      ${off}${Object.entries(GROUPS).map(([g, keys]) => { const open = e.open.has(g);
+        return `<section class="kinds" data-key="g-${g}"><button class="fold" data-group="${g}" aria-expanded="${open}"><span><b>${t.groups[g]}</b><small>${t.linkedOf(keys.filter(k => e.sel[k]).length, keys.length)}</small></span>${I.more}</button>${open ? keys.map(field).join("") : ""}</section>`; }).join("")}
+      <p class="bad" data-key="fail" role="alert" ${e.fail ? "" : "hidden"}>${esc(e.fail || "")}</p>
+      <div class="acts" data-key="acts"><button class="btn" data-do="close" ${e.busy ? "disabled" : ""}>${t.cancel}</button><button class="btn go" data-do="save" ${e.busy ? "disabled" : ""}>${e.busy || t.save}</button></div>`;
   }
   _eebus(e) {
     const t = this.t, i = e.info, name = d => d.device_name || d.ship_id || d.brand || d.ski, kind = d => [d.brand, d.model].filter(Boolean).join(" ");
@@ -700,7 +875,7 @@ class OpenWallboxPanel extends HTMLElement {
       return `<div class="row"><span>${label}</span><select data-entity="${b.ids[key]}" data-value="${esc(s.state)}" aria-label="${label}, ${esc(b.name)}" ${DEAD.has(s.state) && !o.length ? "disabled" : ""}>${(o.includes(s.state) ? o : [s.state, ...o]).map(x => `<option value="${esc(x)}" ${x === s.state ? "selected" : ""}>${DEAD.has(x) ? "–" : esc(x)}</option>`).join("")}</select></div>`; };
     const fact = (b, key, label) => b.st(key) ? `<div class="row"><span>${label}</span><b class="num">${esc(this._text(b.st(key)))}</b></div>` : "";
     return `<div class="sets">${boxes.map(b => { const r = b.ids.reboot;
-      return `<section class="group" data-key="${b.id}" data-box-id="${esc(b.id)}"><h2>${esc(b.name)}</h2><div class="card">${this._setup(b, "wifi", "wlan")}${this._setup(b, "eebus", "eebus")}${select(b, "language", t.language)}${select(b, "temperature_unit", t.unit)}
+      return `<section class="group" data-key="${b.id}" data-box-id="${esc(b.id)}"><h2>${esc(b.name)}</h2><div class="card">${this._setup(b, "wifi", "wlan")}${this._setup(b, "eebus", "eebus")}${this._setup(b, "values")}${select(b, "language", t.language)}${select(b, "temperature_unit", t.unit)}
         ${r ? `<div class="row"><span>${t.reboot}<small>${t.rebootSub}</small></span><button class="btn ${this._sure === r ? "sure" : ""}" data-reboot="${r}" ${b.online ? "" : "disabled"}>${this._sure === r ? t.rebootSure : t.rebootDo}</button></div>` : ""}
         ${diag && b.entry ? `<div class="row"><span>${t.diag}<small>${t.diagSub}</small></span><button class="btn" data-diag="${esc(b.entry)}">${t.diagDo}</button></div>` : ""}
         ${fact(b, "firmware", t.firmware)}${fact(b, "commboard_serial", t.commboard)}${fact(b, "powerboard_serial", t.powerboard)}

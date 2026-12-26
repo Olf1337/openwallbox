@@ -1,6 +1,7 @@
-"""What the "Wallbox" page needs to set up Wi-Fi and the energy manager of a wallbox, as WebSocket commands for admins.
+"""What the "Wallbox" page needs to set up a wallbox, as WebSocket commands for admins: Wi-Fi, energy manager and the
+entities with its charging values.
 
-The requests are the ones the wallbox's own web interface sends (read from its script, firmware 3.9.0). They use the
+The requests to the wallbox are the ones the wallbox's own web interface sends (read from its script, firmware 3.9.0). They use the
 running connection, so they cost no login.
 """
 from __future__ import annotations
@@ -15,10 +16,12 @@ import voluptuous as vol
 from homeassistant.components import websocket_api
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
 
 from .api import ElliConnectionError, ElliError
-from .const import CONF_HOST, DOMAIN
+from .const import CONF_HOST, DOMAIN, LINKED, fits
 from .coordinator import ElliCoordinator
+from .panel import async_update_panel
 
 SLOW_TIMEOUT = 30  # seconds, for searching and pairing
 WIFI_WAIT = 60  # seconds the wallbox gets to appear in the new network
@@ -252,7 +255,37 @@ async def _async_pairing(
     return {}
 
 
+# ---------- charging values ----------
+@websocket_api.websocket_command({
+    vol.Required("type"): f"{DOMAIN}/link",
+    vol.Required("entry_id"): str,
+    **{vol.Optional(key, default=None): vol.Any(str, None) for key in LINKED},
+})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def link(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Link entities of other integrations to a wallbox, or none. The wallbox itself is not asked."""
+    entry = hass.config_entries.async_get_entry(msg["entry_id"])
+    if not entry or entry.domain != DOMAIN:
+        connection.send_error(msg["id"], "not_found", "Unknown wallbox")
+        return
+    chosen = {key: msg[key] for key in LINKED if msg[key]}
+    registry, errors = er.async_get(hass), {}
+    for key, entity_id in chosen.items():
+        state, known = hass.states.get(entity_id), registry.async_get(entity_id)
+        if entity_id.split(".")[0] not in LINKED[key][0] or not (state or known):
+            errors[key] = "no_sensor"
+        # One that was just enabled has no state yet.
+        elif not fits(key, state.attributes.get("unit_of_measurement") if state else known.unit_of_measurement):
+            errors[key] = "wrong_unit"
+    if not errors:
+        kept = {key: value for key, value in entry.options.items() if key not in LINKED}
+        hass.config_entries.async_update_entry(entry, options={**kept, **chosen})
+        await async_update_panel(hass)  # an entry whose setup failed has no update listener
+    connection.send_result(msg["id"], {"errors": errors})
+
+
 @callback
 def async_register(hass: HomeAssistant) -> None:
-    for command in (wifi_scan, wifi_connect, eebus_status, eebus_devices, eebus_pair, eebus_unpair):
+    for command in (wifi_scan, wifi_connect, eebus_status, eebus_devices, eebus_pair, eebus_unpair, link):
         websocket_api.async_register_command(hass, command)

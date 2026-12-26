@@ -140,17 +140,3 @@ async def test_reload_does_not_restart_the_page(hass, box, entry, web):
     await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
     assert hass.data[PANELS][PANEL_PATH] is panel
-
-
-async def test_link_sensors(hass, box, entry, web):
-    await start(hass)
-    flow = await hass.config_entries.options.async_init(entry.entry_id)
-    await hass.config_entries.options.async_configure(
-        flow["flow_id"], {"charge_power": "sensor.evcc_garage_power"}
-    )
-    await hass.async_block_till_done()
-    linked = hass.data[PANELS][PANEL_PATH].config["boxes"][entry.entry_id]
-    assert linked == {
-        "charge_power": "sensor.evcc_garage_power", "vehicle_soc": None, "session_energy": None, "ct_coils": False,
-    }
-    assert count(box, "/auth/login") == 1  # no reload, so no new login

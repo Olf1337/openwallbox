@@ -5,20 +5,21 @@
 const TEXT = {
   de: {
     name: "Wallbox", desc: "Status, Ladestand und Ladeleistung einer oder aller Wallboxen. Ein Tipp öffnet die Wallbox-Seite.",
-    offline: "nicht erreichbar", charging: "lädt", ready: "bereit", idle: "lädt nicht", soc: "Ladestand", session: "geladen", max: "max.",
+    offline: "nicht erreichbar", charging: "lädt", ready: "bereit", idle: "lädt nicht", soc: "Ladestand", session: "geladen", total: "insgesamt geladen", max: "max.",
     none: "Keine Wallbox gefunden. Richte zuerst die Integration OpenWallbox ein.", gone: "Diese Wallbox gibt es nicht mehr. Wähle in den Karteneinstellungen eine andere.",
     e: { wallbox: "Wallbox", auto: "Automatisch (die gerade lädt)", all: "Alle Wallboxen", size: "Größe", normal: "Normal", compact: "Kompakt", show: "Anzeigen",
       socOpt: "Ladestand", phases: "Strom je Phase", energy: "Geladene Energie", maxOpt: "Max. Ladestrom" },
   },
   en: {
     name: "Wallbox", desc: "State, state of charge and charging power of one or all wallboxes. A tap opens the Wallbox page.",
-    offline: "not reachable", charging: "charging", ready: "ready", idle: "not charging", soc: "State of charge", session: "charged", max: "max.",
+    offline: "not reachable", charging: "charging", ready: "ready", idle: "not charging", soc: "State of charge", session: "charged", total: "charged in total", max: "max.",
     none: "No wallbox found. Set up the OpenWallbox integration first.", gone: "This wallbox no longer exists. Choose another one in the card's settings.",
     e: { wallbox: "Wallbox", auto: "Automatic (the one charging)", all: "All wallboxes", size: "Size", normal: "Normal", compact: "Compact", show: "Show",
       socOpt: "State of charge", phases: "Current per phase", energy: "Charged energy", maxOpt: "Max. charge current" },
   },
 };
 const DOMAIN = "openwallbox", LOOK_KEY = "openwallbox_look", PHASES = ["ct_l1", "ct_l2", "ct_l3"], CHARGING_W = 50;
+const KWH = ["Wh", "kWh", "MWh"], UNITS = { charge_power: ["W", "kW", "MW"], vehicle_soc: ["%"], session_energy: KWH, total_energy: KWH, current_l1: ["A"], current_l2: ["A"], current_l3: ["A"] }, SESSION_MAX = 300;  // as on the page
 const DEAD = new Set(["unavailable", "unknown"]);
 const ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ESC[c]);
@@ -36,12 +37,20 @@ function wallboxes(hass) {
     boxes.get(dev.id).ids[e.translation_key] = e.entity_id;
   }
   const num = id => { const v = id && states[id] ? parseFloat(states[id].state) : NaN; return Number.isFinite(v) ? v : null; };
+  // a linked sensor that measures something else shows nothing instead of nonsense
+  const link = (b, k) => { const s = states[b.links[k]], unit = s && s.attributes.unit_of_measurement, v = num(b.links[k]); return (unit && !UNITS[k].includes(unit)) || (k === "vehicle_soc" && (v < 0 || v > 100)) ? null : v; };
   return [...boxes.values()].map(b => {
-    const w = num(b.links.charge_power), unit = w === null ? "" : states[b.links.charge_power].attributes.unit_of_measurement;
+    const w = link(b, "charge_power"), unit = w === null ? "" : states[b.links.charge_power].attributes.unit_of_measurement;
     b.online = Object.values(b.ids).some(id => states[id] && states[id].state !== "unavailable");
     b.power = w === null ? null : w * ({ kW: 1000, MW: 1e6 }[unit] || 1); b.charging = b.power !== null && b.power > CHARGING_W;
-    b.soc = num(b.links.vehicle_soc); b.measured = !!b.links.ct_coils && PHASES.some(k => b.ids[k]); b.phases = PHASES.map(k => num(b.ids[k])); b.max = num(b.ids.max_current_3p) ?? num(b.ids.max_current_1p);
-    const s = states[b.links.session_energy]; b.energy = s && !DEAD.has(s.state) ? s : null;
+    b.soc = link(b, "vehicle_soc");
+    // current per phase from linked sensors that give a value, else from measuring coils
+    const cur = [1, 2, 3].map(n => link(b, `current_l${n}`)), own = cur.some(v => v !== null);
+    b.meters = own ? [1, 2, 3].map(n => b.links[`current_l${n}`] || "") : PHASES.map(k => b.ids[k] || "");
+    b.phases = own ? cur : b.meters.map(num); b.measured = own || (!!b.links.ct_coils && b.meters.some(Boolean)); b.max = num(b.ids.max_current_3p) ?? num(b.ids.max_current_1p);
+    const s = states[b.links.session_energy], e = (hass.entities || {})[b.links.session_energy], kwh = link(b, "session_energy"), all = link(b, "total_energy"), big = x => ({ Wh: 0.001, MWh: 1000 }[x.attributes.unit_of_measurement] || 1);
+    b.total = kwh !== null && ((!!e && e.platform === "evcc_intg" && e.translation_key === "chargetotalimport") || kwh * big(s) > SESSION_MAX);
+    b.energy = kwh !== null ? kwh * big(s) : all !== null ? all * big(states[b.links.total_energy]) : null; b.energyId = kwh !== null ? b.links.session_energy : b.links.total_energy; b.total = b.total || kwh === null;
     return b;
   }).sort((a, b) => a.name.localeCompare(b.name, hass.language, { numeric: true }));
 }
@@ -177,14 +186,14 @@ const card = Base => class extends Base {
     return `<button class="top" data-key="${esc(b.id)}" data-open="${esc(b.id)}">${device(!b.online ? "bad" : b.charging ? "go" : "ok")}<span><span class="nm">${esc(b.name)}</span><span class="st"><i class="lamp ${!b.online ? "bad" : b.charging ? "on" : ""}"></i>${say}</span></span>${val || part ? `<span class="vals">${val}${part}</span>` : ""}</button>`;
   }
   _one(b, t) {
-    const c = this._cfg, compact = c.size === "compact", h = this._hass;
+    const c = this._cfg, compact = c.size === "compact";
     const show = new Set(c.show || usual(b));
     const lit = b.soc === null ? 0 : clamp(Math.round(b.soc / 5), 0, 20);
     const soc = b.soc !== null && show.has("soc") ? `<button class="soc" data-more="${esc(b.links.vehicle_soc)}" aria-label="${t.soc} ${this._n(b.soc, 0)} %"><span class="cells ${b.soc < 15 ? "low" : ""}">${[...Array(20)].map((_, n) => `<i class="${n < lit ? "full" : n === lit && b.charging ? "next" : ""}"></i>`).join("")}</span>${compact ? "" : `<b class="num" data-roll>${this._n(b.soc, 0)} %</b>`}</button>` : "";
     const end = Math.max(b.max ?? 16, ...b.phases.map(v => Math.abs(v ?? 0)));
-    const phases = !compact && b.online && b.measured && show.has("phases") ? `<div class="phases">${PHASES.map((k, i) => b.ids[k] ? `<button class="phase" data-more="${esc(b.ids[k])}"><span>L${i + 1}<b class="num" data-roll>${b.phases[i] === null ? "–" : `${this._n(b.phases[i])} A`}</b></span><span class="track"><i style="--v:${clamp(Math.abs(b.phases[i] ?? 0) / end, 0, 1).toFixed(3)}"></i></span></button>` : "").join("")}</div>` : "";
+    const phases = !compact && b.online && b.measured && show.has("phases") ? `<div class="phases">${b.meters.map((id, i) => id ? `<button class="phase" data-more="${esc(id)}"><span>L${i + 1}<b class="num" data-roll>${b.phases[i] === null ? "–" : `${this._n(b.phases[i])} A`}</b></span><span class="track"><i style="--v:${clamp(Math.abs(b.phases[i] ?? 0) / end, 0, 1).toFixed(3)}"></i></span></button>` : "").join("")}</div>` : "";
     const facts = compact ? [] : [
-      show.has("energy") && b.energy && `<button data-more="${esc(b.links.session_energy)}"><b class="num" data-roll>${esc(h.formatEntityState ? h.formatEntityState(b.energy) : b.energy.state)}</b> ${t.session}</button>`,
+      show.has("energy") && b.energy !== null && `<button data-more="${esc(b.energyId)}"><b class="num" data-roll>${this._n(b.energy, b.energy >= 100 ? 0 : 1)} kWh</b> ${b.total ? t.total : t.session}</button>`,
       show.has("max") && b.max !== null && `<span class="num">${t.max} <b>${this._n(b.max, 0)} A</b></span>`].filter(Boolean);
     return `<ha-card class="${compact ? "compact" : ""} ${b.online && b.charging ? "lit" : ""}">${this._top(b, t)}${soc}${phases}${facts.length ? `<div class="facts">${facts.join("")}</div>` : ""}</ha-card>`;
   }

@@ -12,7 +12,7 @@ from homeassistant.components.sensor import (
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EntityCategory, UnitOfElectricCurrent
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import CONF_CT_COILS, DOMAIN, PHASE_SENSORS, decode_max_current, parse_amp
@@ -59,6 +59,27 @@ def _wifi_details(d: dict) -> dict:
     }
 
 
+def _lan_details(d: dict) -> dict:
+    return {
+        **_fields("ethernet", "hostname", "mac_address")(d),
+        **_fields("ethernet_profile", "ipv4_mode", "ip_address", "subnet_mask", "gateway", "dns_server")(d),
+    }
+
+
+def _field(source: str, name: str) -> Callable[[dict], object]:
+    """One field of one answer. An empty one counts as missing."""
+    return lambda d: _fields(source, name)(d).get(name.lower())
+
+
+def _ground_monitoring(d: dict):
+    """DIP switch A5 on means off, as in the wallbox's own web interface."""
+    dip = d.get("dip")
+    group = dip.get("GroupA") if isinstance(dip, dict) else None
+    if not isinstance(group, dict) or group.get("n5") is None:
+        return None
+    return "disabled" if group["n5"] else "enabled"
+
+
 def _cellular_details(d: dict) -> dict:
     """A modem that is off reports a signal of 0, which is no signal strength."""
     details = _fields("cellular", "apn", "RSSI")(d)
@@ -70,6 +91,11 @@ def _cellular_details(d: dict) -> dict:
 def _max_current(d: dict, idx: int):
     row = decode_max_current(d.get("dip"))
     return parse_amp(row[idx]) if row else None
+
+
+def _facility_current(d: dict):
+    """0 A means that no limit is set for the building."""
+    return _max_current(d, 2) or None
 
 
 def _cellular_state(d: dict):
@@ -85,6 +111,16 @@ class ElliSensorDescription(SensorEntityDescription):
 
     value_fn: Callable[[dict], object]
     details_fn: Callable[[dict], dict] | None = None
+    # Appears with its first value: not every wallbox, firmware or connection has one.
+    optional: bool = False
+
+
+def _detail(key: str, icon: str, value_fn: Callable[[dict], object], **more) -> ElliSensorDescription:
+    """A fact about the wallbox or its network."""
+    return ElliSensorDescription(
+        key=key, translation_key=key, icon=icon, entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=value_fn, optional=True, **more,
+    )
 
 
 SENSORS: tuple[ElliSensorDescription, ...] = (
@@ -102,7 +138,7 @@ SENSORS: tuple[ElliSensorDescription, ...] = (
         key="lan", translation_key="lan", icon="mdi:ethernet",
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=_lan_state,
-        details_fn=_fields("ethernet", "hostname", "mac_address"),
+        details_fn=_lan_details,
     ),
     ElliSensorDescription(
         key="eebus", translation_key="eebus", icon="mdi:ev-station",
@@ -157,6 +193,23 @@ SENSORS: tuple[ElliSensorDescription, ...] = (
         value_fn=_cellular_state,
         details_fn=_cellular_details,
     ),
+    _detail("wifi_ip", "mdi:ip-network", _field("wifi_profile", "ip_address")),
+    _detail("wifi_ip_mode", "mdi:ip-network-outline", _field("wifi_profile", "ipv4_mode")),
+    _detail("wifi_subnet", "mdi:ip-network-outline", _field("wifi_profile", "subnet_mask")),
+    _detail("wifi_gateway", "mdi:router-network", _field("wifi_profile", "gateway")),
+    _detail("wifi_dns", "mdi:dns", _field("wifi_profile", "dns_server")),
+    _detail("wifi_mac", "mdi:wifi-settings", _field("wifi", "mac_address")),
+    _detail("lan_ip", "mdi:ip-network", _field("ethernet_profile", "ip_address")),
+    _detail("lan_mac", "mdi:ethernet-cable", _field("ethernet", "mac_address")),
+    _detail("hostname", "mdi:tag-text-outline", lambda d: _field("wifi", "hostname")(d) or _field("ethernet", "hostname")(d)),
+    _detail("commboard_product", "mdi:barcode", _field("sysinfo", "commboard_product_number")),
+    _detail("powerboard_product", "mdi:barcode", _field("sysinfo", "powerboard_product_number")),
+    _detail("num_phases", "mdi:sine-wave", _field("phases", "num_phases")),
+    _detail("ground_monitoring", "mdi:shield-check-outline", _ground_monitoring),
+    _detail(
+        "facility_current", "mdi:home-lightning-bolt-outline", _facility_current,
+        device_class=SensorDeviceClass.CURRENT, native_unit_of_measurement=UnitOfElectricCurrent.AMPERE,
+    ),
 )
 
 
@@ -165,9 +218,19 @@ async def async_setup_entry(
 ) -> None:
     coordinator: ElliCoordinator = hass.data[DOMAIN][entry.entry_id]
     phases = entry.options.get(CONF_CT_COILS) is not False
-    async_add_entities(
-        ElliSensor(coordinator, desc) for desc in SENSORS if phases or desc.key not in PHASE_SENSORS
-    )
+    waiting = [desc for desc in SENSORS if phases or desc.key not in PHASE_SENSORS]
+
+    @callback
+    def add_known() -> None:
+        ready = [ElliSensor(coordinator, desc) for desc in waiting]
+        ready = [sensor for sensor in ready if not sensor.entity_description.optional or sensor.native_value is not None]
+        for sensor in ready:
+            waiting.remove(sensor.entity_description)
+        if ready:
+            async_add_entities(ready)
+
+    add_known()
+    entry.async_on_unload(coordinator.async_add_listener(add_known))
 
 
 class ElliSensor(ElliEntity, SensorEntity):

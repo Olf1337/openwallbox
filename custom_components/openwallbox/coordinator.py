@@ -16,15 +16,20 @@ from .const import DEFAULT_SCAN_INTERVAL, DOMAIN
 _LOGGER = logging.getLogger(__name__)
 
 
-def _ip_settings(profiles) -> dict:
-    """The IP settings of the connected Wi-Fi profile. Only these: a profile may also hold the Wi-Fi password."""
-    for profile in profiles if isinstance(profiles, list) else []:
-        if isinstance(profile, dict) and profile.get("connected"):
-            settings = profile.get("ipv4_setting")
-            settings = settings if isinstance(settings, dict) else {}
-            names = ("ip_address", "subnet_mask", "gateway", "dns_server")
-            return {"ipv4_mode": profile.get("ipv4_mode"), **{name: settings.get(name) for name in names}}
-    return {}
+def _ip_settings(profile) -> dict:
+    """The IP settings of a network profile. Only these: a profile may also hold the Wi-Fi password."""
+    if not isinstance(profile, dict) or not profile:
+        return {}
+    settings = profile.get("ipv4_setting")
+    settings = settings if isinstance(settings, dict) else {}
+    names = ("ip_address", "subnet_mask", "gateway", "dns_server")
+    return {"ipv4_mode": profile.get("ipv4_mode"), **{name: settings.get(name) for name in names}}
+
+
+def _connected(profiles) -> dict:
+    """The Wi-Fi profile in use."""
+    profiles = profiles if isinstance(profiles, list) else []
+    return next((p for p in profiles if isinstance(p, dict) and p.get("connected")), {})
 
 
 class ElliCoordinator(DataUpdateCoordinator[dict]):
@@ -75,14 +80,18 @@ class ElliCoordinator(DataUpdateCoordinator[dict]):
                 "software": await self._async_get("/software"),
                 "sysinfo": sysinfo,
                 "wifi": await self._async_get("/interfaces/wifi/client"),
-                "wifi_profile": _ip_settings(await self._async_get("/interfaces/wifi/client/profile")),
+                "wifi_profile": _ip_settings(_connected(await self._async_get("/interfaces/wifi/client/profile"))),
                 "ethernet": await self._async_get("/interfaces/ethernet"),
+                "ethernet_profile": {},
                 "cellular": await self._async_get("/interfaces/cellular"),
                 "eebus": await self._async_get("/eebus-settings/paired-devices"),
                 "dip": await self._async_get("/evse-settings/dip-switches"),
+                "phases": await self._async_get("/evse-settings/phases"),
                 "ct": await self._async_get("/evse-settings/ct-coil-measured-current"),
                 "profile": await self._async_get("/sys-settings/profile"),
             }
+            if isinstance(data["ethernet"], dict) and data["ethernet"].get("enabled"):
+                data["ethernet_profile"] = _ip_settings(await self._async_get("/interfaces/ethernet/profile"))
         except ElliAuthError as err:
             # Stops polling and triggers Home Assistant's reauth flow — no login loop,
             # so we never trip the 5-attempt lockout.

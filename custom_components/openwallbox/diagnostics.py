@@ -14,7 +14,7 @@ from homeassistant.components.diagnostics import REDACTED
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 
-from .const import CONF_CT_COILS, CONF_HOST, CONF_NAME, CONF_PASSWORD, DOMAIN, LINKED_SENSORS, decode_max_current
+from .const import CONF_CT_COILS, CONF_HOST, CONF_NAME, CONF_PASSWORD, DOMAIN, LINKED, decode_max_current
 
 # A field is personal when its name contains one of these ...
 _PARTS = (
@@ -61,13 +61,15 @@ def _clean(value: Any, known: list[str], addresses: bool = True) -> Any:
 
 
 def _linked(hass: HomeAssistant, entry: ConfigEntry) -> dict[str, Any]:
-    """What the linked sensors report, without their entity IDs."""
+    """What the linked entities report, without their entity IDs."""
     linked = {}
-    for key in LINKED_SENSORS:
+    for key in LINKED:
         if not (entity_id := entry.options.get(key)):
             linked[key] = None
         elif (state := hass.states.get(entity_id)) is None:
             linked[key] = "missing"
+        elif key == "vehicle":  # may be a name
+            linked[key] = {"state": state.state if state.state in ("unavailable", "unknown", "null") else REDACTED}
         else:
             linked[key] = {"state": state.state, "unit": state.attributes.get("unit_of_measurement")}
     return linked

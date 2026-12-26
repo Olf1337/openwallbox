@@ -18,9 +18,11 @@ RESPONSES = {
     "/interfaces/wifi/client": {"enabled": False},
     "/interfaces/wifi/client/profile": [],
     "/interfaces/ethernet": {},
+    "/interfaces/ethernet/profile": {},
     "/interfaces/cellular": {"enabled": False},
     "/eebus-settings/paired-devices": [],
     "/evse-settings/dip-switches": {"GroupB": {"n1": 1, "n2": 0, "n3": 1, "n4": 0, "n5": 0}},
+    "/evse-settings/phases": {"num_phases": 3},
     "/evse-settings/ct-coil-measured-current": {"CT1": "0.24 A", "CT2": 1, "CT3": "INVALID"},
     "/sys-settings/profile": {"language_id": 1, "temperature_unit_id": 1},
 }

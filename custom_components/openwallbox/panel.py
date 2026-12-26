@@ -14,7 +14,7 @@ from typing import Any
 from homeassistant.core import HomeAssistant
 from homeassistant.loader import async_get_integration
 
-from .const import CONF_CT_COILS, DOMAIN, LINKED_SENSORS
+from .const import CONF_CT_COILS, DOMAIN, LINKED
 
 PANEL_PATH = "openwallbox"
 COMPONENT = "openwallbox-panel"
@@ -31,10 +31,10 @@ def _fingerprint(name: str) -> str:
 
 
 def _boxes(hass: HomeAssistant) -> dict[str, dict[str, Any]]:
-    """The linked sensors of every wallbox and whether it has measuring coils, by config entry."""
+    """The linked entities of every wallbox and whether it has measuring coils, by config entry."""
     return {
         entry.entry_id: {
-            **{key: entry.options.get(key) for key in LINKED_SENSORS},
+            **{key: entry.options.get(key) for key in LINKED},
             CONF_CT_COILS: entry.options.get(CONF_CT_COILS) is True,
         }
         for entry in hass.config_entries.async_entries(DOMAIN)

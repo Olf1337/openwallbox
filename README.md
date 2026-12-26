@@ -21,21 +21,38 @@ Exploit.
 ## Funktionen
 
 - **Eigene Seite „Wallbox“** in der Seitenleiste, für Handy, Tablet und Desktop: alle Wallboxen auf
-  einen Blick, Ladestand, Verbindungen, Einstellungen, mit Messspulen auch Phasenströme und deren Verlauf. Hell und dunkel, vier Akzentfarben
+  einen Blick, Ladestand, Verbindungen, Einstellungen, Phasenströme und deren Verlauf. Hell und dunkel, vier Akzentfarben
 - **Karte fürs Dashboard:** Status, Ladestand und Ladeleistung einer oder aller Wallboxen
 - **Mehrere Wallboxen**, jede mit eigenem Namen, eigener Adresse und eigenem Passwort
 - **Sensoren:** Firmware-Version, WLAN (SSID/Status), gekoppelter Energiemanager (EEBUS),
   Seriennummern von Com- und Power-Board, maximaler Ladestrom 3- und 1-phasig (aus den
   DIP-Schaltern dekodiert), CT-Strom pro Phase (L1/L2/L3, nur mit Messspulen), LAN- und Mobilfunk-Status
+- **Netzwerk und Gerät als Sensoren:** IP-Adresse, IP-Vergabe, Subnetzmaske, Gateway, DNS-Server, MAC-Adressen und
+  Hostname, Artikelnummern der beiden Boards, Phasen am Anschluss, Erdschlussüberwachung und eingestellter Höchststrom des
+  Gebäudes. Du findest sie beim Gerät unter „Diagnose“, jeweils sobald die Wallbox einen Wert dafür liefert
 - **Button:** Neustart
 - **WLAN und Energiemanager einrichten:** direkt auf der Seite „Wallbox“ das Netzwerk wechseln, eine feste IP-Adresse vergeben,
   einen Energiemanager wie EVCC per EEBUS koppeln
 - **Auswahlfelder:** Sprache, Temperatureinheit
+- **Ladewerte aus EVCC oder anderen Integrationen:** Leistung, Ladestand, Phasen, Fahrzeug und Lademodus auf derselben Seite
 
-Einen lokalen Endpunkt für den Live-Ladestatus hat die Wallbox nicht. Liefert
-eine andere Integration wie [EVCC](https://evcc.io) die Werte, verknüpfe deren Sensoren: Einstellungen →
-Geräte & Dienste → OpenWallbox → **Konfigurieren** bei der Wallbox. Die Seite zeigt dann Ladeleistung,
-Ladestand und geladene Energie.
+## Ladewerte verknüpfen
+
+Live-Ladewerte gibt die Wallbox lokal nicht aus. Andere Integrationen wie [EVCC](https://github.com/marq24/ha-evcc) haben sie. Als
+Administrator verknüpfst du sie auf der Seite „Wallbox“ → **Einstellungen** → **Ladewerte**:
+
+- **Mit EVCC:** Tippe auf den Ladepunkt, das übernimmt alle Werte auf einmal. Trägt er den Namen der Wallbox, ist er schon vorgewählt.
+  Die Sensoren für den Strom je Phase sind in EVCC anfangs ausgeschaltet, die Seite bietet an, sie einzuschalten.
+- **Ohne EVCC:** Wähle jeden Wert einzeln. Zur Auswahl steht nur, was zum Wert passt, zum Beispiel für L1, L2 und L3 Sensoren in A.
+
+| Bereich | Werte |
+| --- | --- |
+| Laden | Ladeleistung, Ladestand, Energie des Ladevorgangs, insgesamt geladene Energie |
+| Strom und Phasen | Ladestrom, Strom auf L1, L2 und L3 (mit Verlauf), Zahl der Phasen |
+| Fahrzeug und Lademodus | Fahrzeug, ob es angeschlossen ist, Lademodus (Aus, Smart, Sofort oder Aus, PV, Min+PV, Sofort) |
+
+Den Lademodus schaltest du direkt auf der Seite um. Der Ladestrom aus EVCC ist der vorgegebene Strom, kein Messwert. Ob
+EVCC Ströme je Phase kennt, hängt vom Zähler am Ladepunkt ab.
 
 ## Voraussetzungen
 
@@ -59,9 +76,9 @@ Home Assistant neu starten.
 Einstellungen → Geräte & Dienste → **Integration hinzufügen** → **OpenWallbox**, dann
 Name, IP-Adresse und Konfigurationspasswort eingeben. Für jede weitere Wallbox wiederholen.
 
-**Phasenströme:** Setze den Haken bei „Messspulen (CT) sind angeschlossen“ nur, wenn an der Wallbox Messspulen
-installiert sind. Ohne Spulen meldet sie trotzdem Ströme, die nichts aussagen, deshalb bleiben Phasen, Verlauf und
-CT-Sensoren dann weg. Ändern kannst du das jederzeit unter Einstellungen → Geräte & Dienste → OpenWallbox →
+**Messspulen:** Setze den Haken bei „Messspulen (CT) sind angeschlossen“ nur, wenn an der Wallbox Messspulen
+installiert sind. Ohne Spulen meldet sie trotzdem Ströme, die nichts aussagen, deshalb bleiben diese Werte und die
+CT-Sensoren dann weg. Ströme aus verknüpften Sensoren zeigt die Seite auch ohne Spulen, und sie haben Vorrang. Ändern kannst du das jederzeit unter Einstellungen → Geräte & Dienste → OpenWallbox →
 **Konfigurieren** bei der Wallbox. Nach einem Update von 0.3 sind die Phasen auf der Seite zunächst ausgeblendet.
 
 > [!WARNING]
@@ -146,12 +163,13 @@ OpenWallbox is a local Home Assistant integration for the **Elli / VW ID. Charge
 EVBox G5). It talks to the wallbox's own API on your network. No flashing, no root, no exploit.
 
 - **What you get:** a “Wallbox” page in the sidebar and a dashboard card (**Add card** → **Wallbox**), both in
-  English or German, support for several wallboxes, sensors for firmware, Wi-Fi, LAN, energy manager, maximum charge current and, with
+  English or German, support for several wallboxes, sensors for firmware, Wi-Fi, LAN, energy manager, maximum charge current, IP and MAC addresses and other device details and, with
   measuring coils, CT current per phase, a reboot button, and selects for language and temperature unit.
-- **Live charging values:** the wallbox does not offer them locally. You can link sensors from another
-  integration such as [EVCC](https://evcc.io) under Settings → Devices & services → OpenWallbox →
-  **Configure**.
-- **Phase currents:** shown only if you tick “Measuring coils (CT) are connected” during setup or later under
+- **Live charging values:** the wallbox does not offer them locally. Link them from another
+  integration on the page “Wallbox” → **Settings** → **Charging values**: power, state of charge, energy, current per phase, number of
+  phases, vehicle and charging mode. With [EVCC](https://github.com/marq24/ha-evcc) one tap on the charging point links them all, otherwise choose
+  each one yourself. The charging mode can be switched on the page.
+- **Measuring coils:** their currents are shown only if you tick “Measuring coils (CT) are connected” during setup or later under
   **Configure**. Without coils the wallbox reports meaningless values. After an update from 0.3 they are hidden at first.
 - **Wi-Fi and energy manager:** on the page “Wallbox” under **Settings**, admins can move the wallbox to another Wi-Fi, give it a fixed IP address
   and pair an energy manager such as EVCC over EEBUS. With a wrong Wi-Fi password or address the wallbox may become unreachable, and

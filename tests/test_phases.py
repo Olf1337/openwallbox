@@ -39,23 +39,24 @@ async def test_older_entry_keeps_its_sensors_until_the_user_decides(hass, box, e
     await choose(hass, entry, ct_coils=False)
     assert phases(hass, entry) == []
     assert not [s for s in hass.states.async_entity_ids("sensor") if "_ct_" in s]
-    assert len(hass.states.async_entity_ids("sensor")) == 9
+    assert len(hass.states.async_entity_ids("sensor")) == 11
     assert count(box, "/auth/login") == 1  # switching off needs no reload, so no login
 
 
 async def test_coils_added_later_bring_the_same_sensors_back(hass, box, entry):
+    hass.config_entries.async_update_entry(entry, options={"vehicle_soc": "sensor.car"})
     await start(hass)
     before = phases(hass, entry)
     er.async_get(hass).async_update_entity(before[0], new_entity_id="sensor.my_l1")
     await choose(hass, entry, ct_coils=False)
-    await choose(hass, entry, ct_coils=True, vehicle_soc="sensor.car")
+    await choose(hass, entry, ct_coils=True)
     assert phases(hass, entry) == sorted(["sensor.my_l1", *before[1:]])
     assert hass.states.get("sensor.my_l1").state == "0.24"
     assert entry.options == {"ct_coils": True, "vehicle_soc": "sensor.car"}
 
 
-async def test_linking_sensors_with_coils_costs_no_login(hass, box, entry):
+async def test_saving_the_coils_again_costs_no_login(hass, box, entry):
     hass.config_entries.async_update_entry(entry, options={"ct_coils": True})
     await start(hass)
-    await choose(hass, entry, ct_coils=True, charge_power="sensor.p")
+    await choose(hass, entry, ct_coils=True)
     assert count(box, "/auth/login") == 1 and len(phases(hass, entry)) == 3

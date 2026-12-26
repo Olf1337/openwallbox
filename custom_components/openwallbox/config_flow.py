@@ -14,18 +14,14 @@ from homeassistant.config_entries import (
     OptionsFlow,
 )
 from homeassistant.core import callback
-from homeassistant.helpers import selector
 from homeassistant.helpers.aiohttp_client import async_create_clientsession
 
 from .api import ElliAuthError, ElliClient, ElliError
 from .const import (
-    CONF_CHARGE_POWER,
     CONF_CT_COILS,
     CONF_HOST,
     CONF_NAME,
     CONF_PASSWORD,
-    CONF_SESSION_ENERGY,
-    CONF_VEHICLE_SOC,
     DEFAULT_NAME,
     DOMAIN,
 )
@@ -44,18 +40,8 @@ STEP_RECONFIGURE = vol.Schema(
 )
 
 
-def _sensor(device_class: str | None = None) -> selector.EntitySelector:
-    config = selector.EntitySelectorConfig(domain="sensor")
-    if device_class:
-        config["device_class"] = device_class
-    return selector.EntitySelector(config)
-
-
 STEP_OPTIONS = vol.Schema(
     {
-        vol.Optional(CONF_CHARGE_POWER): _sensor("power"),
-        vol.Optional(CONF_VEHICLE_SOC): _sensor(),
-        vol.Optional(CONF_SESSION_ENERGY): _sensor("energy"),
         vol.Optional(CONF_CT_COILS, default=False): bool,
     }
 )
@@ -231,13 +217,13 @@ class ElliConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class ElliOptionsFlow(OptionsFlow):
-    """Link sensors with live charging values to this wallbox, and say whether it measures the phases."""
+    """Whether this wallbox has measuring coils. The charging values are linked on the page (commands.py)."""
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         if user_input is not None:
-            return self.async_create_entry(data=user_input)
+            return self.async_create_entry(data={**self.config_entry.options, **user_input})
         return self.async_show_form(
             step_id="init",
             data_schema=self.add_suggested_values_to_schema(

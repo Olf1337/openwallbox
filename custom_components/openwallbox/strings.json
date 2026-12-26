@@ -49,12 +49,9 @@
   "options": {
     "step": {
       "init": {
-        "title": "Charging values and measuring coils",
-        "description": "The wallbox has no local live charging values. Pick sensors of another integration, e.g. EVCC, and the Wallbox page shows them for this wallbox. All fields are optional.",
+        "title": "Measuring coils",
+        "description": "Charging power, state of charge and other charging values are linked on the page “Wallbox” under Settings → Charging values.",
         "data": {
-          "charge_power": "Charging power",
-          "vehicle_soc": "Vehicle state of charge",
-          "session_energy": "Charged energy (session)",
           "ct_coils": "Measuring coils (CT) are connected"
         },
         "data_description": {
@@ -76,7 +73,21 @@
       "ct_l1": { "name": "CT current L1" },
       "ct_l2": { "name": "CT current L2" },
       "ct_l3": { "name": "CT current L3" },
-      "cellular": { "name": "Cellular", "state": { "active": "Active", "disabled": "Off" } }
+      "cellular": { "name": "Cellular", "state": { "active": "Active", "disabled": "Off" } },
+      "wifi_ip": { "name": "IP address (Wi-Fi)" },
+      "wifi_ip_mode": { "name": "IP address assignment (Wi-Fi)", "state": { "dhcp": "Automatic (DHCP)", "static": "Fixed" } },
+      "wifi_subnet": { "name": "Subnet mask (Wi-Fi)" },
+      "wifi_gateway": { "name": "Gateway (Wi-Fi)" },
+      "wifi_dns": { "name": "DNS server (Wi-Fi)" },
+      "wifi_mac": { "name": "MAC address (Wi-Fi)" },
+      "lan_ip": { "name": "IP address (LAN)" },
+      "lan_mac": { "name": "MAC address (LAN)" },
+      "hostname": { "name": "Host name" },
+      "commboard_product": { "name": "Com board product number" },
+      "powerboard_product": { "name": "Power board product number" },
+      "num_phases": { "name": "Phases of the supply" },
+      "ground_monitoring": { "name": "Ground monitoring", "state": { "enabled": "On", "disabled": "Off" } },
+      "facility_current": { "name": "Max. building current per phase" }
     },
     "button": {
       "reboot": { "name": "Reboot" }

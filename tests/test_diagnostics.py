@@ -7,7 +7,7 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.setup import async_setup_component
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.openwallbox.const import DOMAIN
+from custom_components.openwallbox.const import DOMAIN, LINKED
 from custom_components.openwallbox.diagnostics import (
     _clean,
     _is_personal,
@@ -87,7 +87,8 @@ async def test_download_without_personal_data(hass, hass_client, private_box, pr
     assert data["answers"]["dip"] == RESPONSES["/evse-settings/dip-switches"]
     assert data["max_current"] == {"phase_3": "10 A", "phase_1": "10 A", "installation": "16 A"}
     assert data["linked_sensors"] == {
-        "charge_power": {"state": "10.9", "unit": "kW"}, "vehicle_soc": "missing", "session_energy": None,
+        "charge_power": {"state": "10.9", "unit": "kW"}, "vehicle_soc": "missing",
+        **dict.fromkeys(LINKED.keys() - {"charge_power", "vehicle_soc"}),
     }
     assert list(data["poll"]["failed_endpoints"]) == ["/interfaces/cellular"]
     assert data["poll"]["last_success"]

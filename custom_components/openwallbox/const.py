@@ -13,12 +13,23 @@ CONF_PASSWORD = "password"
 CONF_NAME = "name"
 DEFAULT_NAME = "Wallbox"
 
-# Options: sensors of other integrations (e.g. EVCC) shown on the page, because the
-# wallbox itself has no local endpoint for live charging values.
-CONF_CHARGE_POWER = "charge_power"
-CONF_VEHICLE_SOC = "vehicle_soc"
-CONF_SESSION_ENERGY = "session_energy"
-LINKED_SENSORS = (CONF_CHARGE_POWER, CONF_VEHICLE_SOC, CONF_SESSION_ENERGY)
+# Options: entities of other integrations (e.g. EVCC) shown on the page, because the wallbox itself has no local endpoint
+# for live charging values. For each: the domains and units it may have. () means it must not have a unit.
+# The page (openwallbox-panel.js, KINDS) has the same list.
+LINKED = {
+    "charge_power": (("sensor",), ("W", "kW", "MW")),
+    "vehicle_soc": (("sensor",), ("%",)),
+    "session_energy": (("sensor",), ("Wh", "kWh", "MWh")),
+    "total_energy": (("sensor",), ("Wh", "kWh", "MWh")),
+    "charge_current": (("sensor",), ("A",)),
+    "current_l1": (("sensor",), ("A",)),
+    "current_l2": (("sensor",), ("A",)),
+    "current_l3": (("sensor",), ("A",)),
+    "active_phases": (("sensor",), ()),
+    "vehicle": (("select", "input_select", "sensor"), ()),
+    "vehicle_connected": (("binary_sensor",), ()),
+    "charge_mode": (("select", "input_select"), ()),
+}
 
 # Option: measuring coils (CT) are connected. Without them the wallbox still reports currents, but always the same idle
 # values. True shows the phases, False removes their sensors. Missing (set up before 0.4.0): the page hides the phases,
@@ -64,6 +75,11 @@ DIP_B = {
     "10011": ("INVALID", "30 A", "INVALID"),
     "01011": ("INVALID", "31 A", "INVALID"),
 }
+
+
+def fits(key: str, unit: str | None) -> bool:
+    """Whether an entity with this unit can be linked as this value. One without a unit gets the benefit of the doubt."""
+    return not unit or unit in LINKED[key][1]
 
 
 def _dip_bits(group: dict | None) -> str:
