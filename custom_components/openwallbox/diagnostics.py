@@ -1,10 +1,12 @@
 """Diagnostics download (Settings → Devices & services → OpenWallbox → ⋮ → Download diagnostics).
 
-Holds the wallbox's raw answers of the last poll, so problems with other firmware versions can be looked at.
-Nothing is sent to the wallbox for it. The answers may hold fields nobody has seen yet, therefore personal data is removed by pattern (field names and address formats), not only by a list of known fields.
+Holds the wallbox's raw answers of the last poll, so problems with other firmware versions can be looked at. It also reads
+the endpoint for the charging authorization (RFID). It changes nothing and never logs in, so it costs no login attempt. The answers may hold fields nobody has seen yet, therefore
+personal data is removed by pattern (field names and address formats), not only by a list of known fields.
 """
 from __future__ import annotations
 
+import asyncio
 import re
 from collections.abc import Mapping
 from typing import Any
@@ -59,6 +61,25 @@ def _clean(value: Any, known: list[str], addresses: bool = True) -> Any:
     return value
 
 
+# RFID: the wallbox (firmware 3.9.0) has the first endpoint, but its own web interface does not use it and nobody has
+# documented it. What it answers decides whether it can become a switch. Whether there is anything below it is a guess.
+_AUTH = "/charging-authorization"
+_PROBES = (_AUTH, *(f"{_AUTH}/{name}" for name in ("status", "cards", "rfid", "rfid-cards", "whitelist", "profile", "identifiers")))
+
+
+def _shape(value: Any) -> Any:
+    """What an unknown answer looks like, without its texts and long numbers: they could be the ID of a card."""
+    if isinstance(value, Mapping):
+        return {re.sub(r"[0-9A-Fa-f:]{8,}", "<id>", str(key)): _shape(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_shape(item) for item in value[:3]]
+    if value is None or isinstance(value, bool) or (isinstance(value, (int, float)) and abs(value) < 1000):
+        return value
+    if isinstance(value, str) and re.fullmatch(r"(?=.*[g-zG-Z])([a-z][A-Za-z_-]{1,23}|[A-Z_]{2,24})", value):  # a word such as "disabled", no ID
+        return value
+    return f"<{type(value).__name__}>"
+
+
 def _linked(hass: HomeAssistant, entry: ConfigEntry) -> dict[str, Any]:
     """What the linked entities report, without their entity IDs."""
     linked = {}
@@ -103,6 +124,9 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigE
             "login_rejected": coordinator.client.login_rejected,
             "failed_endpoints": coordinator.failed,
         }
+        if coordinator.last_update_success:
+            found = await asyncio.gather(*(coordinator.client.async_probe(path) for path in _PROBES))
+            result["probes"] = [{**probe, "answer": _shape(probe.get("answer"))} for probe in found]
         result["languages"] = coordinator.languages
         result["temperature_units"] = coordinator.temp_units
     result = _clean(result, known)
