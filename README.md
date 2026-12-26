@@ -42,8 +42,11 @@ Live-Ladewerte gibt die Wallbox lokal nicht aus. Andere Integrationen wie [EVCC]
 Administrator verknüpfst du sie auf der Seite „Wallbox“ → **Einstellungen** → **Ladewerte**:
 
 - **Mit EVCC:** Tippe auf den Ladepunkt, das übernimmt alle Werte auf einmal. Trägt er den Namen der Wallbox, ist er schon vorgewählt.
+  Die Werte erscheinen dann als feste Liste. Auswählen kannst du nur, was EVCC gerade nicht liefert, zum Beispiel den Ladestand
+  aus der Integration deines Autos. Für alles andere gibt es **Einzeln anpassen**.
   Die Sensoren für den Strom je Phase sind in EVCC anfangs ausgeschaltet, die Seite bietet an, sie einzuschalten.
 - **Ohne EVCC:** Wähle jeden Wert einzeln. Zur Auswahl steht nur, was zum Wert passt, zum Beispiel für L1, L2 und L3 Sensoren in A.
+- **Verknüpfung lösen** entfernt alle Ladewerte dieser Wallbox auf einmal. An EVCC und den Sensoren ändert sich nichts.
 
 | Bereich | Werte |
 | --- | --- |
@@ -167,8 +170,8 @@ EVBox G5). It talks to the wallbox's own API on your network. No flashing, no ro
   measuring coils, CT current per phase, a reboot button, and selects for language and temperature unit.
 - **Live charging values:** the wallbox does not offer them locally. Link them from another
   integration on the page “Wallbox” → **Settings** → **Charging values**: power, state of charge, energy, current per phase, number of
-  phases, vehicle and charging mode. With [EVCC](https://github.com/marq24/ha-evcc) one tap on the charging point links them all, otherwise choose
-  each one yourself. The charging mode can be switched on the page.
+  phases, vehicle and charging mode. With [EVCC](https://github.com/marq24/ha-evcc) one tap on the charging point links them all
+  and shows them as a fixed list (**Adjust individually** unlocks it), otherwise choose each one yourself. The charging mode can be switched on the page.
 - **Measuring coils:** their currents are shown only if you tick “Measuring coils (CT) are connected” during setup or later under
   **Configure**. Without coils the wallbox reports meaningless values. After an update from 0.3 they are hidden at first.
 - **Wi-Fi and energy manager:** on the page “Wallbox” under **Settings**, admins can move the wallbox to another Wi-Fi, give it a fixed IP address

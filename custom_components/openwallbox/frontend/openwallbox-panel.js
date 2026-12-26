@@ -32,6 +32,8 @@ const TEXT = {
     groups: { charge: "Laden", current: "Strom und Phasen", car: "Fahrzeug und Lademodus" }, linkedOf: (n, all) => n ? `${n} von ${all} gewählt` : "Nichts gewählt", andMore: n => ` und ${n} weitere`,
     misfitAny: name => `Der verknüpfte Sensor passt nicht: ${name}.`, currents: "Strom je Phase", phasesOf: n => `${n}-phasig`, plugged: "angeschlossen", unplugged: "nicht angeschlossen", noCar: "Kein Fahrzeug",
     modes: { off: "Aus", smart: "Smart", pv: "PV", minpv: "Min+PV", now: "Sofort" },
+    evccFrom: n => `Aus EVCC: ${n}`, evccNot: "Nicht aus EVCC", evccNotText: "Diese Werte liefert EVCC gerade nicht, oder du hast einen eigenen Sensor gewählt.", free: "Einzeln anpassen", freePick: "Sensoren einzeln wählen",
+    yes: "Ja", no: "Nein", unlink: "Verknüpfung lösen", unlinkAsk: "Diese Wallbox zeigt dann keine Ladewerte mehr. An den Sensoren selbst ändert sich nichts.",
     evccOff: "EVCC hat die Sensoren für den Strom je Phase, sie sind dort aber ausgeschaltet.", evccOn: "Einschalten", evccWait: "Eingeschaltet. Nach dem Speichern dauert es etwa eine Minute, bis Werte kommen.",
     misfit: { charge_power: "Der verknüpfte Sensor misst keine Leistung.", vehicle_soc: "Der verknüpfte Sensor liefert keinen Ladestand in %.", session_energy: "Der verknüpfte Sensor misst keine Energie." },
     counter: "Das ist ein Gesamtzähler. Er zeigt alles, was je geladen wurde, nicht den aktuellen Ladevorgang.",
@@ -86,6 +88,8 @@ const TEXT = {
     groups: { charge: "Charging", current: "Current and phases", car: "Vehicle and charging mode" }, linkedOf: (n, all) => n ? `${n} of ${all} chosen` : "Nothing chosen", andMore: n => ` and ${n} more`,
     misfitAny: name => `The linked sensor does not fit: ${name}.`, currents: "Current per phase", phasesOf: n => `${n}-phase`, plugged: "plugged in", unplugged: "not plugged in", noCar: "No vehicle",
     modes: { off: "Off", smart: "Smart", pv: "Solar", minpv: "Min+Solar", now: "Now" },
+    evccFrom: n => `From EVCC: ${n}`, evccNot: "Not from EVCC", evccNotText: "EVCC does not provide these values at the moment, or you chose a sensor of your own.", free: "Adjust individually", freePick: "Choose sensors individually",
+    yes: "Yes", no: "No", unlink: "Remove links", unlinkAsk: "This wallbox then shows no charging values any more. The sensors themselves stay as they are.",
     evccOff: "EVCC has sensors for the current per phase, but they are disabled there.", evccOn: "Enable", evccWait: "Enabled. After saving it takes about a minute until values arrive.",
     misfit: { charge_power: "The linked sensor does not measure power.", vehicle_soc: "The linked sensor has no state of charge in %.", session_energy: "The linked sensor does not measure energy." },
     counter: "This is a total counter. It shows everything ever charged, not the current session.",
@@ -284,6 +288,7 @@ button.chip, a.chip { cursor: pointer; min-height: 40px; font-weight: 600; } .ch
 .edit dl { display: grid; gap: 10px; margin: 0; } .edit dt { color: var(--fg-2); } .edit dd { margin: 2px 0 0; font-weight: 600; overflow-wrap: anywhere; user-select: text; } .ski { font: 600 var(--fs-m)/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .kinds { display: grid; gap: 14px; border-top: 1px solid var(--cut-d); box-shadow: inset 0 1px 0 var(--cut-l); padding-top: 4px; } .fold { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 4px 0; border: 0; background: none; text-align: left; cursor: pointer; } .fold b { display: block; font-weight: 650; } .fold small { font-size: var(--fs-xs); color: var(--fg-2); } .fold svg { flex: none; transition: transform 160ms ease; } .fold[aria-expanded="true"] svg { transform: rotate(180deg); } .f > .btn { justify-self: start; }
 .line { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; font-size: var(--fs-s); text-align: left; cursor: pointer; } .line > span:first-child { color: var(--fg-2); } .line > span:last-child { text-align: right; min-width: 0; overflow-wrap: anywhere; } .line b { font-size: var(--fs-m); } .line small { display: block; color: var(--fg-2); font-size: var(--fs-xs); }
+div.line { min-height: 34px; align-items: center; cursor: default; } div.line b { font-size: inherit; } .edit .links { padding: 0; }
 .modes { display: grid; gap: 8px; } .modes .seg button { flex: 1 1 auto; min-height: 40px; } .modes .seg button:disabled { opacity: .5; cursor: default; }
 .picks { display: grid; gap: 10px; } .pick { display: grid; gap: 2px; min-height: 52px; padding: 9px 14px; border: 0; border-radius: 12px; background: var(--face-hi); box-shadow: var(--raised); text-align: left; cursor: pointer; overflow-wrap: anywhere; } .pick b { font-weight: 600; } .pick small { font-size: var(--fs-xs); color: var(--fg-3); } .pick[aria-pressed="true"] { box-shadow: var(--pressed); outline: 2px solid var(--accent); outline-offset: 0; }
 .links { display: flex; flex-wrap: wrap; gap: 0 20px; padding: 8px 0; border-top: 1px solid var(--cut-d); box-shadow: inset 0 1px 0 var(--cut-l); }
@@ -411,6 +416,11 @@ class OpenWallboxPanel extends HTMLElement {
   _text(s) { return !s || DEAD.has(s.state) ? "–" : this._hass.formatEntityState ? this._hass.formatEntityState(s) : s.state; }
   _energy(s) { const v = parseFloat(s.state) * ({ Wh: 0.001, MWh: 1000 }[s.attributes.unit_of_measurement] || 1); return `${this.num(v, v >= 100 ? 0 : 1)} kWh`; }
   _car(s) { return !s || DEAD.has(s.state) ? "–" : ["null", "none", ""].includes(s.state.toLowerCase()) ? this.t.noCar : (s.attributes.vehicle && s.attributes.vehicle.name) || this._text(s); }
+  _value(k, id) {
+    const t = this.t, s = this._hass.states[id], v = s ? parseFloat(s.state) : NaN; if (k === "vehicle") return this._car(s); if (!s || DEAD.has(s.state)) return "–";
+    return k === "vehicle_connected" ? (s.state === "on" ? t.yes : t.no) : k === "charge_mode" ? t.modes[s.state] || this._text(s) : Number.isNaN(v) ? this._text(s)
+      : k.endsWith("_energy") ? this._energy(s) : /current/.test(k) ? this._amp(v) : k === "active_phases" && v ? t.phasesOf(v) : this._text(s);
+  }
   _names() { const t = this.t; return { charge_power: t.power, vehicle_soc: t.soc, session_energy: t.session, ...t.valueNames }; }
   _misfit(k) { return this.t.misfit[k] || this.t.misfitAny(this._names()[k]); }
   _amp(v) { return v === null ? "–" : `${this.num(v, 1)} A`; }
@@ -523,8 +533,9 @@ class OpenWallboxPanel extends HTMLElement {
     const low = x => x.toLowerCase(), named = e.points.filter(p => low(p.name).includes(low(box.name)));
     const sure = e.points.length === 1 && this._boxes().length === 1 ? e.points[0] : named.length === 1 ? named[0] : null;
     if (!box.linked && sure) this._take(sure);
+    e.linked = box.linked; e.free = !e.points.length || (box.linked && !this._point());  // each value on its own, instead of what the charging point has
     e.open = new Set(e.points.length ? ["charge"] : ["charge", "current"]);
-    for (const [g, keys] of Object.entries(GROUPS)) if (keys.some(k => e.wrong.includes(k))) e.open.add(g);
+    for (const [g, keys] of Object.entries(GROUPS)) if (keys.some(k => e.wrong.includes(k))) e.open.add(g).add("rest");
     this._render(); if (e.points.length) this._disabled(e);
   }
   // EVCC's integration creates the sensors for the current per phase disabled. Only the registry knows them then.
@@ -532,13 +543,14 @@ class OpenWallboxPanel extends HTMLElement {
     let list; try { list = await this._hass.callWS({ type: "config/entity_registry/list" }); } catch (_) { return; }
     if (this._edit !== e || !Array.isArray(list)) return;
     for (const r of list) {
-      const p = r.platform === EVCC && r.disabled_by === "integration" && e.points.find(x => x.dev === r.device_id), k = p && CURRENTS.find(c => KINDS[c].evcc.includes(r.translation_key));
-      if (k) (p.off = p.off || {})[k] = { id: r.entity_id, name: r.name || r.original_name || r.entity_id };
+      const p = r.platform === EVCC && (!r.disabled_by || r.disabled_by === "integration") && e.points.find(x => x.dev === r.device_id), k = p && CURRENTS.find(c => KINDS[c].evcc.includes(r.translation_key));
+      if (k && !r.disabled_by) p[k] = p[k] || r.entity_id;  // just enabled, EVCC is not loaded again yet
+      else if (k) (p.off = p.off || {})[k] = { id: r.entity_id, name: r.name || r.original_name || r.entity_id };
     }
     this._render();
   }
   async _enable() {
-    const e = this._edit, p = e.points.find(x => this._same(x)); if (!p || !p.off) return;
+    const e = this._edit, p = this._point(); if (!p || !p.off) return;
     e.busy = this.t.saving; e.fail = ""; this._render();
     try {
       for (const [k, o] of Object.entries(p.off)) {
@@ -549,13 +561,20 @@ class OpenWallboxPanel extends HTMLElement {
     } catch (err) { e.fail = this._why(err); }
     e.busy = ""; this._render();
   }
-  _same(p) { return LINKS.every(k => p[k] === this._edit.sel[k]); }
-  _take(point) { for (const k of LINKS) this._edit.sel[k] = point[k]; this._edit.wrong = []; this._edit.errors = {}; this._edit.waits = false; }
-  async _saveValues() {
+  // Whether EVCC has this value now. One just enabled has no state yet, and while EVCC is not reachable nothing is missing.
+  _live(p, k) { const st = id => (this._hass.states[id] || {}).state; return !!p[k] && (!DEAD.has(st(p[k])) || DEAD.has(st(p.charge_power))); }
+  // the charging point the choice comes from: its power, and no value left out that it has
+  _point() { const { sel, points } = this._edit; return points.find(p => p.charge_power === sel.charge_power && LINKS.every(k => sel[k] || !this._live(p, k))); }
+  _take(point) {  // a sensor of your own stays where the charging point has nothing
+    const e = this._edit, own = id => id && ((this._hass.entities || {})[id] || {}).platform !== EVCC;
+    for (const k of LINKS) if (!own(e.sel[k]) || this._live(point, k)) e.sel[k] = point[k];
+    e.wrong = []; e.errors = {}; e.waits = false; e.free = false; e.sure = false; if (e.open) e.open.delete("rest");
+  }
+  async _saveValues(sel = this._edit.sel) {
     const e = this._edit; resume = { id: e.id, at: Date.now() };
-    const r = await this._ask("link", this.t.saving, Object.fromEntries(LINKS.map(k => [k, e.sel[k] || null]))); if (!r) { resume = null; return; }
+    const r = await this._ask("link", this.t.saving, Object.fromEntries(LINKS.map(k => [k, sel[k] || null]))); if (!r) { resume = null; return; }
     e.errors = r.errors; for (const [g, keys] of Object.entries(GROUPS)) if (keys.some(k => r.errors[k])) e.open.add(g);
-    if (Object.keys(r.errors).length) resume = null; else { this._edit = null; this._tab = "home"; this._sel = e.id; this._saved = true; }  // shows the result
+    if (Object.keys(r.errors).length) { resume = null; e.free = true; } else { this._edit = null; this._tab = "home"; this._sel = e.id; this._saved = true; }  // shows the result
     this._render();
   }
   _reveal() { this._tab = "settings"; this._render(); const el = this.shadowRoot.querySelector(".edit"); if (el) el.parentElement.scrollIntoView({ block: "start", behavior: calm.matches ? "auto" : "smooth" }); }
@@ -604,6 +623,8 @@ class OpenWallboxPanel extends HTMLElement {
     else if (what === "show") { e.show = !e.show; this._render(); }
     else if (what === "save") this._saveValues();
     else if (what === "enable") this._enable();
+    else if (what === "unlink") { e.sure = false; this._saveValues({}); }
+    else if (what === "free") { e.free = true; this._render(); }
     else if (what === "scan") this._scan();
     else if (what === "again") { this._edit = { kind: e.kind, id: e.id, entry: e.entry }; this._scan(); }
     else if (what === "search") { e.note = ""; if (e.info) this._search(); else this._pairing(); }
@@ -843,15 +864,23 @@ class OpenWallboxPanel extends HTMLElement {
   }
   _valuesForm(e) {
     const t = this.t, h = this._hass, bad = e.errors || {}, now = id => id && h.states[id] ? this._text(h.states[id]) : "–"; if (!e.lists) return "";
-    const same = p => this._same(p), label = this._names(), point = e.points.find(same);
+    const label = this._names(), point = this._point(), dis = e.busy ? "disabled" : "";
     const hint = k => bad[k] ? t.err[bad[k]] : e.wrong.includes(k) ? this._misfit(k) : !e.sel[k] ? t.valuesHint[k] : k === "session_energy" && this._counter(e.sel[k]) ? `${t.now(now(e.sel[k]))}. ${t.counter}` : t.now(k === "vehicle" ? this._car(h.states[e.sel[k]]) : now(e.sel[k]));
     const field = k => `<label class="f" data-key="${k}"><span>${label[k]}</span><select data-link="${k}" ${e.busy ? "disabled" : ""}>${e.lists[k]}</select><small class="num ${bad[k] || e.wrong.includes(k) ? "bad" : ""}">${esc(hint(k))}</small></label>`;
     const off = point && point.off && Object.keys(point.off).length ? `<div class="f" data-key="off"><p>${t.evccOff}</p><button class="btn first" data-do="enable" ${e.busy ? "disabled" : ""}>${t.evccOn}</button></div>` : e.waits ? `<p data-key="waits" role="status">${t.evccWait}</p>` : "";
-    return `${e.points.length ? `<div class="f" data-key="points"><span>${t.evcc}</span><div class="picks">${e.points.map(p => `<button class="pick" data-key="${esc(p.dev)}" data-point="${esc(p.dev)}" aria-pressed="${same(p)}" ${e.busy ? "disabled" : ""}><b>${esc(p.name)}</b><small class="num">${t.evccNow} ${esc(now(p.charge_power))}</small></button>`).join("")}</div></div>` : ""}
-      ${off}${Object.entries(GROUPS).map(([g, keys]) => { const open = e.open.has(g);
-        return `<section class="kinds" data-key="g-${g}"><button class="fold" data-group="${g}" aria-expanded="${open}"><span><b>${t.groups[g]}</b><small>${t.linkedOf(keys.filter(k => e.sel[k]).length, keys.length)}</small></span>${I.more}</button>${open ? keys.map(field).join("") : ""}</section>`; }).join("")}
+    const all = () => Object.entries(GROUPS).map(([g, keys]) => { const open = e.open.has(g);
+        return `<section class="kinds" data-key="g-${g}"><button class="fold" data-group="${g}" aria-expanded="${open}"><span><b>${t.groups[g]}</b><small>${t.linkedOf(keys.filter(k => e.sel[k]).length, keys.length)}</small></span>${I.more}</button>${open ? keys.map(field).join("") : ""}</section>`; }).join("");
+    // What the charging point has is only shown; the rest can be chosen.
+    const fixed = () => { const rest = LINKS.filter(k => e.sel[k] !== point[k] || !this._live(point, k)), open = e.open.has("rest");
+      return `<section class="kinds" data-key="fixed"><span class="label">${esc(t.evccFrom(point.name))}</span><div>${LINKS.filter(k => !rest.includes(k)).map(k => `<div class="line" data-key="${k}"><span>${label[k]}</span><span><b class="num">${esc(this._value(k, e.sel[k]))}</b></span></div>`).join("")}</div></section>
+        ${rest.length ? `<section class="kinds" data-key="rest"><button class="fold" data-group="rest" aria-expanded="${open}"><span><b>${t.evccNot}</b><small>${rest.map(k => label[k]).join(", ")}</small></span>${I.more}</button>${open ? `<p>${t.evccNotText}</p>${rest.map(field).join("")}` : ""}</section>` : ""}`; };
+    return `${e.points.length ? `<div class="f" data-key="points"><span>${t.evcc}</span><div class="picks">${e.points.map(p => `<button class="pick" data-key="${esc(p.dev)}" data-point="${esc(p.dev)}" aria-pressed="${p === point}" ${e.busy ? "disabled" : ""}><b>${esc(p.name)}</b><small class="num">${t.evccNow} ${esc(now(p.charge_power))}</small></button>`).join("")}</div></div>` : ""}
+      ${off}${e.free ? all() : point ? fixed() : ""}
+      ${e.sure ? `<div class="ask" data-key="ask" role="alert">${I.alert}<p>${t.unlinkAsk}</p></div>` : ""}
       <p class="bad" data-key="fail" role="alert" ${e.fail ? "" : "hidden"}>${esc(e.fail || "")}</p>
-      <div class="acts" data-key="acts"><button class="btn" data-do="close" ${e.busy ? "disabled" : ""}>${t.cancel}</button><button class="btn go" data-do="save" ${e.busy ? "disabled" : ""}>${e.busy || t.save}</button></div>`;
+      ${e.sure ? `<div class="acts" data-key="acts-sure"><button class="btn" data-do="back">${t.back}</button><button class="btn sure" data-do="unlink">${t.unlink}</button></div>`
+        : `${e.free && !e.linked ? "" : `<div class="links" data-key="more">${e.free ? "" : `<button class="link" data-do="free" ${dis}>${point ? t.free : t.freePick}</button>`}${e.linked ? `<button class="link" data-do="ask" ${dis}>${t.unlink}</button>` : ""}</div>`}
+      <div class="acts" data-key="acts"><button class="btn" data-do="close" ${dis}>${t.cancel}</button>${e.free || point ? `<button class="btn go" data-do="save" ${dis}>${e.busy || t.save}</button>` : ""}</div>`}`;
   }
   _eebus(e) {
     const t = this.t, i = e.info, name = d => d.device_name || d.ship_id || d.brand || d.ski, kind = d => [d.brand, d.model].filter(Boolean).join(" ");
