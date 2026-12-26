@@ -48,8 +48,6 @@ class ElliClient:
         self._refresh: str | None = None
         self._access_exp: float = 0.0
         self._login_rejected = False
-        # What the wallbox said to the last command: status and body. None: no answer, or nothing sent.
-        self.last_reply: dict | None = None
         # Serialises login/refresh so parallel requests cannot each send a login.
         self._auth_lock = asyncio.Lock()
 
@@ -126,8 +124,6 @@ class ElliClient:
     async def _request(
         self, method: str, path: str, json: dict | None = None, timeout: float = REQUEST_TIMEOUT
     ):
-        if method != "GET":
-            self.last_reply = None
         token = await self._ensure_token()
         url = f"{self._base}{path}"
         headers = {"Authorization": f"Bearer {token}"}
@@ -142,13 +138,6 @@ class ElliClient:
                     resp = await self._session.request(method, url, json=json, headers=headers)
         except (aiohttp.ClientError, asyncio.TimeoutError) as err:
             raise ElliConnectionError(f"{method} {path} failed: {err}") from err
-
-        if method != "GET":
-            try:
-                async with asyncio.timeout(timeout):
-                    self.last_reply = {"status": resp.status, "answer": await resp.json(content_type=None)}
-            except (aiohttp.ClientError, asyncio.TimeoutError, ValueError):
-                self.last_reply = {"status": resp.status, "answer": None}
 
         if resp.status in (401, 403):
             raise ElliAuthError(f"{method} {path} unauthorized (HTTP {resp.status})")

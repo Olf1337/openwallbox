@@ -39,7 +39,7 @@ class Box:
         }
         self.get["/interfaces/wifi/client/profile"] = [{"SSID": name, "connected": True, "ipv4_mode": "dhcp", "ipv4_setting": ip}]
 
-    def renew(self, host=HOST, gone=(), status=200, on_send=None, exc=None, answer=None):
+    def renew(self, host=HOST, gone=(), status=200, on_send=None, exc=None):
         self.mock.clear_requests()
         base = f"https://{host}/api/v1"
         self.mock.post(f"{base}/auth/login", json={"access_token": "a1", "refresh_token": "r1"})
@@ -57,19 +57,19 @@ class Box:
                 on_send()
             if exc:
                 raise exc
-            return self.reply(method, url, status, answer)
+            return self.reply(method, url, status)
 
         for address in {HOST, host}:
             for method, path in (
                 ("put", "/auth/password"), ("put", "/interfaces/ethernet/profile"), ("put", "/interfaces/cellular"),
-                ("put", "/interfaces/wifi/ap/installer"), ("put", "/charging-authorization"), ("put", "/evse-settings/ct-coil-custom-settings"),
+                ("put", "/interfaces/wifi/ap/installer"), ("put", "/evse-settings/ct-coil-custom-settings"),
                 ("post", "/interfaces/wifi/client/profile"), ("put", "/eebus-settings/pair"), ("post", "/eebus-settings/unpair-all"),
             ):
                 self.mock.request(method, f"https://{address}/api/v1{path}", side_effect=receive)
 
     @staticmethod
-    def reply(method, url, status, body=None):
-        return AiohttpClientMockResponse(method, url, status=status, json=body or {})
+    def reply(method, url, status):
+        return AiohttpClientMockResponse(method, url, status=status, json={})
 
 
 @pytest.fixture(autouse=True)
@@ -305,34 +305,6 @@ async def test_close_the_hotspot(hass, wallbox, ask):
     assert wallbox.sent == [("PUT", "/interfaces/wifi/ap/installer", {"enabled": False})]
 
 
-# ---------- card authorization (RFID) ----------
-@pytest.mark.parametrize("enabled", [True, False])
-@pytest.mark.parametrize(("works", "exc", "outcome"), [(True, None, "done"), (True, TimeoutError(), "done"), (False, None, "pending")])
-async def test_card_authorization(wallbox, ask, enabled, works, exc, outcome):
-    """What the wallbox reports afterwards counts, not that it took the request."""
-    wallbox.get["/charging-authorization"] = {"enabled": not enabled}
-
-    def change():
-        if works:
-            wallbox.get["/charging-authorization"] = {"enabled": enabled}
-            wallbox.renew()
-    wallbox.renew(on_send=change, exc=exc)
-    assert await ask("authorization", enabled=enabled) == {"outcome": outcome, "status": None if exc else 200, "code": None}
-    assert wallbox.sent == [("PUT", "/charging-authorization", {"enabled": enabled})]
-
-
-@pytest.mark.parametrize(("status", "code"), [(400, 29), (403, "029"), (404, 29), (405, 29), (500, "029")])
-async def test_card_authorization_refused(wallbox, ask, status, code):
-    wallbox.renew(status=status, answer={"code": code, "message": "Could not set it"})
-    assert await ask("authorization", enabled=True) == {"outcome": "refused", "status": status, "code": 29}
-    assert len(wallbox.sent) == 1 and count(wallbox.mock, "/auth/login") == 0  # renew() starts the count again
-
-
-async def test_card_authorization_code_must_be_a_number(wallbox, ask):
-    wallbox.renew(status=500, answer={"code": "<b>29</b>"})
-    assert await ask("authorization", enabled=True) == {"outcome": "refused", "status": 500, "code": None}
-
-
 # ---------- load management ----------
 COILS = {"turns_ratio": 3000, "max_current": 100}
 
@@ -467,7 +439,7 @@ async def test_unpair_without_an_answer(wallbox, ask, status, exc, still, result
 # ---------- all ----------
 ALL = [("wifi/scan", {}), ("wifi/connect", network()), ("eebus/status", {}), ("eebus/devices", {}),
        ("eebus/pair", {"ski": "ab12"}), ("eebus/unpair", {}), ("lan/connect", lan()), ("cellular", {"enabled": True}),
-       ("hotspot/close", {}), ("authorization", {"enabled": True}), ("coils", COILS), ("password", {"new_password": "neues-passwort"})]
+       ("hotspot/close", {}), ("coils", COILS), ("password", {"new_password": "neues-passwort"})]
 
 
 @pytest.mark.parametrize(("command", "data"), ALL)

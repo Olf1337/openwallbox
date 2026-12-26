@@ -156,12 +156,3 @@ async def test_probes_read_the_charging_authorization(hass, box, entry):
     await hass.config_entries.async_setup(entry.entry_id)
     probes = (await async_get_config_entry_diagnostics(hass, entry))["probes"]
     assert probes == [{"path": _AUTH, "status": 200, "answer": {"status": "RFID_ONLY", "uid": "<str>"}}]
-
-
-async def test_tells_what_the_wallbox_said_to_the_card_authorization(hass, box, entry):
-    await hass.config_entries.async_setup(entry.entry_id)
-    assert "authorization_try" not in await async_get_config_entry_diagnostics(hass, entry)
-    tried = {"at": "2026-12-26T18:00:00+00:00", "wanted": True, "outcome": "refused", "status": 500}
-    hass.data[DOMAIN][entry.entry_id].authorization_try = {**tried, "answer": {"code": 29, "message": "Could not set it", "text": "Card 04A2B3C4 unknown"}}
-    result = (await async_get_config_entry_diagnostics(hass, entry))["authorization_try"]
-    assert result == {**tried, "answer": {"code": 29, "message": "Could not set it", "text": "<str>"}}

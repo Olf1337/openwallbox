@@ -37,7 +37,7 @@ Exploit.
   ein- und ausschalten, den Einrichtungs-Hotspot abschalten und einen Energiemanager wie EVCC per EEBUS koppeln
 - **Ladeprotokoll:** jeder Ladevorgang mit Datum, Dauer, kWh und Fahrzeug, dazu Monatssummen und auf Wunsch die Kosten
 - **Benachrichtigungen:** Laden beendet, Wallbox nicht erreichbar, DIP-Schalter ungültig, einzeln einschaltbar, aufs Handy oder in Home Assistant
-- **Kartenfreigabe (RFID), Versuch:** ansehen und umschalten, ob die Wallbox nur nach Vorhalten einer Karte lädt
+- **Kartenfreigabe (RFID):** ansehen, ob die Wallbox nur nach Vorhalten einer Karte lädt
 - **Passwort der Wallbox ändern:** Home Assistant übernimmt das neue gleich mit
 - **Lastmanagement und DIP-Schalter ansehen:** Stellung der Schalter, was sie bedeuten, und ein Hinweis, wenn etwas nicht zusammenpasst
 - **Auswahlfelder:** Sprache, Temperatureinheit
@@ -127,10 +127,9 @@ die Wahl zwischen DHCP und fester Adresse wie beim WLAN.
 Anbieter gesperrt. Den Einrichtungs-Hotspot kannst du abschalten, aber nicht von Home Assistant aus wieder öffnen. Laut Handbuch ist er nach jedem Neustart der Wallbox wieder offen. Ist er der einzige
 Weg zur Wallbox, lässt OpenWallbox ihn an.
 
-**Kartenfreigabe (RFID):** Unter **Einstellungen** → **Kartenfreigabe (RFID)** legst du fest, ob die Wallbox nur noch nach Vorhalten einer
-Karte lädt. Die Zeile erscheint nur, wenn deine Firmware die Einstellung kennt. Der Hersteller hat sie nicht dokumentiert, das Umschalten ist
-deshalb noch ein Versuch. OpenWallbox meldet es erst als erledigt, wenn die Wallbox den neuen Wert bestätigt. Karten anlernen oder
-auflisten geht lokal nicht. Schalte die Freigabe nur ein, wenn du gleich prüfen kannst, ob deine Karte angenommen wird, und sonst wieder aus.
+**Kartenfreigabe (RFID):** Unter **Einstellungen** steht, ob die Wallbox nur nach Vorhalten einer Karte lädt, sofern deine Firmware das
+meldet. Umschalten und Karten anlernen geht von hier aus nicht: Im Test mit Firmware 3.9.0 nahm die Wallbox den Befehl zum Einschalten an,
+führte ihn aber nicht aus, auch nicht nach einem Neustart. Einen Befehl zum Anlernen von Karten haben wir nicht gefunden.
 
 **Lastmanagement:** Unter **Einstellungen** → **Lastmanagement** siehst du beide Gruppen der DIP-Schalter, die eingestellte Messspule, den
 Höchststrom des Gebäudes und den maximalen Ladestrom. OpenWallbox weist darauf hin, wenn die Schalter ungültig stehen, die Messspule zu klein ist
@@ -226,8 +225,8 @@ EVBox G5). It talks to the wallbox's own API on your network. No flashing, no ro
 - **Connections:** on the page “Wallbox” under **Settings**, admins can set up Wi-Fi and LAN (also with a fixed IP address), switch the mobile
   network, switch off the setup hotspot and pair an energy manager such as EVCC over EEBUS. With a wrong Wi-Fi password or address the wallbox may become unreachable, and
   you then need a LAN cable or its hotspot.
-- **Card authorization (RFID), experimental:** switch under **Settings** whether the wallbox only charges after a known card. The manufacturer has not
-  documented this. Cards cannot be listed or added locally, so be ready to switch it off again if yours is not accepted.
+- **Card authorization (RFID):** the page shows whether the wallbox only charges after a card. It cannot be switched and cards cannot be
+  added from here: in a test with firmware 3.9.0 the wallbox accepted the command but ignored it.
 - **Load management:** the page shows the DIP switches, what they mean, and a warning if they are invalid or do not fit together. Turns ratio
   and rated current can be changed if the switches are set to your own measuring coils. Wrong values disable the overload protection.
 - **Charging log and notifications:** the page records every charging session (date, duration, kWh, vehicle, monthly sums, optional costs) from
