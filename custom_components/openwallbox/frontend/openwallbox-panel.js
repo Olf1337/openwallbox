@@ -31,7 +31,7 @@ const TEXT = {
     valueNames: { total_energy: "Insgesamt geladen", charge_current: "Ladestrom", current_l1: "Strom L1", current_l2: "Strom L2", current_l3: "Strom L3", active_phases: "Phasen", vehicle: "Fahrzeug", vehicle_connected: "Fahrzeug angeschlossen", charge_mode: "Lademodus" },
     groups: { charge: "Laden", current: "Strom und Phasen", car: "Fahrzeug und Lademodus" }, linkedOf: (n, all) => n ? `${n} von ${all} gewählt` : "Nichts gewählt", linkedAll: n => n === 1 ? "1 Wert verknüpft" : `${n} Werte verknüpft`,
     twin: name => `Die Ladeleistung ist auch mit „${name}“ verknüpft, beide zeigen deshalb dieselben Werte. Wähle für eine der beiden einen anderen Ladepunkt oder löse die Verknüpfung.`, taken: name => `schon mit ${name} verknüpft`,
-    misfitIs: (name, value) => `Verknüpft ist „${name}“ (${value}).`, misfitAny: name => `Der verknüpfte Sensor passt nicht: ${name}.`, currents: "Strom je Phase", phasesOf: n => `${n}-phasig`, plugged: "angeschlossen", unplugged: "nicht angeschlossen", noCar: "Kein Fahrzeug",
+    misfitIs: (name, value) => `Verknüpft ist „${name}“ (${value}).`, misfitAny: name => `Der verknüpfte Sensor passt nicht: ${name}.`, currents: "Strom je Phase", phasesOf: n => `${n}-phasig`, plugged: "angeschlossen", unplugged: "nicht angeschlossen", noCar: "Kein Fahrzeug", guest: "Gastfahrzeug", since: x => `Seit ${x} Uhr`, socUnknown: "Ladestand unbekannt",
     modes: { off: "Aus", smart: "Smart", pv: "PV", minpv: "Min+PV", now: "Sofort" },
     evccFrom: n => `Aus EVCC: ${n}`, evccNot: "Nicht aus EVCC", evccNotText: "Diese Werte liefert EVCC gerade nicht, oder du hast einen eigenen Sensor gewählt.", free: "Einzeln anpassen", freePick: "Sensoren einzeln wählen",
     yes: "Ja", no: "Nein", unlink: "Verknüpfung lösen", unlinkAsk: "Diese Wallbox zeigt dann keine Ladewerte mehr. An den Sensoren selbst ändert sich nichts.",
@@ -112,7 +112,7 @@ const TEXT = {
     valueNames: { total_energy: "Charged in total", charge_current: "Charge current", current_l1: "Current L1", current_l2: "Current L2", current_l3: "Current L3", active_phases: "Phases", vehicle: "Vehicle", vehicle_connected: "Vehicle plugged in", charge_mode: "Charging mode" },
     groups: { charge: "Charging", current: "Current and phases", car: "Vehicle and charging mode" }, linkedOf: (n, all) => n ? `${n} of ${all} chosen` : "Nothing chosen", linkedAll: n => n === 1 ? "1 value linked" : `${n} values linked`,
     twin: name => `The charging power is also linked to “${name}”, so both show the same values. Choose another charging point for one of them, or remove the link.`, taken: name => `already linked to ${name}`,
-    misfitIs: (name, value) => `Linked is “${name}” (${value}).`, misfitAny: name => `The linked sensor does not fit: ${name}.`, currents: "Current per phase", phasesOf: n => `${n}-phase`, plugged: "plugged in", unplugged: "not plugged in", noCar: "No vehicle",
+    misfitIs: (name, value) => `Linked is “${name}” (${value}).`, misfitAny: name => `The linked sensor does not fit: ${name}.`, currents: "Current per phase", phasesOf: n => `${n}-phase`, plugged: "plugged in", unplugged: "not plugged in", noCar: "No vehicle", guest: "Guest vehicle", since: x => `Since ${x}`, socUnknown: "State of charge unknown",
     modes: { off: "Off", smart: "Smart", pv: "Solar", minpv: "Min+Solar", now: "Now" },
     evccFrom: n => `From EVCC: ${n}`, evccNot: "Not from EVCC", evccNotText: "EVCC does not provide these values at the moment, or you chose a sensor of your own.", free: "Adjust individually", freePick: "Choose sensors individually",
     yes: "Yes", no: "No", unlink: "Remove links", unlinkAsk: "This wallbox then shows no charging values any more. The sensors themselves stay as they are.",
@@ -172,7 +172,7 @@ const COLORS = ["green", "blue", "amber", "rose"];
 const CONFIG_URL = `/config/integrations/integration/${DOMAIN}`;
 const RANGES = { h6: 6, h24: 24, d7: 168 };
 const PHASES = ["ct_l1", "ct_l2", "ct_l3"];
-const CHARGING_W = 50;  // below that a charger only idles
+const CHARGING_W = 50, FLOW_A = 1;  // below that a charger only idles, and a phase is not used
 const IP_FIELDS = ["ip_address", "subnet_mask", "gateway", "dns_server"];
 // What can be linked: which domains and units it may have (as in const.py; no units: it must not have one), and what EVCC's integration calls it.
 const amps = n => ({ dom: ["sensor"], units: ["A"], evcc: [`chargecurrents_${n}`] }), kwh = (...evcc) => ({ dom: ["sensor"], units: ["Wh", "kWh", "MWh"], evcc });
@@ -205,6 +205,7 @@ const I = {
   cellular: icon('<path d="M5 20v-4M10 20v-8M15 20V8M20 20V4"/>'), link: icon('<path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.700-5.700l-1.500 1.500M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.700 5.700l1.500-1.500"/>'),
 };
 
+const NOBODY = new Set(["null", "none", ""]);  // what EVCC reports without a known vehicle
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 // A changed figure: only its new digits roll in. The text is right at once, only its picture moves.
 function roll(el, s) {
@@ -294,6 +295,9 @@ button.chip, a.chip { cursor: pointer; min-height: 40px; font-weight: 600; } .ch
 .meter > span:first-child { font-size: var(--fs-s); font-weight: 600; color: var(--fg-2); } .meter b { text-align: right; font: 650 var(--fs-xl)/1 var(--font-display); letter-spacing: -.01em; white-space: nowrap; }
 .track { position: relative; height: 12px; border-radius: 6px; overflow: hidden; background: var(--line); } .track::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--carve); }
 .track i { display: block; height: 100%; border-radius: 0 3px 3px 0; background: var(--accent); transform-origin: left; transform: scaleX(var(--v)); transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+/* while charging, light runs through every phase that carries current, a third of a turn apart like the phases themselves */
+.track i { position: relative; overflow: hidden; } .track.flow i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 10%, #ffffff61 50%, transparent 90%); transform: translateX(-100%); animation: flow 2.4s linear infinite; }
+.flow.p2 i::after { animation-delay: -1.6s; } .flow.p3 i::after { animation-delay: -.8s; } @keyframes flow { to { transform: translateX(100%); } }
 .scale { display: flex; justify-content: space-between; margin: 0 86px 0 38px; font-size: var(--fs-xs); color: var(--fg-3); }
 .state { display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-s); font-weight: 600; color: var(--fg-2); }
 .reads { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin-top: 16px; border-top: 1px solid var(--cut-d); box-shadow: inset 0 1px 0 var(--cut-l); padding-top: 14px; }
@@ -307,6 +311,7 @@ button.chip, a.chip { cursor: pointer; min-height: 40px; font-weight: 600; } .ch
 .unit .reads { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 26px; margin: 0; border: 0; box-shadow: none; padding: 0; } .unit .read:nth-child(odd) { border-left: 0; box-shadow: none; padding-left: 0; } .unit .read b { font-size: var(--fs-l); }
 .side { display: flex; flex-direction: column; gap: 18px; } .side .modes { margin-top: auto; }
 .soc { display: grid; gap: 10px; width: 100%; border: 0; background: none; padding: 0; text-align: left; cursor: pointer; } .soc > span:first-child { display: flex; justify-content: space-between; align-items: baseline; color: var(--fg-2); font-size: var(--fs-s); } .soc .huge { font: 700 var(--fs-4xl)/1 var(--font-display); letter-spacing: -.03em; color: var(--fg); }
+.soc small { font-size: var(--fs-s); color: var(--fg-2); }
 .cells { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 3px; height: 58px; padding: 8px; border-radius: 10px; background: var(--line); }
 .cells i { border-radius: 3px; background: color-mix(in srgb, var(--fg-3) 16%, transparent); box-shadow: inset 1px 1px 2px var(--cut-d); transition: background-color 400ms ease; } .cells i.full { background: linear-gradient(145deg, color-mix(in srgb, var(--live) 86%, #fff), var(--live) 45%, color-mix(in srgb, var(--live) 88%, #000)); box-shadow: inset 1px 1px 0 #ffffff59, 1px 1px 2px #0003; } .cells.low i.full { background: var(--warm); } .cells i.next { background: var(--live); animation: cell 1.6s ease-in-out infinite alternate; } @keyframes cell { from { opacity: .2; } to { opacity: .85; } }
 .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; } .nb { white-space: nowrap; } .fact { border: 0; background: none; padding: 0; text-align: left; cursor: pointer; } .fact .huge { display: block; font: 700 var(--fs-2xl)/1.2 var(--font-display); letter-spacing: -.02em; } .fact span { font-size: var(--fs-s); color: var(--fg-2); }
@@ -372,7 +377,7 @@ div.line { min-height: 34px; align-items: center; cursor: default; } div.line b 
   .tabs button { display: grid; justify-items: center; gap: 2px; min-width: 92px; padding: 7px 10px 6px; border-radius: 999px; font-size: var(--fs-xs); } .tabs svg { display: block; }
   .tiles { gap: 12px; } .tile { padding: 12px 18px; min-height: 72px; } .unit { grid-template-columns: 104px minmax(0, 1fr); gap: 18px; padding: 12px 0 4px; } .unit .reads { grid-template-columns: minmax(0, 1fr); row-gap: 8px; } .unit .read { border-left: 0; box-shadow: none; padding-left: 0; } .meter { grid-template-columns: 20px minmax(0, 1fr) 58px; gap: 8px; } .meter b { font-size: var(--fs-l); } .scale { margin: 0 66px 0 28px; } .toast { bottom: calc(98px + env(safe-area-inset-bottom, 0px)); }
 }
-@media (prefers-reduced-motion: reduce) { .dev .led.go, .cells i.next { animation: none; } .track i, .btn, .read .more { transition: none; } .busy i { animation-duration: 6s; } .sw i { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .dev .led.go, .cells i.next { animation: none; } .track.flow i::after { display: none; } .track i, .btn, .read .more { transition: none; } .busy i { animation-duration: 6s; } .sw i { transition: none; } }
 /* ---------- Relief: everything is formed out of one surface, light from the top left ---------- */
 :host {
   --bg: #e1e6ec; --s-lo: #b4bec9; --face-hi: #edf1f5; --face-lo: #d6dde4; --rim: #ffffffd0; --surface-solid: var(--face-hi);
@@ -477,6 +482,9 @@ class OpenWallboxPanel extends HTMLElement {
     b.sum = link("total_energy") === null ? null : st(b.links.total_energy);
     b.amps = link("charge_current"); b.active = link("active_phases") || null;
     b.charging = b.power !== null && b.power > CHARGING_W;
+    // A car EVCC does not know. Its state of charge is then unknown too, and reported as 0.
+    const plug = st(b.links.vehicle_connected), car = st(b.links.vehicle), nobody = !!car && !b.misfit.includes("vehicle") && NOBODY.has(car.state.toLowerCase());
+    b.plugged = plug && !DEAD.has(plug.state) ? plug.state === "on" : b.charging; b.guest = nobody && b.plugged; if (nobody && !b.soc) b.soc = null; b.away = nobody && b.soc === null;
     b.max = b.val("max_current_3p") ?? b.val("max_current_1p");
     const load = b.st("load_management"), la = (load && load.attributes) || {}, hems = b.st("eebus");
     b.alerts = !load || DEAD.has(load.state) ? [] : load.state === "invalid" ? ["invalid"] : [/1/.test((la.dip_group_a || "").slice(0, 4)) && hems && !DEAD.has(hems.state) && hems.state !== "not_paired" && "both", la.rated_current < la.building_limit && "rated"].filter(Boolean);
@@ -502,7 +510,7 @@ class OpenWallboxPanel extends HTMLElement {
   }
   _text(s) { return !s || DEAD.has(s.state) ? "–" : this._hass.formatEntityState ? this._hass.formatEntityState(s) : s.state; }
   _energy(s) { const v = parseFloat(s.state) * ({ Wh: 0.001, MWh: 1000 }[s.attributes.unit_of_measurement] || 1); return `${this.num(v, v >= 100 ? 0 : 1)} kWh`; }
-  _car(s) { return !s || DEAD.has(s.state) ? "–" : ["null", "none", ""].includes(s.state.toLowerCase()) ? this.t.noCar : (s.attributes.vehicle && s.attributes.vehicle.name) || this._text(s); }
+  _car(s) { return !s || DEAD.has(s.state) ? "–" : NOBODY.has(s.state.toLowerCase()) ? this.t.noCar : (s.attributes.vehicle && s.attributes.vehicle.name) || this._text(s); }
   _value(k, id) {
     const t = this.t, s = this._hass.states[id], v = s ? parseFloat(s.state) : NaN; if (k === "vehicle") return this._car(s); if (!s || DEAD.has(s.state)) return "–";
     return k === "vehicle_connected" ? (s.state === "on" ? t.yes : t.no) : k === "charge_mode" ? t.modes[s.state] || this._text(s) : Number.isNaN(v) ? this._text(s)
@@ -787,7 +795,7 @@ class OpenWallboxPanel extends HTMLElement {
     this.toggleAttribute("dark", dark);
     if (this.getAttribute("color") !== this._look.color) this.setAttribute("color", this._look.color);
     let box = boxes.find(b => b.id === this._sel) || boxes.find(b => b.charging) || boxes[0]; if (box) this._sel = box.id;  // stays, also when another one starts charging
-    if (box && this._tab !== "history") { this._loadLog(box, false, 300000); if (this._tab === "settings") this._loadNotes(box); }
+    if (box && this._tab !== "history") { const open = (this._logs[box.id] || {}).open; this._loadLog(box, false, (box.charging && !open) || (open && !box.plugged) ? 30000 : 300000); if (this._tab === "settings") this._loadNotes(box); }
     const measured = boxes.filter(b => b.meters || b.links.charge_power);  // the phases, and the charging log
     if (this._tab === "history" && !measured.length) this._tab = "home";
     if (this._tab === "history" && !measured.includes(box)) box = measured[0];
@@ -875,20 +883,24 @@ class OpenWallboxPanel extends HTMLElement {
       <circle cx="100" cy="126" r="42" fill="#0a0d10" stroke="#3a444e" stroke-width="1.500"/><path d="M74 104a34 34 0 1 0 52 0z" fill="#1b2127" stroke="#4a5560" stroke-width="1.200"/>
       ${pins.map(([x, y, q]) => `<circle cx="${100 + x}" cy="${127 + y}" r="${q}" fill="#07090b" stroke="#6b7782" stroke-width="1.200"/>`).join("")}</svg>
       ${beside || `<div class="meters"><span class="label">${b.byLink ? t.currents : t.current}</span>${ids.map((id, i) => `<button class="meter" data-more="${esc(id)}" ${id ? "" : "disabled"}><span>L${i + 1}</span>
-        <span class="track"><i style="--v:${clamp(Math.abs(vals[i] ?? 0) / end, 0, 1).toFixed(3)}"></i></span><b class="num" data-roll>${this._amp(vals[i])}</b></button>`).join("")}
+        <span class="track ${b.online && b.charging && Math.abs(vals[i] ?? 0) >= FLOW_A ? `flow p${i + 1}` : ""}"><i style="--v:${clamp(Math.abs(vals[i] ?? 0) / end, 0, 1).toFixed(3)}"></i></span><b class="num" data-roll>${this._amp(vals[i])}</b></button>`).join("")}
         <div class="scale num" aria-hidden="true"><span>0</span><span>${this.num(end / 2, end % 2 ? 1 : 0)}</span><span>${end} A</span></div></div>`}</div>`;
   }
   _charge(b) {
     const t = this.t, L = b.links, i3 = b.val("max_current_3p"), i1 = b.val("max_current_1p");
     const limit = (label, i, n) => i === null ? "" : `<div><span>${label}</span><span class="num"><b>${this.num(i, 0)} A</b> ≈ ${this.num(i * 230 * n / 1000, 1)} kW</span></div>`;
+    // With a car plugged in but no state of charge, what it has got so far takes that place.
+    const blind = b.soc === null && b.plugged, lead = blind && b.energy && !b.total, open = b.charging && (this._logs[b.id] || {}).open;
     const facts = [
       L.charge_power && [L.charge_power, b.power === null ? "–" : `${this.num(b.power / 1000, 1)} kW`, t.power],
       L.charge_current ? [L.charge_current, this._amp(b.amps), t.valueNames.charge_current + (b.active ? `, <span class="nb">${t.phasesOf(b.active)}</span>` : "")] : b.active && [L.active_phases, t.phasesOf(b.active), t.valueNames.active_phases],
-      L.session_energy && [L.session_energy, b.energy ? this._energy(b.energy) : "–", b.total ? t.total : t.session],
+      L.session_energy && !lead && [L.session_energy, b.energy ? this._energy(b.energy) : "–", b.total ? t.total : t.session],
       L.total_energy && !b.total && [L.total_energy, b.sum ? this._energy(b.sum) : "–", t.total],
     ].filter(Boolean);
     const lit = b.soc === null ? 0 : clamp(Math.round(b.soc / 5), 0, 20);  // 20 cells of 5 %; the next one pulses while charging
-    const soc = L.vehicle_soc ? `<button class="soc" data-more="${L.vehicle_soc}"><span>${t.soc}<b class="huge num" data-roll>${b.soc === null ? "–" : `${this.num(b.soc, 0)} %`}</b></span>
+    const zone = (this._hass.config || {}).time_zone, clock = x => new Date(x * 1000).toLocaleTimeString(this._hass.language, { hour: "2-digit", minute: "2-digit", ...(zone ? { timeZone: zone } : {}) });
+    const soc = lead ? `<button class="soc" data-key="lead" data-more="${esc(L.session_energy)}"><span>${t.session}<b class="huge num" data-roll>${this._energy(b.energy)}</b></span><small class="num">${[open && t.since(esc(clock(open.start))), t.socUnknown].filter(Boolean).join(", ")}</small></button>`
+      : L.vehicle_soc && !blind && !b.away ? `<button class="soc" data-key="soc" data-more="${L.vehicle_soc}"><span>${t.soc}<b class="huge num" data-roll>${b.soc === null ? "–" : `${this.num(b.soc, 0)} %`}</b></span>
       <span class="cells ${b.soc !== null && b.soc < 15 ? "low" : ""}" aria-hidden="true">${[...Array(20)].map((_, n) => `<i class="${n < lit ? "full" : n === lit && b.charging ? "next" : ""}"></i>`).join("")}</span></button>` : "";
     const set = this._admin() && b.entry ? (text => `<button class="link" data-set="values" data-go>${text}</button>`) : () => "";
     const twin = b.twin ? `<div class="note wrong"><p>${esc(t.twin(b.twin.name))}</p>${set(t.change)}</div>` : "";
@@ -903,7 +915,7 @@ class OpenWallboxPanel extends HTMLElement {
   _vehicle(b) {
     const t = this.t, L = b.links, states = this._hass.states, id = L.vehicle || L.vehicle_connected, on = L.vehicle_connected && states[L.vehicle_connected];
     const plug = on && !DEAD.has(on.state) ? (on.state === "on" ? t.plugged : t.unplugged) : "";
-    const car = id && !b.misfit.includes("vehicle") ? `<button class="line" data-more="${esc(id)}"><span>${t.valueNames.vehicle}</span><span><b>${esc(L.vehicle ? this._car(states[L.vehicle]) : plug || "–")}</b>${L.vehicle && plug ? `<small>${plug}</small>` : ""}</span></button>` : "";
+    const car = id && !b.misfit.includes("vehicle") ? `<button class="line" data-more="${esc(id)}"><span>${t.valueNames.vehicle}</span><span><b>${esc(b.guest ? t.guest : L.vehicle ? this._car(states[L.vehicle]) : plug || "–")}</b>${L.vehicle && plug ? `<small>${plug}</small>` : ""}</span></button>` : "";
     const m = L.charge_mode && states[L.charge_mode], opts = m && m.attributes.options || []; if (!opts.length) return car;
     const evcc = ((this._hass.entities || {})[L.charge_mode] || {}).platform === EVCC, name = o => evcc && t.modes[o] || (this._hass.formatEntityState ? this._hass.formatEntityState(m, o) : o);
     const now = this._want && this._want.id === L.charge_mode ? this._want.option : m.state, dead = m.state === "unavailable" ? "disabled" : "", label = t.valueNames.charge_mode;

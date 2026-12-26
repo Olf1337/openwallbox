@@ -18,7 +18,7 @@ const TEXT = {
       socOpt: "State of charge", phases: "Current per phase", energy: "Charged energy", maxOpt: "Max. charge current" },
   },
 };
-const DOMAIN = "openwallbox", LOOK_KEY = "openwallbox_look", PHASES = ["ct_l1", "ct_l2", "ct_l3"], CHARGING_W = 50;
+const DOMAIN = "openwallbox", LOOK_KEY = "openwallbox_look", PHASES = ["ct_l1", "ct_l2", "ct_l3"], CHARGING_W = 50, FLOW_A = 1;
 const KWH = ["Wh", "kWh", "MWh"], UNITS = { charge_power: ["W", "kW", "MW"], vehicle_soc: ["%"], session_energy: KWH, total_energy: KWH, current_l1: ["A"], current_l2: ["A"], current_l3: ["A"] }, SESSION_MAX = 300;  // as on the page
 const DEAD = new Set(["unavailable", "unknown"]);
 const ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
@@ -43,7 +43,7 @@ function wallboxes(hass) {
     const w = link(b, "charge_power"), unit = w === null ? "" : states[b.links.charge_power].attributes.unit_of_measurement;
     b.online = Object.values(b.ids).some(id => states[id] && states[id].state !== "unavailable");
     b.power = w === null ? null : w * ({ kW: 1000, MW: 1e6 }[unit] || 1); b.charging = b.power !== null && b.power > CHARGING_W;
-    b.soc = link(b, "vehicle_soc");
+    b.soc = link(b, "vehicle_soc"); if (b.soc === 0 && states[b.links.vehicle] && ["null", "none", ""].includes(states[b.links.vehicle].state.toLowerCase())) b.soc = null;  // a guest: not known
     // current per phase from linked sensors that give a value, else from measuring coils
     const cur = [1, 2, 3].map(n => link(b, `current_l${n}`)), own = cur.some(v => v !== null);
     b.meters = own ? [1, 2, 3].map(n => b.links[`current_l${n}`] || "") : PHASES.map(k => b.ids[k] || "");
@@ -135,13 +135,16 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 .phases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } .phase { display: grid; gap: 7px; min-height: 44px; align-content: center; } .phase > span:first-child { align-items: baseline; display: flex; justify-content: space-between; gap: 6px; font-size: .8125rem; color: var(--fg-2); white-space: nowrap; } .phase b { color: var(--fg); font-size: .9375rem; font-weight: 600; }
 .track { position: relative; display: block; height: 9px; border-radius: 5px; overflow: hidden; background: linear-gradient(145deg, var(--dn), var(--up)); } .track::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--carve); }
 .track i { display: block; height: 100%; border-radius: 0 3px 3px 0; background: var(--accent); transform-origin: left; transform: scaleX(var(--v)); transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+/* while charging, light runs through every phase that carries current, a third of a turn apart like the phases themselves */
+.track i { position: relative; overflow: hidden; } .track.flow i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 10%, #ffffff61 50%, transparent 90%); transform: translateX(-100%); animation: flow 2.4s linear infinite; }
+.flow.p2 i::after { animation-delay: -1.6s; } .flow.p3 i::after { animation-delay: -.8s; } @keyframes flow { to { transform: translateX(100%); } }
 .facts { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; border-top: 1px solid var(--cut-d); box-shadow: inset 0 1px 0 var(--cut-l); padding-top: 12px; font-size: .875rem; color: var(--fg-2); } .facts b { color: var(--fg); font-weight: 600; }
 .all { gap: 0; padding-block: 8px; } .all .top { padding: 10px 0; } .all .top + .top { border-top: 1px solid var(--cut-d); box-shadow: inset 0 1px 0 var(--cut-l); } .all .dev { width: 32px; } .all .big { font-size: 1.375rem; } .cap { font-size: .875rem; color: var(--fg-2); white-space: nowrap; }
 @container (max-width: 270px) { .compact .top { grid-template-columns: auto minmax(0, 1fr); gap: 10px 12px; } .compact .vals { grid-column: 1 / -1; flex-wrap: wrap; gap: 4px 10px; } .compact .dev { width: 34px; } .compact .big { font-size: 1.625rem; } }
 .miss { font-size: .875rem; color: var(--fg-2); }
 .roll { display: inline-block; clip-path: inset(0 -.08em); } .roll > span { display: inline-block; position: relative; } .roll > span::before { content: attr(data-o); position: absolute; left: 0; top: -100%; } .roll.down > span::before { top: 100%; }
 @media (hover: hover) { .top:hover .nm, .soc:hover b, .phase:hover b, .facts button:hover b { color: var(--accent); } }
-@media (prefers-reduced-motion: reduce) { .led.go, .cells i.next { animation: none; } .track i { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .led.go, .cells i.next { animation: none; } .track.flow i::after { display: none; } .track i { transition: none; } }
 `;
 
 const card = Base => class extends Base {
@@ -191,7 +194,7 @@ const card = Base => class extends Base {
     const lit = b.soc === null ? 0 : clamp(Math.round(b.soc / 5), 0, 20);
     const soc = b.soc !== null && show.has("soc") ? `<button class="soc" data-more="${esc(b.links.vehicle_soc)}" aria-label="${t.soc} ${this._n(b.soc, 0)} %"><span class="cells ${b.soc < 15 ? "low" : ""}">${[...Array(20)].map((_, n) => `<i class="${n < lit ? "full" : n === lit && b.charging ? "next" : ""}"></i>`).join("")}</span>${compact ? "" : `<b class="num" data-roll>${this._n(b.soc, 0)} %</b>`}</button>` : "";
     const end = Math.max(b.max ?? 16, ...b.phases.map(v => Math.abs(v ?? 0)));
-    const phases = !compact && b.online && b.measured && show.has("phases") ? `<div class="phases">${b.meters.map((id, i) => id ? `<button class="phase" data-more="${esc(id)}"><span>L${i + 1}<b class="num" data-roll>${b.phases[i] === null ? "–" : `${this._n(b.phases[i])} A`}</b></span><span class="track"><i style="--v:${clamp(Math.abs(b.phases[i] ?? 0) / end, 0, 1).toFixed(3)}"></i></span></button>` : "").join("")}</div>` : "";
+    const phases = !compact && b.online && b.measured && show.has("phases") ? `<div class="phases">${b.meters.map((id, i) => id ? `<button class="phase" data-more="${esc(id)}"><span>L${i + 1}<b class="num" data-roll>${b.phases[i] === null ? "–" : `${this._n(b.phases[i])} A`}</b></span><span class="track ${b.charging && Math.abs(b.phases[i] ?? 0) >= FLOW_A ? `flow p${i + 1}` : ""}"><i style="--v:${clamp(Math.abs(b.phases[i] ?? 0) / end, 0, 1).toFixed(3)}"></i></span></button>` : "").join("")}</div>` : "";
     const facts = compact ? [] : [
       show.has("energy") && b.energy !== null && `<button data-more="${esc(b.energyId)}"><b class="num" data-roll>${this._n(b.energy, b.energy >= 100 ? 0 : 1)} kWh</b> ${b.total ? t.total : t.session}</button>`,
       show.has("max") && b.max !== null && `<span class="num">${t.max} <b>${this._n(b.max, 0)} A</b></span>`].filter(Boolean);
