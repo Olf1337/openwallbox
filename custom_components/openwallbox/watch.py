@@ -25,17 +25,19 @@ WATCHES = f"{DOMAIN}_watches"
 TICK = timedelta(seconds=30)
 CHARGING_W = 50  # like on the page: below that a charger only idles
 PAUSE = 10 * 60  # seconds without charging until it counts as finished
-OFFLINE = 5 * 60  # seconds, so a restart of the wallbox or a change of its network is no alarm
+OFFLINE = 5 * 60  # seconds, so a restart of the wallbox or of EVCC, or a change of the network, is no alarm
 MIN_KWH = 0.05  # less is a plug that was only tried
 KEEP = 5000  # charging sessions
 SOURCES = ("charge_power", "session_energy", "total_energy", "vehicle", "vehicle_connected", "vehicle_soc")
-KINDS = ("done", "offline", "dip")
+KINDS = ("done", "offline", "dip", "hems")
 TEXT = {
     "de": {
         "done": "{name}: Laden beendet", "done_text": "{kwh} kWh geladen{car}.",
         "offline": "{name}: nicht erreichbar", "offline_text": "Die Wallbox antwortet seit 5 Minuten nicht. Prüfe Strom und Netzwerk.",
         "dip": "{name}: DIP-Schalter prüfen",
         "dip_text": "Die DIP-Schalter stehen auf einer ungültigen Kombination. Lass sie von einer Elektrofachkraft prüfen.",
+        "hems": "{name}: Energiemanager nicht verbunden",
+        "hems_text": "Die Wallbox ist seit 5 Minuten nicht mit ihrem Energiemanager verbunden, zum Beispiel EVCC. Er kann sie gerade nicht steuern.",
         "test": "{name}: Test", "test_text": "So kommen die Benachrichtigungen deiner Wallbox an.",
     },
     "en": {
@@ -43,6 +45,8 @@ TEXT = {
         "offline": "{name}: not reachable", "offline_text": "The wallbox has not answered for 5 minutes. Check its power and network.",
         "dip": "{name}: check the DIP switches",
         "dip_text": "The DIP switches are set to an invalid combination. Have them checked by an electrician.",
+        "hems": "{name}: energy manager not connected",
+        "hems_text": "The wallbox has not been connected to its energy manager, such as EVCC, for 5 minutes. It cannot control the wallbox now.",
         "test": "{name}: test", "test_text": "This is how the notifications of your wallbox arrive.",
     },
 }
@@ -74,6 +78,7 @@ class BoxWatch:
         self._watts, self._at = 0.0, 0.0
         self._saved = 0.0
         self._offline_since: float | None = None
+        self._hems_since: float | None = None
 
     async def async_start(self) -> None:
         self.data.update(await self._store.async_load() or {})
@@ -218,12 +223,25 @@ class BoxWatch:
         ) or self.entry.state is ConfigEntryState.SETUP_RETRY
         now = dt_util.utcnow().timestamp()
         self._offline_since = (self._offline_since or now) if offline else None
+        answers = loaded and coordinator.last_update_success
+        if not answers:
+            self._hems_since = None  # after an outage the energy manager gets its time to come back
         if offline and now - self._offline_since >= OFFLINE:
             self._tell_once("offline", True)
-        elif loaded and coordinator.last_update_success:
+        elif answers:
             self._tell_once("offline", False)
             if setting := load_management(coordinator.data.get("dip"), None):
                 self._tell_once("dip", setting["state"] == "invalid")
+            self._check_hems(coordinator.data, now)
+
+    @callback
+    def _check_hems(self, data: dict[str, Any], now: float) -> None:
+        connected = data.get("eebus_connected")
+        if connected is None and (data.get("eebus") is None or data["eebus"]):
+            return  # the wallbox did not say this time. An empty list means that none is paired.
+        self._hems_since = (self._hems_since or now) if connected is False else None
+        if connected is not False or now - self._hems_since >= OFFLINE:
+            self._tell_once("hems", connected is False)
 
     @callback
     def _tell_once(self, kind: str, wrong: bool) -> None:

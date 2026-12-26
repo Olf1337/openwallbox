@@ -11,7 +11,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from homeassistant.util import dt as dt_util
 
 from .api import ElliAuthError, ElliClient, ElliError
-from .const import DEFAULT_SCAN_INTERVAL, DOMAIN, load_management
+from .const import DEFAULT_SCAN_INTERVAL, DOMAIN, hems_connected, load_management
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -91,6 +91,7 @@ class ElliCoordinator(DataUpdateCoordinator[dict]):
                 "cellular": await self._async_get("/interfaces/cellular"),
                 "hotspot": _only(await self._async_get("/interfaces/wifi/ap/installer"), "enabled"),
                 "eebus": await self._async_get("/eebus-settings/paired-devices"),
+                "eebus_connected": None,
                 "dip": await self._async_get("/evse-settings/dip-switches"),
                 "phases": await self._async_get("/evse-settings/phases"),
                 "ct": await self._async_get("/evse-settings/ct-coil-measured-current"),
@@ -98,6 +99,8 @@ class ElliCoordinator(DataUpdateCoordinator[dict]):
                 "authorization": _only(await self._async_get("/charging-authorization"), "enabled"),
                 "profile": await self._async_get("/sys-settings/profile"),
             }
+            if data["eebus"]:
+                data["eebus_connected"] = hems_connected(data["eebus"], await self._async_get("/eebus-settings/connected-devices"))
             if isinstance(data["ethernet"], dict) and data["ethernet"].get("enabled"):
                 data["ethernet_profile"] = _ip_settings(await self._async_get("/interfaces/ethernet/profile"))
             if (load_management(data["dip"], None) or {}).get("state") == "custom":

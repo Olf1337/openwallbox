@@ -218,6 +218,10 @@ SENSORS: tuple[ElliSensorDescription, ...] = (
     _detail("num_phases", "mdi:sine-wave", _field("phases", "num_phases")),
     _detail("ground_monitoring", "mdi:shield-check-outline", _ground_monitoring),
     _detail("hotspot", "mdi:access-point", _on_off("hotspot")),
+    _detail(
+        "eebus_connection", "mdi:lan-connect",
+        lambda d: {True: "connected", False: "disconnected"}.get(d.get("eebus_connected")),
+    ),
     _detail("authorization", "mdi:card-account-details-outline", _on_off("authorization")),
     _detail(
         "load_management", "mdi:scale-balance", lambda d: _load_management(d).get("state"),

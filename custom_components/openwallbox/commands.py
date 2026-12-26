@@ -20,7 +20,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 
 from .api import ElliAuthError, ElliConnectionError, ElliError
-from .const import CONF_HOST, CONF_NOTIFY, CONF_PASSWORD, DOMAIN, LINKED, fits, load_management
+from .const import CONF_HOST, CONF_NOTIFY, CONF_PASSWORD, DOMAIN, LINKED, fits, hems_connected, load_management
 from .coordinator import ElliCoordinator, _ip_settings
 from .names import async_adopt_name
 from .panel import async_update_panel
@@ -411,13 +411,13 @@ def _device(row: dict) -> dict[str, Any]:
 async def eebus_status(hass: HomeAssistant, coordinator: ElliCoordinator, msg: dict[str, Any]) -> dict[str, Any]:
     client = coordinator.client
     paired = _rows(await client.get(f"{EEBUS}/paired-devices"))
-    connected = _rows(await client.get(f"{EEBUS}/connected-devices")) if paired else []
+    connected = await client.get(f"{EEBUS}/connected-devices") if paired else []
     identity = await client.get(f"{EEBUS}/identity")
     identity = identity if isinstance(identity, dict) else next(iter(_rows(identity)), {})
     return {
         "own_ski": identity.get("ski"),
         "paired": _device(paired[0]) if paired else None,
-        "connected": bool(paired) and any(row.get("ship_id") == paired[0].get("ship_id") for row in connected),
+        "connected": bool(hems_connected(paired, connected)),
     }
 
 

@@ -35,7 +35,7 @@ LINKED = {
 # Option: measuring coils (CT) are connected. Without them the wallbox still reports currents, but always the same idle
 # values. True shows the phases, False removes their sensors. Missing (set up before 0.4.0): the page hides the phases,
 # the sensors stay until the user decides.
-CONF_NOTIFY = "notify"  # options: done, offline, dip, and to: the notify service, or empty for Home Assistant itself
+CONF_NOTIFY = "notify"  # options: done, offline, dip, hems, and to: the notify service, or empty for Home Assistant itself
 CONF_CT_COILS = "ct_coils"
 PHASE_SENSORS = ("ct_l1", "ct_l2", "ct_l3")
 
@@ -124,6 +124,19 @@ def decode_max_current(dip: dict | None) -> tuple | None:
 def _group(dip: dict | None, name: str) -> dict | None:
     group = dip.get(f"Group{name}") if isinstance(dip, dict) else None
     return group if isinstance(group, dict) and all(f"n{k}" in group for k in range(1, 6)) else None
+
+
+def hems_connected(paired: object, connected: object) -> bool | None:
+    """Whether the paired energy manager is connected right now. None if there is none, or the wallbox did not say.
+
+    Both lists hold whole devices. The wallbox answers {} instead of an empty list.
+    """
+    first = next((row for row in paired if isinstance(row, dict)), None) if isinstance(paired, list) else None
+    if first is None or not isinstance(connected, (list, dict)):
+        return None
+    ids = {name: first[name] for name in ("ski", "ship_id") if first.get(name)}
+    rows = [row for row in connected if isinstance(row, dict)] if isinstance(connected, list) else []
+    return any(row.get(name) == value for row in rows for name, value in ids.items())
 
 
 def load_management(dip: dict | None, custom: dict | None) -> dict | None:

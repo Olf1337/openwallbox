@@ -103,6 +103,7 @@
       "num_phases": { "name": "Phases of the supply" },
       "ground_monitoring": { "name": "Ground monitoring", "state": { "enabled": "On", "disabled": "Off" } },
       "hotspot": { "name": "Setup hotspot", "state": { "enabled": "Open", "disabled": "Off" } },
+      "eebus_connection": { "name": "Energy manager connection", "state": { "connected": "Connected", "disconnected": "Not connected" } },
       "authorization": { "name": "Card authorization (RFID)", "state": { "enabled": "On", "disabled": "Off" } },
       "load_management": { "name": "Load management", "state": { "off": "Off", "active": "Active", "custom": "Active (own measuring coils)", "invalid": "Invalid DIP switches" } },
       "facility_current": { "name": "Max. building current per phase" }

@@ -23,6 +23,7 @@ RESPONSES = {
     "/interfaces/wifi/ap/installer": {},
     "/charging-authorization": {"enabled": False},
     "/eebus-settings/paired-devices": [],
+    "/eebus-settings/connected-devices": [],
     "/evse-settings/dip-switches": {"GroupB": {"n1": 1, "n2": 0, "n3": 1, "n4": 0, "n5": 0}},
     "/evse-settings/phases": {"num_phases": 3},
     "/evse-settings/ct-coil-measured-current": {"CT1": "0.24 A", "CT2": 1, "CT3": "INVALID"},

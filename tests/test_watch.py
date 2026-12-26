@@ -17,7 +17,7 @@ ALL = {
     "charge_power": "sensor.p", "session_energy": "sensor.e", "vehicle": "select.v", "vehicle_connected": "binary_sensor.c",
     "vehicle_soc": "sensor.soc",
 }
-WANTED = {"done": True, "offline": True, "dip": True, "to": ""}
+WANTED = {"done": True, "offline": True, "dip": True, "hems": True, "to": ""}
 
 
 class House:
@@ -191,6 +191,78 @@ async def test_offline_from_the_start(hass, aioclient_mock, house):
     assert list(house.shown) == ["Garage: nicht erreichbar"]
 
 
+PAIRED, NOW = "/eebus-settings/paired-devices", "/eebus-settings/connected-devices"
+EVCC = [{"ski": "ab12", "device_name": "EVCC"}]
+
+
+@pytest.fixture
+def hems(hass, aioclient_mock, house):
+    """Change what the wallbox says about its energy manager."""
+    async def run(paired, now):
+        aioclient_mock.clear_requests()
+        for path, body in {**RESPONSES, PAIRED: paired, NOW: now}.items():
+            aioclient_mock.get(f"{BASE}{path}", **({"status": 404} if body is None else {"json": body}))
+        for path in ("login", "refresh"):
+            aioclient_mock.post(f"{BASE}/auth/{path}", json={"access_token": "a", "refresh_token": "r"})
+        await hass.data[DOMAIN][house.entry_id].async_refresh()
+        await hass.async_block_till_done()
+    return run
+
+
+async def test_energy_manager_gone_once_and_back(hass, house, hems):
+    await house.begin({}, notify=WANTED)
+    await hems(EVCC, EVCC)
+    await house.wait(8)
+    assert not house.shown
+    await hems(EVCC, [])
+    await house.wait(4)
+    assert not house.shown  # EVCC only restarts
+    await house.wait(2)
+    assert list(house.shown) == ["Garage: Energiemanager nicht verbunden"] and house.data["told"] == ["hems"]
+    await hems(EVCC, None)  # no answer to this one question is neither good nor bad news
+    await house.wait(8)
+    assert house.data["told"] == ["hems"]
+    pn.async_dismiss(hass, next(iter(hass.data[pn.DOMAIN])))
+    await hems(EVCC, [])
+    await house.wait(20)
+    assert not house.shown  # said once
+    await hems(EVCC, EVCC)
+    await house.wait(1)
+    assert house.data["told"] == []
+
+
+@pytest.mark.parametrize("paired", [[], {}])
+async def test_unpairing_ends_the_message(house, hems, paired):
+    await house.begin({}, notify=WANTED)
+    await hems(EVCC, [])
+    await house.wait(6)
+    assert house.shown
+    await hems(paired, [])
+    await house.wait(1)
+    assert not house.shown and house.data["told"] == []
+
+
+async def test_after_an_outage_the_energy_manager_gets_its_time(hass, aioclient_mock, house, hems):
+    await house.begin({}, notify={**WANTED, "offline": False})
+    await hems(EVCC, [])
+    await house.wait(4)
+    silence(aioclient_mock, house)
+    await hass.data[DOMAIN][house.entry_id].async_refresh()
+    await house.wait(8)
+    await hems(EVCC, [])
+    await house.wait(4)
+    assert not house.shown
+    await house.wait(2)
+    assert list(house.shown) == ["Garage: Energiemanager nicht verbunden"]
+
+
+async def test_energy_manager_only_if_wanted(house, hems):
+    await house.begin({}, notify={**WANTED, "hems": False})
+    await hems(EVCC, [])
+    await house.wait(8)
+    assert not house.shown and house.data["told"] == []
+
+
 async def test_invalid_switches_only_if_wanted(hass, house):
     await house.begin({}, notify={**WANTED, "dip": False})
     on = {f"n{i}": True for i in range(1, 6)}
@@ -231,12 +303,12 @@ async def test_log_price_and_delete(house, ask):
 
 async def test_choose_a_phone(hass, house, ask):
     calls = async_mock_service(hass, "notify", "mobile_app_handy")
-    assert await ask("notify") == {"done": False, "offline": False, "dip": False, "to": "", "devices": ["mobile_app_handy"]}
+    assert await ask("notify") == {"done": False, "offline": False, "dip": False, "hems": False, "to": "", "devices": ["mobile_app_handy"]}
     assert await ask("notify/test", to="mobile_app_handy") == {"sent": True}
     assert calls[0].data["title"] == "Garage: Test" and not house.shown
     assert await ask("notify/test", to="weg") == {"sent": False} and "Garage: Test" in house.shown
-    assert await ask("notify/save", done=True, offline=False, dip=False, to="mobile_app_handy") == {}
-    assert house.entry.options["notify"] == {"done": True, "offline": False, "dip": False, "to": "mobile_app_handy"}
+    assert await ask("notify/save", done=True, offline=False, dip=False, hems=True, to="mobile_app_handy") == {}
+    assert house.entry.options["notify"] == {"done": True, "offline": False, "dip": False, "hems": True, "to": "mobile_app_handy"}
 
 
 async def test_others_may_read_the_log_only(house, ask, hass_admin_user):

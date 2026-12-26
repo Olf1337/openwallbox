@@ -26,7 +26,7 @@ Exploit.
 - **Karte fürs Dashboard:** Status, Ladestand und Ladeleistung einer oder aller Wallboxen
 - **Automatische Erkennung:** Home Assistant schlägt Wallboxen im Netzwerk selbst vor und übernimmt eine geänderte IP-Adresse
 - **Mehrere Wallboxen**, jede mit eigenem Namen, eigener Adresse und eigenem Passwort
-- **Sensoren:** Firmware-Version, WLAN (SSID/Status), gekoppelter Energiemanager (EEBUS),
+- **Sensoren:** Firmware-Version, WLAN (SSID/Status), gekoppelter Energiemanager (EEBUS) und ob er gerade verbunden ist,
   Seriennummern von Com- und Power-Board, maximaler Ladestrom 3- und 1-phasig (aus den
   DIP-Schaltern dekodiert), CT-Strom pro Phase (L1/L2/L3, nur mit Messspulen), LAN- und Mobilfunk-Status
 - **Netzwerk und Gerät als Sensoren:** IP-Adresse, IP-Vergabe, Subnetzmaske, Gateway, DNS-Server, MAC-Adressen und
@@ -36,7 +36,7 @@ Exploit.
 - **Verbindungen einrichten:** direkt auf der Seite „Wallbox“ WLAN und LAN einstellen, auch mit fester IP-Adresse, Mobilfunk
   ein- und ausschalten, den Einrichtungs-Hotspot abschalten und einen Energiemanager wie EVCC per EEBUS koppeln
 - **Ladeprotokoll:** jeder Ladevorgang mit Datum, Dauer, kWh und Fahrzeug, dazu Monatssummen und auf Wunsch die Kosten
-- **Benachrichtigungen:** Laden beendet, Wallbox nicht erreichbar, DIP-Schalter ungültig, einzeln einschaltbar, aufs Handy oder in Home Assistant
+- **Benachrichtigungen:** Laden beendet, Wallbox nicht erreichbar, DIP-Schalter ungültig, Energiemanager nicht verbunden, einzeln einschaltbar, aufs Handy oder in Home Assistant
 - **Kartenfreigabe (RFID):** ansehen, ob die Wallbox nur nach Vorhalten einer Karte lädt
 - **Passwort der Wallbox ändern:** Home Assistant übernimmt das neue gleich mit
 - **Lastmanagement und DIP-Schalter ansehen:** Stellung der Schalter, was sie bedeuten, und ein Hinweis, wenn etwas nicht zusammenpasst
@@ -145,7 +145,8 @@ zählt ein Ladevorgang bis zum Abstecken, sonst endet er nach 10 Minuten ohne La
 **Strompreis** ein. Löschst du die Wallbox aus Home Assistant, wird auch ihr Protokoll gelöscht.
 
 **Benachrichtigungen:** Seite „Wallbox“ → **Einstellungen** → **Benachrichtigungen**. Handys stehen zur Wahl, sobald die Home-Assistant-App darauf
-angemeldet ist.
+angemeldet ist. „Energiemanager nicht verbunden“ kommt, wenn der gekoppelte Energiemanager, zum Beispiel EVCC, 5 Minuten lang nicht mit
+der Wallbox verbunden ist. Das heißt nicht, dass sie aufhört zu laden, nur dass er sie gerade nicht steuern kann.
 
 **Passwort der Wallbox ändern:** Seite „Wallbox“ → **Einstellungen** → **Passwort der Wallbox**. Danach gilt nur noch das neue, auch in der
 Weboberfläche. Vergisst du es, setzt du es mit der PUK vom Aufkleber auf das ursprüngliche zurück.
@@ -230,7 +231,8 @@ EVBox G5). It talks to the wallbox's own API on your network. No flashing, no ro
 - **Load management:** the page shows the DIP switches, what they mean, and a warning if they are invalid or do not fit together. Turns ratio
   and rated current can be changed if the switches are set to your own measuring coils. Wrong values disable the overload protection.
 - **Charging log and notifications:** the page records every charging session (date, duration, kWh, vehicle, monthly sums, optional costs) from
-  the linked sensors, and can notify you when charging has finished, the wallbox is not reachable or its DIP switches are invalid.
+  the linked sensors, and can notify you when charging has finished, the wallbox is not reachable, its DIP switches are invalid
+  or its energy manager is not connected.
 - **Names from EVCC:** a wallbox linked to a charging point in EVCC takes over its name.
 - **Wallbox password:** can be changed on the page. Home Assistant takes the new one over right away.
 - **New IP address or password:** Settings → Devices & services → OpenWallbox → ⋮ → **Reconfigure**. Entities,

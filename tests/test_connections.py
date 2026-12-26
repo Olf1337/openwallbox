@@ -27,7 +27,7 @@ def answer(hass, aioclient_mock, entry):
     async def run(**changed):
         paths = {
             "wifi": "/interfaces/wifi/client", "profiles": "/interfaces/wifi/client/profile", "lan": "/interfaces/ethernet",
-            "cellular": "/interfaces/cellular", "eebus": "/eebus-settings/paired-devices",
+            "cellular": "/interfaces/cellular", "eebus": "/eebus-settings/paired-devices", "eebus_now": "/eebus-settings/connected-devices",
             "lan_profile": "/interfaces/ethernet/profile", "sysinfo": "/sys-information",
             "dip": "/evse-settings/dip-switches", "phases": "/evse-settings/phases",
             "hotspot": "/interfaces/wifi/ap/installer", "rfid": "/charging-authorization",
@@ -112,6 +112,21 @@ async def test_details_as_sensors(hass, answer):
         "ground_monitoring": "enabled", "authorization": "disabled", "load_management": "off",  # no LAN address without a cable, no building limit with 0 A
     }
     assert "wlan-geheim" not in str(hass.states.async_all())
+
+
+@pytest.mark.parametrize(("now", "state"), [
+    (EEBUS, "connected"), ([], "disconnected"), ({}, "disconnected"), ([{"ski": "other"}], "disconnected"), ([None, "x"], "disconnected"),
+    (None, None),  # nobody knows, so there is no sensor
+])
+async def test_energy_manager_connected(hass, answer, now, state):
+    await answer(eebus=EEBUS, eebus_now=now)
+    assert details(hass).get("eebus_connection") == state
+
+
+async def test_no_energy_manager_paired(hass, answer, aioclient_mock):
+    await answer(eebus_now=EEBUS)
+    assert "eebus_connection" not in details(hass)
+    assert count(aioclient_mock, "/connected-devices") == 0
 
 
 async def test_ground_monitoring_off_and_building_limit(hass, answer):
