@@ -39,7 +39,7 @@ async def test_older_entry_keeps_its_sensors_until_the_user_decides(hass, box, e
     await choose(hass, entry, ct_coils=False)
     assert phases(hass, entry) == []
     assert not [s for s in hass.states.async_entity_ids("sensor") if "_ct_" in s]
-    assert len(hass.states.async_entity_ids("sensor")) == 11
+    assert len(hass.states.async_entity_ids("sensor")) == 12
     assert count(box, "/auth/login") == 1  # switching off needs no reload, so no login
 
 

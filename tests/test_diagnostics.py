@@ -10,13 +10,13 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from custom_components.openwallbox.const import DOMAIN, LINKED
 from custom_components.openwallbox.diagnostics import (
     _clean,
-    _PROBES,
+    _AUTH,
     _is_personal,
     _shape,
     async_get_config_entry_diagnostics,
 )
 
-from .conftest import BASE, HOST, RESPONSES, count, no_probes
+from .conftest import BASE, HOST, RESPONSES, count
 
 PERSONAL = {
     "/sys-information": {"commboard_serial_number": "COMM12345", "powerboard_serial_number": "POWER6789"},
@@ -47,7 +47,6 @@ def private_box(aioclient_mock):
             aioclient_mock.get(f"{BASE}{path}", status=500)
         else:
             aioclient_mock.get(f"{BASE}{path}", json=body)
-    no_probes(aioclient_mock)
     return aioclient_mock
 
 
@@ -74,8 +73,7 @@ async def test_download_without_personal_data(hass, hass_client, private_box, pr
     assert response.status == 200
     text = await response.text()
     sent = private_box.mock_calls[before:]  # it only reads, and never logs in
-    assert {call[0] for call in sent} == {"GET"} and [p for p in _PROBES if count(private_box, p) != 1] == []
-    assert len(sent) == len(_PROBES)
+    assert [(call[0], str(call[1])) for call in sent] == [("GET", f"{BASE}{_AUTH}")]
 
     data = json.loads(text)["data"]
     dump = json.dumps(data, ensure_ascii=False)
@@ -154,9 +152,7 @@ def test_unknown_answers_show_no_card_ids():
 
 async def test_probes_read_the_charging_authorization(hass, box, entry):
     box._mocks = [m for m in box._mocks if "charging-authorization" not in str(m._url)]
-    no_probes(box, skip=1)
     box.get(f"{BASE}/charging-authorization", json={"status": "RFID_ONLY", "uid": "04A2B3C4"})
     await hass.config_entries.async_setup(entry.entry_id)
     probes = (await async_get_config_entry_diagnostics(hass, entry))["probes"]
-    assert probes[0] == {"path": "/charging-authorization", "status": 200, "answer": {"status": "RFID_ONLY", "uid": "<str>"}}
-    assert {p["status"] for p in probes[1:]} == {404}
+    assert probes == [{"path": _AUTH, "status": 200, "answer": {"status": "RFID_ONLY", "uid": "<str>"}}]

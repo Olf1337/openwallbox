@@ -30,7 +30,7 @@ def answer(hass, aioclient_mock, entry):
             "cellular": "/interfaces/cellular", "eebus": "/eebus-settings/paired-devices",
             "lan_profile": "/interfaces/ethernet/profile", "sysinfo": "/sys-information",
             "dip": "/evse-settings/dip-switches", "phases": "/evse-settings/phases",
-            "hotspot": "/interfaces/wifi/ap/installer",
+            "hotspot": "/interfaces/wifi/ap/installer", "rfid": "/charging-authorization",
         }
         answers = {**RESPONSES, **{paths[k]: v for k, v in changed.items()}}
         aioclient_mock.post(f"{BASE}/auth/login", json={"access_token": "a1", "refresh_token": "r1"})
@@ -109,7 +109,7 @@ async def test_details_as_sensors(hass, answer):
         "wifi_ip": "192.0.2.10", "wifi_ip_mode": "dhcp", "wifi_subnet": "255.255.255.0", "wifi_gateway": "192.0.2.1",
         "wifi_dns": "192.0.2.53", "wifi_mac": "00:00:5e:00:53:01", "lan_mac": "00:00:5e:00:53:02", "hostname": "wallbox-1",
         "commboard_product": "690600000001", "powerboard_product": "690600000002", "num_phases": "3",
-        "ground_monitoring": "enabled", "load_management": "off",  # no LAN address without a cable, no building limit with 0 A
+        "ground_monitoring": "enabled", "authorization": "disabled", "load_management": "off",  # no LAN address without a cable, no building limit with 0 A
     }
     assert "wlan-geheim" not in str(hass.states.async_all())
 
@@ -118,6 +118,13 @@ async def test_ground_monitoring_off_and_building_limit(hass, answer):
     await answer(dip={"GroupA": {**GROUP, "n5": True}, "GroupB": {**GROUP, "n1": True}})
     found = details(hass)
     assert found["ground_monitoring"] == "disabled" and found["facility_current"] == "6.0"
+
+
+@pytest.mark.parametrize(("body", "state"), [({"enabled": False}, "disabled"), ({"enabled": True, "uid": "04A2B3C4"}, "enabled"), ({}, None)])
+async def test_card_authorization(hass, answer, body, state):
+    await answer(rfid=body)
+    assert details(hass).get("authorization") == state
+    assert "04A2B3C4" not in str(next(iter(hass.data[DOMAIN].values())).data)
 
 
 async def test_load_management_and_hotspot(hass, answer):
@@ -157,7 +164,7 @@ async def test_lan_address_appears_when_the_cable_is_used(hass, aioclient_mock, 
 
 
 async def test_older_firmware_without_the_new_answers(hass, answer, caplog):
-    await answer(phases=None, dip=None, sysinfo=RESPONSES["/sys-information"])
+    await answer(phases=None, dip=None, rfid=None, sysinfo=RESPONSES["/sys-information"])
     assert details(hass) == {} and "Error" not in caplog.text
 
 

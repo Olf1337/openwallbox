@@ -6,7 +6,6 @@ personal data is removed by pattern (field names and address formats), not only 
 """
 from __future__ import annotations
 
-import asyncio
 import re
 from collections.abc import Mapping
 from typing import Any
@@ -61,10 +60,9 @@ def _clean(value: Any, known: list[str], addresses: bool = True) -> Any:
     return value
 
 
-# RFID: the wallbox (firmware 3.9.0) has the first endpoint, but its own web interface does not use it and nobody has
-# documented it. What it answers decides whether it can become a switch. Whether there is anything below it is a guess.
+# RFID: nobody has documented this endpoint. Firmware 3.9.0 answers {"enabled": false} and has nothing about cards below it;
+# another firmware may tell more.
 _AUTH = "/charging-authorization"
-_PROBES = (_AUTH, *(f"{_AUTH}/{name}" for name in ("status", "cards", "rfid", "rfid-cards", "whitelist", "profile", "identifiers")))
 
 
 def _shape(value: Any) -> Any:
@@ -125,8 +123,8 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigE
             "failed_endpoints": coordinator.failed,
         }
         if coordinator.last_update_success:
-            found = await asyncio.gather(*(coordinator.client.async_probe(path) for path in _PROBES))
-            result["probes"] = [{**probe, "answer": _shape(probe.get("answer"))} for probe in found]
+            probe = await coordinator.client.async_probe(_AUTH)
+            result["probes"] = [{**probe, "answer": _shape(probe.get("answer"))}]
         result["languages"] = coordinator.languages
         result["temperature_units"] = coordinator.temp_units
     result = _clean(result, known)

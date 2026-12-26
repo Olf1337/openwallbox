@@ -80,9 +80,11 @@ def _ground_monitoring(d: dict):
     return "disabled" if group["n5"] else "enabled"
 
 
-def _hotspot(d: dict):
-    hotspot = d.get("hotspot") or {}
-    return None if "enabled" not in hotspot else "enabled" if hotspot["enabled"] else "disabled"
+def _on_off(source: str):
+    def value(d: dict):
+        enabled = (d.get(source) or {}).get("enabled")
+        return None if enabled is None else "enabled" if enabled else "disabled"
+    return value
 
 
 def _load_management(d: dict) -> dict:
@@ -215,7 +217,8 @@ SENSORS: tuple[ElliSensorDescription, ...] = (
     _detail("powerboard_product", "mdi:barcode", _field("sysinfo", "powerboard_product_number")),
     _detail("num_phases", "mdi:sine-wave", _field("phases", "num_phases")),
     _detail("ground_monitoring", "mdi:shield-check-outline", _ground_monitoring),
-    _detail("hotspot", "mdi:access-point", _hotspot),
+    _detail("hotspot", "mdi:access-point", _on_off("hotspot")),
+    _detail("authorization", "mdi:card-account-details-outline", _on_off("authorization")),
     _detail(
         "load_management", "mdi:scale-balance", lambda d: _load_management(d).get("state"),
         details_fn=lambda d: {name: value for name, value in _load_management(d).items() if name != "state"},

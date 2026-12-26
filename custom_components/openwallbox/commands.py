@@ -1,8 +1,8 @@
 """What the "Wallbox" page needs to set up a wallbox, as WebSocket commands for admins: Wi-Fi, LAN, mobile
-network, hotspot, load management, password, energy manager, the entities with its charging values, the charging log and notifications.
+network, hotspot, card authorization, load management, password, energy manager, the entities with its charging values, the charging log and notifications.
 
-The requests to the wallbox are the ones the wallbox's own web interface sends (read from its script, firmware 3.9.0). They use the
-running connection, so they cost no login.
+The requests to the wallbox are the ones the wallbox's own web interface sends (read from its script, firmware 3.9.0), except for the
+card authorization (see there). They use the running connection, so they cost no login.
 """
 from __future__ import annotations
 
@@ -38,6 +38,7 @@ WIFI = "/interfaces/wifi/client"
 LAN = "/interfaces/ethernet/profile"
 CELLULAR = "/interfaces/cellular"
 HOTSPOT = "/interfaces/wifi/ap/installer"
+AUTHORIZATION = "/charging-authorization"
 COILS = "/evse-settings/ct-coil-custom-settings"
 EEBUS = "/eebus-settings"
 IP_FIELDS = ("ip_address", "subnet_mask", "gateway", "dns_server")
@@ -341,6 +342,24 @@ async def hotspot_close(hass: HomeAssistant, coordinator: ElliCoordinator, msg: 
     return {"outcome": "done" if done else "pending"}
 
 
+# ---------- card authorization (RFID) ----------
+@_command("authorization", {vol.Required("enabled"): bool})
+async def authorization(hass: HomeAssistant, coordinator: ElliCoordinator, msg: dict[str, Any]) -> dict[str, Any]:
+    """Have the wallbox charge only after a known card, or without one.
+
+    Its web interface has texts for this but no request. The wallbox answers {"enabled": false} to a GET; the PUT is taken
+    from its other settings with that field. So only what it reports afterwards counts, not that it took the request.
+    """
+    wanted = {"enabled": msg["enabled"]}
+    try:
+        await coordinator.client.put(AUTHORIZATION, wanted)
+    except ElliConnectionError:
+        pass  # the look below tells
+    done = await _async_until(hass, coordinator, COILS_WAIT, AUTHORIZATION, wanted)
+    await coordinator.async_refresh()
+    return {"outcome": "done" if done else "pending"}
+
+
 # ---------- load management ----------
 def _check_coils(ratio: int, rated: int, limit: float | None) -> dict[str, str]:
     """The limits of the web interface. Wrong values would make the overload protection useless."""
@@ -554,7 +573,7 @@ async def notify_test(hass: HomeAssistant, watch: BoxWatch, msg: dict[str, Any])
 @callback
 def async_register(hass: HomeAssistant) -> None:
     for command in (
-        wifi_scan, wifi_connect, lan_connect, cellular, hotspot_close, coils,
+        wifi_scan, wifi_connect, lan_connect, cellular, hotspot_close, authorization, coils,
         eebus_status, eebus_devices, eebus_pair, eebus_unpair, link,
         password, log, log_price, log_delete, notify, notify_save, notify_test,
     ):

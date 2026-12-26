@@ -62,7 +62,7 @@ class Box:
         for address in {HOST, host}:
             for method, path in (
                 ("put", "/auth/password"), ("put", "/interfaces/ethernet/profile"), ("put", "/interfaces/cellular"),
-                ("put", "/interfaces/wifi/ap/installer"), ("put", "/evse-settings/ct-coil-custom-settings"),
+                ("put", "/interfaces/wifi/ap/installer"), ("put", "/charging-authorization"), ("put", "/evse-settings/ct-coil-custom-settings"),
                 ("post", "/interfaces/wifi/client/profile"), ("put", "/eebus-settings/pair"), ("post", "/eebus-settings/unpair-all"),
             ):
                 self.mock.request(method, f"https://{address}/api/v1{path}", side_effect=receive)
@@ -305,6 +305,29 @@ async def test_close_the_hotspot(hass, wallbox, ask):
     assert wallbox.sent == [("PUT", "/interfaces/wifi/ap/installer", {"enabled": False})]
 
 
+# ---------- card authorization (RFID) ----------
+@pytest.mark.parametrize("enabled", [True, False])
+@pytest.mark.parametrize(("works", "exc", "outcome"), [(True, None, "done"), (True, TimeoutError(), "done"), (False, None, "pending")])
+async def test_card_authorization(wallbox, ask, enabled, works, exc, outcome):
+    """What the wallbox reports afterwards counts, not that it took the request."""
+    wallbox.get["/charging-authorization"] = {"enabled": not enabled}
+
+    def change():
+        if works:
+            wallbox.get["/charging-authorization"] = {"enabled": enabled}
+            wallbox.renew()
+    wallbox.renew(on_send=change, exc=exc)
+    assert await ask("authorization", enabled=enabled) == {"outcome": outcome}
+    assert wallbox.sent == [("PUT", "/charging-authorization", {"enabled": enabled})]
+
+
+@pytest.mark.parametrize("status", [400, 403, 404, 405, 500])
+async def test_card_authorization_refused(wallbox, ask, status):
+    wallbox.renew(status=status)
+    assert await ask("authorization", enabled=True) == "refused"
+    assert len(wallbox.sent) == 1 and count(wallbox.mock, "/auth/login") == 0  # renew() starts the count again
+
+
 # ---------- load management ----------
 COILS = {"turns_ratio": 3000, "max_current": 100}
 
@@ -439,7 +462,7 @@ async def test_unpair_without_an_answer(wallbox, ask, status, exc, still, result
 # ---------- all ----------
 ALL = [("wifi/scan", {}), ("wifi/connect", network()), ("eebus/status", {}), ("eebus/devices", {}),
        ("eebus/pair", {"ski": "ab12"}), ("eebus/unpair", {}), ("lan/connect", lan()), ("cellular", {"enabled": True}),
-       ("hotspot/close", {}), ("coils", COILS), ("password", {"new_password": "neues-passwort"})]
+       ("hotspot/close", {}), ("authorization", {"enabled": True}), ("coils", COILS), ("password", {"new_password": "neues-passwort"})]
 
 
 @pytest.mark.parametrize(("command", "data"), ALL)

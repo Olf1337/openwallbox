@@ -95,6 +95,7 @@ class ElliCoordinator(DataUpdateCoordinator[dict]):
                 "phases": await self._async_get("/evse-settings/phases"),
                 "ct": await self._async_get("/evse-settings/ct-coil-measured-current"),
                 "coils": {},
+                "authorization": _only(await self._async_get("/charging-authorization"), "enabled"),
                 "profile": await self._async_get("/sys-settings/profile"),
             }
             if isinstance(data["ethernet"], dict) and data["ethernet"].get("enabled"):

@@ -88,6 +88,7 @@
       "num_phases": { "name": "Phasen am Anschluss" },
       "ground_monitoring": { "name": "Erdschlussüberwachung", "state": { "enabled": "Eingeschaltet", "disabled": "Ausgeschaltet" } },
       "hotspot": { "name": "Einrichtungs-Hotspot", "state": { "enabled": "Offen", "disabled": "Ausgeschaltet" } },
+      "authorization": { "name": "Kartenfreigabe (RFID)", "state": { "enabled": "Eingeschaltet", "disabled": "Ausgeschaltet" } },
       "load_management": { "name": "Lastmanagement", "state": { "off": "Ausgeschaltet", "active": "Aktiv", "custom": "Aktiv (eigene Messspulen)", "invalid": "Ungültige DIP-Schalter" } },
       "facility_current": { "name": "Max. Strom des Gebäudes je Phase" }
     },
