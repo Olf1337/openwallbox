@@ -61,6 +61,8 @@ class Box:
 
         for address in {HOST, host}:
             for method, path in (
+                ("put", "/interfaces/ethernet/profile"), ("put", "/interfaces/cellular"),
+                ("put", "/interfaces/wifi/ap/installer"), ("put", "/evse-settings/ct-coil-custom-settings"),
                 ("post", "/interfaces/wifi/client/profile"), ("put", "/eebus-settings/pair"), ("post", "/eebus-settings/unpair-all"),
             ):
                 self.mock.request(method, f"https://{address}/api/v1{path}", side_effect=receive)
@@ -74,6 +76,8 @@ class Box:
 def _fast(monkeypatch):
     monkeypatch.setattr(commands, "WIFI_WAIT", 0.03)
     monkeypatch.setattr(commands, "WIFI_CHECK", 0.01)
+    monkeypatch.setattr(commands, "CELLULAR_WAIT", 0.03)
+    monkeypatch.setattr(commands, "COILS_WAIT", 0.03)
 
 
 @pytest.fixture
@@ -183,11 +187,11 @@ async def test_wrong_password_keeps_the_old_network(wallbox, ask):
 async def test_refused(hass, wallbox, entry, ask, status):
     wallbox.renew(status=status)
     assert await ask("wifi/connect", **network()) == "refused"
-    assert hass.data["openwallbox"][entry.entry_id].wifi_busy is False
+    assert hass.data["openwallbox"][entry.entry_id].network_busy is False
 
 
 async def test_only_one_change_at_a_time(hass, wallbox, entry, ask):
-    hass.data["openwallbox"][entry.entry_id].wifi_busy = True
+    hass.data["openwallbox"][entry.entry_id].network_busy = True
     assert await ask("wifi/connect", **network()) == "busy" and wallbox.sent == []
 
 
@@ -205,6 +209,148 @@ async def test_only_one_change_at_a_time(hass, wallbox, entry, ask):
 ])
 def test_fixed_address_check(change, error):
     assert _check_static({**FIXED, **change})[1] == error
+
+
+# ---------- LAN ----------
+def lan(mode="static", **changed):
+    return {"ipv4_mode": mode, **({"ipv4_setting": {**FIXED, **changed}} if mode == "static" else {})}
+
+
+@pytest.fixture
+async def cable(hass, wallbox, entry):
+    """The wallbox hangs on the cable, and Home Assistant reaches it there."""
+    async def run(mode="dhcp", ip=IP, enabled=True):
+        wallbox.get["/interfaces/ethernet"] = {"enabled": enabled}
+        wallbox.get["/interfaces/ethernet/profile"] = {"ipv4_mode": mode, "ipv4_setting": ip}
+        wallbox.renew()
+        await hass.data["openwallbox"][entry.entry_id].async_refresh()
+    await run()
+    return run
+
+
+async def test_lan_needs_the_cable(wallbox, cable, ask):
+    await cable(enabled=False)
+    assert await ask("lan/connect", **lan()) == "no_cable" and wallbox.sent == []
+
+
+async def test_lan_check_sends_nothing(wallbox, cable, ask):
+    assert await ask("lan/connect", **lan(), check=True) == {"errors": {}}
+    assert await ask("lan/connect", **lan(gateway="192.0.3.1")) == {"errors": {"gateway": "invalid_gateway"}}
+    assert wallbox.sent == []
+
+
+async def test_lan_fixed_address_moves_the_entry(hass, wallbox, cable, entry, ask):
+    def move():
+        wallbox.get["/interfaces/ethernet/profile"] = {"ipv4_mode": "static", "ipv4_setting": FIXED}
+        wallbox.renew(host=NEW, gone=[HOST])
+    wallbox.renew(on_send=move, exc=TimeoutError())
+    assert await ask("lan/connect", **lan()) == {"outcome": "moved", "host": NEW}
+    await hass.async_block_till_done()
+    assert wallbox.sent == [("PUT", "/interfaces/ethernet/profile", {"ipv4_mode": "static", "ipv4_setting": FIXED})]
+    assert entry.data["host"] == NEW and entry.state is ConfigEntryState.LOADED
+
+
+async def test_lan_keeps_the_address_when_reached_over_wifi(wallbox, cable, entry, ask):
+    await cable(ip={**IP, "ip_address": "192.0.2.77"})
+
+    def change():
+        wallbox.get["/interfaces/ethernet/profile"] = {"ipv4_mode": "static", "ipv4_setting": FIXED}
+        wallbox.renew()
+    wallbox.renew(on_send=change)
+    assert await ask("lan/connect", **lan()) == {"outcome": "connected"}
+    assert entry.data["host"] == HOST
+
+
+async def test_lan_automatic_with_a_lost_address(wallbox, cable, entry, ask):
+    await cable("static")
+    wallbox.renew(on_send=lambda: wallbox.renew(host=NEW, gone=[HOST]))
+    assert await ask("lan/connect", **lan("dhcp")) == {"outcome": "unconfirmed", "host": HOST}
+    assert wallbox.sent == [("PUT", "/interfaces/ethernet/profile", {"ipv4_mode": "dhcp"})]
+    assert entry.data["host"] == HOST
+
+
+@pytest.mark.parametrize("status", [400, 500])
+async def test_lan_refused(hass, wallbox, cable, entry, ask, status):
+    wallbox.renew(status=status)
+    assert await ask("lan/connect", **lan()) == "refused"
+    assert hass.data["openwallbox"][entry.entry_id].network_busy is False
+
+
+# ---------- mobile network and hotspot ----------
+@pytest.mark.parametrize(("works", "outcome"), [(True, "done"), (False, "pending")])
+async def test_cellular(wallbox, ask, works, outcome):
+    def change():
+        if works:
+            wallbox.get["/interfaces/cellular"] = {"enabled": True, "status": "searching"}
+            wallbox.renew()
+    wallbox.renew(on_send=change)
+    assert await ask("cellular", enabled=True) == {"outcome": outcome}
+    assert wallbox.sent == [("PUT", "/interfaces/cellular", {"enabled": True})]
+
+
+@pytest.mark.parametrize("status", [400, 403, 500])
+async def test_cellular_refused(wallbox, ask, status):
+    wallbox.renew(status=status)
+    assert await ask("cellular", enabled=True) == "cellular_refused"
+
+
+async def test_close_the_hotspot(hass, wallbox, ask):
+    def change():
+        wallbox.get["/interfaces/wifi/ap/installer"] = {"enabled": False}
+        wallbox.renew()
+    wallbox.get["/interfaces/wifi/ap/installer"] = {"enabled": True}
+    wallbox.renew(on_send=change)
+    assert await ask("hotspot/close") == {"outcome": "done"}
+    assert wallbox.sent == [("PUT", "/interfaces/wifi/ap/installer", {"enabled": False})]
+
+
+# ---------- load management ----------
+COILS = {"turns_ratio": 3000, "max_current": 100}
+
+
+@pytest.fixture
+async def own_coils(hass, wallbox, entry):
+    off = dict.fromkeys(("n1", "n2", "n3", "n4", "n5"), False)
+    wallbox.get["/evse-settings/dip-switches"] = {"GroupA": {**off, "n1": True}, "GroupB": {**off, "n4": True, "n1": True}}
+    wallbox.get["/evse-settings/ct-coil-custom-settings"] = {"turns_ratio": 2500, "max_current": 60}
+    wallbox.renew()
+    await hass.data["openwallbox"][entry.entry_id].async_refresh()
+
+
+async def test_coils_only_when_the_switches_allow_it(wallbox, ask):
+    assert await ask("coils", **COILS) == "not_custom" and wallbox.sent == []
+
+
+@pytest.mark.parametrize(("change", "errors"), [
+    ({}, {}),
+    ({"turns_ratio": 499}, {"turns_ratio": "invalid_ratio"}),
+    ({"turns_ratio": 10001}, {"turns_ratio": "invalid_ratio"}),
+    ({"max_current": 29}, {"max_current": "invalid_rated"}),
+    ({"max_current": 201}, {"max_current": "invalid_rated"}),
+    ({"max_current": 31}, {"max_current": "rated_too_low"}),  # the building is limited to 32 A
+    ({"turns_ratio": 1000}, {"turns_ratio": "ratio_too_low"}),
+])
+async def test_coil_limits_of_the_web_interface(wallbox, own_coils, ask, change, errors):
+    assert await ask("coils", **{**COILS, **change}, check=True) == {"errors": errors}
+    if errors:
+        assert await ask("coils", **{**COILS, **change}) == {"errors": errors}
+    assert wallbox.sent == []
+
+
+async def test_save_the_coils(hass, wallbox, entry, own_coils, ask):
+    def change():
+        wallbox.get["/evse-settings/ct-coil-custom-settings"] = COILS
+        wallbox.renew()
+    wallbox.renew(on_send=change)
+    coordinator = hass.data["openwallbox"][entry.entry_id]
+    await coordinator.async_request_refresh()  # another one a moment ago must not delay the new values
+    assert await ask("coils", **COILS) == {"outcome": "done"}
+    assert wallbox.sent == [("PUT", "/evse-settings/ct-coil-custom-settings", COILS)]
+    assert coordinator.data["coils"] == COILS
+
+
+async def test_coils_that_were_not_taken_over(wallbox, own_coils, ask):
+    assert await ask("coils", **COILS) == {"outcome": "unconfirmed"}
 
 
 # ---------- energy manager ----------
@@ -245,7 +391,8 @@ async def test_unpair_without_an_answer(wallbox, ask, status, exc, still, result
 
 # ---------- all ----------
 ALL = [("wifi/scan", {}), ("wifi/connect", network()), ("eebus/status", {}), ("eebus/devices", {}),
-       ("eebus/pair", {"ski": "ab12"}), ("eebus/unpair", {})]
+       ("eebus/pair", {"ski": "ab12"}), ("eebus/unpair", {}), ("lan/connect", lan()), ("cellular", {"enabled": True}),
+       ("hotspot/close", {}), ("coils", COILS)]
 
 
 @pytest.mark.parametrize(("command", "data"), ALL)

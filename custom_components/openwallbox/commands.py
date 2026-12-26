@@ -1,5 +1,5 @@
-"""What the "Wallbox" page needs to set up a wallbox, as WebSocket commands for admins: Wi-Fi, energy manager and the
-entities with its charging values.
+"""What the "Wallbox" page needs to set up a wallbox, as WebSocket commands for admins: Wi-Fi, LAN, mobile
+network, hotspot, load management, energy manager and the entities with its charging values.
 
 The requests to the wallbox are the ones the wallbox's own web interface sends (read from its script, firmware 3.9.0). They use the
 running connection, so they cost no login.
@@ -9,6 +9,7 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Awaitable, Callable
 from ipaddress import IPv4Address, IPv4Network
+from math import sqrt
 from typing import Any
 
 import voluptuous as vol
@@ -18,16 +19,23 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 
-from .api import ElliConnectionError, ElliError
-from .const import CONF_HOST, DOMAIN, LINKED, fits
-from .coordinator import ElliCoordinator
+from .api import ElliAuthError, ElliConnectionError, ElliError
+from .const import CONF_HOST, DOMAIN, LINKED, fits, load_management
+from .coordinator import ElliCoordinator, _ip_settings
 from .panel import async_update_panel
 
 SLOW_TIMEOUT = 30  # seconds, for searching and pairing
 WIFI_WAIT = 60  # seconds the wallbox gets to appear in the new network
 WIFI_CHECK = 5  # seconds between two looks
 
+CELLULAR_WAIT = 45  # seconds, as the web interface gives it
+COILS_WAIT = 10
+
 WIFI = "/interfaces/wifi/client"
+LAN = "/interfaces/ethernet/profile"
+CELLULAR = "/interfaces/cellular"
+HOTSPOT = "/interfaces/wifi/ap/installer"
+COILS = "/evse-settings/ct-coil-custom-settings"
 EEBUS = "/eebus-settings"
 IP_FIELDS = ("ip_address", "subnet_mask", "gateway", "dns_server")
 
@@ -78,6 +86,30 @@ def _address(text: str) -> str | None:
         return None
 
 
+IP_SCHEMA = {
+    vol.Required("ipv4_mode"): vol.In(["dhcp", "static"]),
+    vol.Optional("ipv4_setting", default=dict): {vol.In(IP_FIELDS): str},
+    vol.Optional("check", default=False): bool,
+}
+
+
+def _ip_profile(
+    hass: HomeAssistant, coordinator: ElliCoordinator, msg: dict[str, Any]
+) -> tuple[dict[str, Any], dict[str, str]]:
+    """The IP settings as the wallbox wants them, and errors."""
+    profile: dict[str, Any] = {"ipv4_mode": msg["ipv4_mode"]}
+    if msg["ipv4_mode"] == "dhcp":
+        return profile, {}
+    profile["ipv4_setting"], errors = _check_static(msg["ipv4_setting"])
+    if "ip_address" not in errors and any(
+        other.data.get(CONF_HOST) == profile["ipv4_setting"]["ip_address"]
+        for other in hass.config_entries.async_entries(DOMAIN)
+        if other.entry_id != coordinator.entry.entry_id
+    ):
+        errors["ip_address"] = "address_in_use"
+    return profile, errors
+
+
 def _check_static(values: dict[str, str]) -> tuple[dict[str, str], dict[str, str]]:
     """Return (cleaned values, errors). A typo here would make the wallbox unreachable."""
     clean = {name: _address(values.get(name, "")) for name in IP_FIELDS}
@@ -117,9 +149,7 @@ async def wifi_scan(hass: HomeAssistant, coordinator: ElliCoordinator, msg: dict
     {
         vol.Required("ssid"): str,
         vol.Required("password"): str,
-        vol.Required("ipv4_mode"): vol.In(["dhcp", "static"]),
-        vol.Optional("ipv4_setting", default=dict): {vol.In(IP_FIELDS): str},
-        vol.Optional("check", default=False): bool,
+        **IP_SCHEMA,
     },
 )
 async def wifi_connect(hass: HomeAssistant, coordinator: ElliCoordinator, msg: dict[str, Any]) -> dict[str, Any]:
@@ -129,25 +159,18 @@ async def wifi_connect(hass: HomeAssistant, coordinator: ElliCoordinator, msg: d
         errors["ssid"] = "invalid_ssid"
     if not 8 <= len(msg["password"]) <= 64:
         errors["password"] = "invalid_password"
-    profile = {"SSID": msg["ssid"], "connected": True, "ipv4_mode": msg["ipv4_mode"], "password": msg["password"]}
-    if msg["ipv4_mode"] == "static":
-        profile["ipv4_setting"], wrong = _check_static(msg["ipv4_setting"])
-        if "ip_address" not in wrong and any(
-            other.data.get(CONF_HOST) == profile["ipv4_setting"]["ip_address"]
-            for other in hass.config_entries.async_entries(DOMAIN)
-            if other.entry_id != coordinator.entry.entry_id
-        ):
-            wrong["ip_address"] = "address_in_use"
-        errors.update(wrong)
+    ip, wrong = _ip_profile(hass, coordinator, msg)
+    errors.update(wrong)
+    profile = {"SSID": msg["ssid"], "connected": True, "password": msg["password"], **ip}
     if errors or msg["check"]:
         return {"errors": errors}
-    if coordinator.wifi_busy:
+    if coordinator.network_busy:
         raise CommandError("busy")
-    coordinator.wifi_busy = True
+    coordinator.network_busy = True
     try:
         return await _async_connect(hass, coordinator, profile)
     finally:
-        coordinator.wifi_busy = False
+        coordinator.network_busy = False
 
 
 async def _async_connect(
@@ -198,6 +221,157 @@ def _move_to(hass: HomeAssistant, coordinator: ElliCoordinator, host: str) -> No
         entry, unique_id=host if by_address else entry.unique_id, data={**entry.data, CONF_HOST: host}
     )
     hass.config_entries.async_schedule_reload(entry.entry_id)
+
+
+# ---------- LAN ----------
+@_command("lan/connect", IP_SCHEMA)
+async def lan_connect(hass: HomeAssistant, coordinator: ElliCoordinator, msg: dict[str, Any]) -> dict[str, Any]:
+    """Check the input, and unless only that was asked for, give the wallbox these IP settings for its cable."""
+    if not (coordinator.data.get("ethernet") or {}).get("enabled"):
+        raise CommandError("no_cable")
+    profile, errors = _ip_profile(hass, coordinator, msg)
+    if errors or msg["check"]:
+        return {"errors": errors}
+    if coordinator.network_busy:
+        raise CommandError("busy")
+    coordinator.network_busy = True
+    try:
+        return await _async_lan(hass, coordinator, profile)
+    finally:
+        coordinator.network_busy = False
+
+
+async def _async_lan(hass: HomeAssistant, coordinator: ElliCoordinator, profile: dict[str, Any]) -> dict[str, Any]:
+    """Send the IP settings and watch where the wallbox turns up."""
+    client, host = coordinator.client, coordinator.entry.data[CONF_HOST]
+    serial = coordinator.data["sysinfo"].get("commboard_serial_number")
+    target = profile.get("ipv4_setting", {}).get("ip_address")
+    # Reached over Wi-Fi or through a name, the address in Home Assistant stays as it is.
+    lan, wifi = ((coordinator.data.get(name) or {}).get("ip_address") for name in ("ethernet_profile", "wifi_profile"))
+    by_lan = host == lan if lan else bool(_address(host)) and host != wifi
+    try:
+        await client.put(LAN, profile, SLOW_TIMEOUT)
+    except ElliConnectionError:
+        pass  # it may already have left the old address while answering
+
+    same, before = 0, None
+    end = hass.loop.time() + WIFI_WAIT
+    while hass.loop.time() < end:
+        await asyncio.sleep(WIFI_CHECK)
+        if by_lan and target and target != host:  # an answer at the old address only means that it has not switched yet
+            if await client.async_answers_at(target, serial):
+                _move_to(hass, coordinator, target)
+                return {"outcome": "moved", "host": target}
+            continue
+        try:
+            now = _ip_settings(await client.get(LAN))
+        except ElliError:
+            same = 0
+            continue
+        address = now.get("ip_address")
+        if now.get("ipv4_mode") != profile["ipv4_mode"] or not address or (target and address != target):
+            same = 0
+            continue
+        # The router may hand out another address a moment later, so it has to stay the same for two looks.
+        same, before = (same + 1 if address == before else 1), address
+        if same < 2:
+            continue
+        if by_lan and address != host:
+            if not await client.async_answers_at(address, serial):
+                continue
+            _move_to(hass, coordinator, address)
+            return {"outcome": "moved", "host": address}
+        await coordinator.async_refresh()  # at once: a requested one may wait 10 s
+        return {"outcome": "connected"}
+    await coordinator.async_refresh()
+    return {"outcome": "unconfirmed", "host": host}
+
+
+# ---------- mobile network and hotspot ----------
+async def _async_until(
+    hass: HomeAssistant, coordinator: ElliCoordinator, seconds: float, path: str, wanted: dict[str, Any]
+) -> bool:
+    """Wait until the wallbox reports these values."""
+    end = hass.loop.time() + seconds
+    while True:
+        try:
+            now = await coordinator.client.get(path)
+        except ElliAuthError:
+            raise
+        except ElliError:
+            now = None
+        if isinstance(now, dict) and all(now.get(name) == value for name, value in wanted.items()):
+            return True
+        if hass.loop.time() >= end:
+            return False
+        await asyncio.sleep(WIFI_CHECK)
+
+
+@_command("cellular", {vol.Required("enabled"): bool})
+async def cellular(hass: HomeAssistant, coordinator: ElliCoordinator, msg: dict[str, Any]) -> dict[str, Any]:
+    """Switch the mobile network on or off."""
+    wanted = {"enabled": msg["enabled"]}
+    try:
+        await coordinator.client.put(CELLULAR, wanted, SLOW_TIMEOUT)
+    except ElliConnectionError:
+        pass  # the look below tells
+    except ElliError as err:
+        raise CommandError("cellular_refused") from err
+    done = await _async_until(hass, coordinator, CELLULAR_WAIT, CELLULAR, wanted)
+    await coordinator.async_refresh()
+    return {"outcome": "done" if done else "pending"}
+
+
+@_command("hotspot/close")
+async def hotspot_close(hass: HomeAssistant, coordinator: ElliCoordinator, msg: dict[str, Any]) -> dict[str, Any]:
+    """Close the hotspot for the installation. The web interface has no way to open it again either."""
+    lan, wifi = coordinator.data.get("ethernet") or {}, coordinator.data.get("wifi") or {}
+    if not lan.get("enabled") and not wifi.get("connected_profile_SSID"):
+        raise CommandError("only_way")  # nobody could reach the wallbox any more
+    wanted = {"enabled": False}
+    try:
+        await coordinator.client.put(HOTSPOT, wanted, SLOW_TIMEOUT)
+    except ElliConnectionError:
+        pass
+    done = await _async_until(hass, coordinator, COILS_WAIT, HOTSPOT, wanted)
+    await coordinator.async_refresh()
+    return {"outcome": "done" if done else "pending"}
+
+
+# ---------- load management ----------
+def _check_coils(ratio: int, rated: int, limit: float | None) -> dict[str, str]:
+    """The limits of the web interface. Wrong values would make the overload protection useless."""
+    errors = {}
+    if not 500 <= ratio <= 10000:
+        errors["turns_ratio"] = "invalid_ratio"
+    if not 30 <= rated <= 200:
+        errors["max_current"] = "invalid_rated"
+    elif limit and rated < limit:
+        errors["max_current"] = "rated_too_low"
+    if not errors and rated * sqrt(2) / ratio > 0.1:  # A, what the input of the wallbox takes
+        errors["turns_ratio"] = "ratio_too_low"
+    return errors
+
+
+@_command("coils", {
+    vol.Required("turns_ratio"): int, vol.Required("max_current"): int, vol.Optional("check", default=False): bool,
+})
+async def coils(hass: HomeAssistant, coordinator: ElliCoordinator, msg: dict[str, Any]) -> dict[str, Any]:
+    """Check the values of measuring coils of your own, and unless only that was asked for, save them in the wallbox."""
+    setting = load_management(coordinator.data.get("dip"), coordinator.data.get("coils")) or {}
+    if setting.get("state") != "custom":
+        raise CommandError("not_custom")
+    values = {"turns_ratio": msg["turns_ratio"], "max_current": msg["max_current"]}
+    errors = _check_coils(values["turns_ratio"], values["max_current"], setting.get("building_limit"))
+    if errors or msg["check"]:
+        return {"errors": errors}
+    try:
+        await coordinator.client.put(COILS, values, SLOW_TIMEOUT)
+    except ElliConnectionError:
+        pass
+    done = await _async_until(hass, coordinator, COILS_WAIT, COILS, values)
+    await coordinator.async_refresh()
+    return {"outcome": "done" if done else "unconfirmed"}
 
 
 # ---------- energy manager ----------
@@ -287,5 +461,8 @@ async def link(hass: HomeAssistant, connection: websocket_api.ActiveConnection, 
 
 @callback
 def async_register(hass: HomeAssistant) -> None:
-    for command in (wifi_scan, wifi_connect, eebus_status, eebus_devices, eebus_pair, eebus_unpair, link):
+    for command in (
+        wifi_scan, wifi_connect, lan_connect, cellular, hotspot_close, coils,
+        eebus_status, eebus_devices, eebus_pair, eebus_unpair, link,
+    ):
         websocket_api.async_register_command(hass, command)

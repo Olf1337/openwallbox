@@ -31,8 +31,9 @@ Exploit.
   Hostname, Artikelnummern der beiden Boards, Phasen am Anschluss, Erdschlussüberwachung und eingestellter Höchststrom des
   Gebäudes. Du findest sie beim Gerät unter „Diagnose“, jeweils sobald die Wallbox einen Wert dafür liefert
 - **Button:** Neustart
-- **WLAN und Energiemanager einrichten:** direkt auf der Seite „Wallbox“ das Netzwerk wechseln, eine feste IP-Adresse vergeben,
-  einen Energiemanager wie EVCC per EEBUS koppeln
+- **Verbindungen einrichten:** direkt auf der Seite „Wallbox“ WLAN und LAN einstellen, auch mit fester IP-Adresse, Mobilfunk
+  ein- und ausschalten, den Einrichtungs-Hotspot abschalten und einen Energiemanager wie EVCC per EEBUS koppeln
+- **Lastmanagement und DIP-Schalter ansehen:** Stellung der Schalter, was sie bedeuten, und ein Hinweis, wenn etwas nicht zusammenpasst
 - **Auswahlfelder:** Sprache, Temperatureinheit
 - **Ladewerte aus EVCC oder anderen Integrationen:** Leistung, Ladestand, Phasen, Fahrzeug und Lademodus auf derselben Seite
 
@@ -102,6 +103,21 @@ nicht in Home Assistant gespeichert.
 > [!WARNING]
 > Mit falschem WLAN-Passwort oder falscher Adresse ist die Wallbox womöglich nicht mehr erreichbar. Dann brauchst du ein
 > LAN-Kabel oder ihren Hotspot, um sie neu einzurichten.
+
+**LAN einrichten:** Seite „Wallbox“ → **Einstellungen** → bei **LAN** auf **Ändern**. Das geht, sobald ein Kabel steckt. Du hast
+die Wahl zwischen DHCP und fester Adresse wie beim WLAN.
+
+**Mobilfunk und Hotspot:** Auch beides findest du dort. Lehnt die Wallbox das Einschalten des Mobilfunks ab, hat ihn womöglich der
+Anbieter gesperrt. Den Einrichtungs-Hotspot kannst du abschalten, aber nicht von Home Assistant aus wieder öffnen. Ist er der einzige
+Weg zur Wallbox, lässt OpenWallbox ihn an.
+
+**Lastmanagement:** Bei **Lastmanagement** auf **Ansehen** siehst du beide Gruppen der DIP-Schalter, die eingestellte Messspule, den
+Höchststrom des Gebäudes und den maximalen Ladestrom. OpenWallbox weist darauf hin, wenn die Schalter ungültig stehen, die Messspule zu klein ist
+oder Messspulen und Energiemanager gleichzeitig eingerichtet sind. Die Schalter selbst stellt nur eine Elektrofachkraft in der Wallbox um.
+
+> [!CAUTION]
+> Stehen die DIP-Schalter auf eigene Messspulen, kannst du Windungsverhältnis und Primärstrom ändern. Falsche Werte setzen den
+> Überlastschutz außer Kraft. Übernimm nur, was auf der Messspule steht, und frag im Zweifel eine Elektrofachkraft.
 
 **Energiemanager koppeln:** Seite „Wallbox“ → **Einstellungen** → bei **Energiemanager** auf **Verwalten**. OpenWallbox zeigt die Geräte, die die Wallbox
 gefunden hat, und die Kennungen (SKI) beider Seiten zum Vergleichen. Eine bestehende Kopplung kannst du dort aufheben. Danach
@@ -174,9 +190,11 @@ EVBox G5). It talks to the wallbox's own API on your network. No flashing, no ro
   and shows them as a fixed list (**Adjust individually** unlocks it), otherwise choose each one yourself. The charging mode can be switched on the page.
 - **Measuring coils:** their currents are shown only if you tick “Measuring coils (CT) are connected” during setup or later under
   **Configure**. Without coils the wallbox reports meaningless values. After an update from 0.3 they are hidden at first.
-- **Wi-Fi and energy manager:** on the page “Wallbox” under **Settings**, admins can move the wallbox to another Wi-Fi, give it a fixed IP address
-  and pair an energy manager such as EVCC over EEBUS. With a wrong Wi-Fi password or address the wallbox may become unreachable, and
+- **Connections:** on the page “Wallbox” under **Settings**, admins can set up Wi-Fi and LAN (also with a fixed IP address), switch the mobile
+  network, switch off the setup hotspot and pair an energy manager such as EVCC over EEBUS. With a wrong Wi-Fi password or address the wallbox may become unreachable, and
   you then need a LAN cable or its hotspot.
+- **Load management:** the page shows the DIP switches, what they mean, and a warning if they are invalid or do not fit together. Turns ratio
+  and rated current can be changed if the switches are set to your own measuring coils. Wrong values disable the overload protection.
 - **New IP address or password:** Settings → Devices & services → OpenWallbox → ⋮ → **Reconfigure**. Entities,
   history and linked sensors are kept.
 - **You need:** Home Assistant 2024.12 or newer, the wallbox's IP address and the configuration

@@ -11,7 +11,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from homeassistant.util import dt as dt_util
 
 from .api import ElliAuthError, ElliClient, ElliError
-from .const import DEFAULT_SCAN_INTERVAL, DOMAIN
+from .const import DEFAULT_SCAN_INTERVAL, DOMAIN, load_management
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -24,6 +24,11 @@ def _ip_settings(profile) -> dict:
     settings = settings if isinstance(settings, dict) else {}
     names = ("ip_address", "subnet_mask", "gateway", "dns_server")
     return {"ipv4_mode": profile.get("ipv4_mode"), **{name: settings.get(name) for name in names}}
+
+
+def _only(answer, *names: str) -> dict:
+    """These fields of an answer and no others: the one about the hotspot may hold its password."""
+    return {name: answer[name] for name in names if name in answer} if isinstance(answer, dict) else {}
 
 
 def _connected(profiles) -> dict:
@@ -50,8 +55,8 @@ class ElliCoordinator(DataUpdateCoordinator[dict]):
         # For the diagnostics: endpoints without an answer in the last poll, and when it last worked.
         self.failed: dict[str, str] = {}
         self.last_success: datetime | None = None
-        # For the page (commands.py): a Wi-Fi change is running, and the energy managers of the last search.
-        self.wifi_busy = False
+        # For the page (commands.py): a change of Wi-Fi or LAN is running, and the energy managers of the last search.
+        self.network_busy = False
         self.eebus_found: dict[str, dict] = {}
 
     async def _async_get(self, path: str):
@@ -84,14 +89,18 @@ class ElliCoordinator(DataUpdateCoordinator[dict]):
                 "ethernet": await self._async_get("/interfaces/ethernet"),
                 "ethernet_profile": {},
                 "cellular": await self._async_get("/interfaces/cellular"),
+                "hotspot": _only(await self._async_get("/interfaces/wifi/ap/installer"), "enabled"),
                 "eebus": await self._async_get("/eebus-settings/paired-devices"),
                 "dip": await self._async_get("/evse-settings/dip-switches"),
                 "phases": await self._async_get("/evse-settings/phases"),
                 "ct": await self._async_get("/evse-settings/ct-coil-measured-current"),
+                "coils": {},
                 "profile": await self._async_get("/sys-settings/profile"),
             }
             if isinstance(data["ethernet"], dict) and data["ethernet"].get("enabled"):
                 data["ethernet_profile"] = _ip_settings(await self._async_get("/interfaces/ethernet/profile"))
+            if (load_management(data["dip"], None) or {}).get("state") == "custom":
+                data["coils"] = _only(await self._async_get("/evse-settings/ct-coil-custom-settings"), "turns_ratio", "max_current")
         except ElliAuthError as err:
             # Stops polling and triggers Home Assistant's reauth flow — no login loop,
             # so we never trip the 5-attempt lockout.

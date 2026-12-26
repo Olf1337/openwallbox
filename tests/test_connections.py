@@ -30,6 +30,7 @@ def answer(hass, aioclient_mock, entry):
             "cellular": "/interfaces/cellular", "eebus": "/eebus-settings/paired-devices",
             "lan_profile": "/interfaces/ethernet/profile", "sysinfo": "/sys-information",
             "dip": "/evse-settings/dip-switches", "phases": "/evse-settings/phases",
+            "hotspot": "/interfaces/wifi/ap/installer",
         }
         answers = {**RESPONSES, **{paths[k]: v for k, v in changed.items()}}
         aioclient_mock.post(f"{BASE}/auth/login", json={"access_token": "a1", "refresh_token": "r1"})
@@ -108,7 +109,7 @@ async def test_details_as_sensors(hass, answer):
         "wifi_ip": "192.0.2.10", "wifi_ip_mode": "dhcp", "wifi_subnet": "255.255.255.0", "wifi_gateway": "192.0.2.1",
         "wifi_dns": "192.0.2.53", "wifi_mac": "00:00:5e:00:53:01", "lan_mac": "00:00:5e:00:53:02", "hostname": "wallbox-1",
         "commboard_product": "690600000001", "powerboard_product": "690600000002", "num_phases": "3",
-        "ground_monitoring": "enabled",  # no LAN address without a cable, no building limit with 0 A
+        "ground_monitoring": "enabled", "load_management": "off",  # no LAN address without a cable, no building limit with 0 A
     }
     assert "wlan-geheim" not in str(hass.states.async_all())
 
@@ -117,6 +118,18 @@ async def test_ground_monitoring_off_and_building_limit(hass, answer):
     await answer(dip={"GroupA": {**GROUP, "n5": True}, "GroupB": {**GROUP, "n1": True}})
     found = details(hass)
     assert found["ground_monitoring"] == "disabled" and found["facility_current"] == "6.0"
+
+
+async def test_load_management_and_hotspot(hass, answer):
+    found = await answer(
+        dip={"GroupA": {**GROUP, "n2": True}, "GroupB": {**GROUP, "n1": True, "n3": True}},
+        hotspot={"enabled": True, "SSID": "Elli", "password": "hotspot-geheim"},
+    )
+    assert details(hass)["hotspot"] == "enabled" and "hotspot-geheim" not in str(next(iter(hass.data[DOMAIN].values())).data)
+    assert pick(found, "load_management") == ("active", {
+        "dip_group_a": "01000", "dip_group_b": "10100", "coil_model": "Nidec C-CT-10", "turns_ratio": 3000,
+        "rated_current": 60, "building_limit": 16.0,
+    })
 
 
 async def test_lan_address_appears_when_the_cable_is_used(hass, aioclient_mock, answer):

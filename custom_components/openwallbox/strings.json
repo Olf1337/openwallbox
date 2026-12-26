@@ -73,7 +73,7 @@
       "ct_l1": { "name": "CT current L1" },
       "ct_l2": { "name": "CT current L2" },
       "ct_l3": { "name": "CT current L3" },
-      "cellular": { "name": "Cellular", "state": { "active": "Active", "disabled": "Off" } },
+      "cellular": { "name": "Cellular", "state": { "active": "Active", "disabled": "Off", "pending": "Changing", "searching": "Searching" } },
       "wifi_ip": { "name": "IP address (Wi-Fi)" },
       "wifi_ip_mode": { "name": "IP address assignment (Wi-Fi)", "state": { "dhcp": "Automatic (DHCP)", "static": "Fixed" } },
       "wifi_subnet": { "name": "Subnet mask (Wi-Fi)" },
@@ -87,6 +87,8 @@
       "powerboard_product": { "name": "Power board product number" },
       "num_phases": { "name": "Phases of the supply" },
       "ground_monitoring": { "name": "Ground monitoring", "state": { "enabled": "On", "disabled": "Off" } },
+      "hotspot": { "name": "Setup hotspot", "state": { "enabled": "Open", "disabled": "Off" } },
+      "load_management": { "name": "Load management", "state": { "off": "Off", "active": "Active", "custom": "Active (own measuring coils)", "invalid": "Invalid DIP switches" } },
       "facility_current": { "name": "Max. building current per phase" }
     },
     "button": {

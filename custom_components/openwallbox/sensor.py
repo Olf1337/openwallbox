@@ -15,7 +15,7 @@ from homeassistant.const import EntityCategory, UnitOfElectricCurrent
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import CONF_CT_COILS, DOMAIN, PHASE_SENSORS, decode_max_current, parse_amp
+from .const import CONF_CT_COILS, DOMAIN, PHASE_SENSORS, decode_max_current, load_management, parse_amp
 from .coordinator import ElliCoordinator
 from .entity import ElliEntity
 
@@ -78,6 +78,15 @@ def _ground_monitoring(d: dict):
     if not isinstance(group, dict) or group.get("n5") is None:
         return None
     return "disabled" if group["n5"] else "enabled"
+
+
+def _hotspot(d: dict):
+    hotspot = d.get("hotspot") or {}
+    return None if "enabled" not in hotspot else "enabled" if hotspot["enabled"] else "disabled"
+
+
+def _load_management(d: dict) -> dict:
+    return load_management(d.get("dip"), d.get("coils")) or {}
 
 
 def _cellular_details(d: dict) -> dict:
@@ -206,6 +215,11 @@ SENSORS: tuple[ElliSensorDescription, ...] = (
     _detail("powerboard_product", "mdi:barcode", _field("sysinfo", "powerboard_product_number")),
     _detail("num_phases", "mdi:sine-wave", _field("phases", "num_phases")),
     _detail("ground_monitoring", "mdi:shield-check-outline", _ground_monitoring),
+    _detail("hotspot", "mdi:access-point", _hotspot),
+    _detail(
+        "load_management", "mdi:scale-balance", lambda d: _load_management(d).get("state"),
+        details_fn=lambda d: {name: value for name, value in _load_management(d).items() if name != "state"},
+    ),
     _detail(
         "facility_current", "mdi:home-lightning-bolt-outline", _facility_current,
         device_class=SensorDeviceClass.CURRENT, native_unit_of_measurement=UnitOfElectricCurrent.AMPERE,
@@ -241,6 +255,7 @@ class ElliSensor(ElliEntity, SensorEntity):
     _unrecorded_attributes = frozenset({
         "hostname", "mac_address", "ipv4_mode", "ip_address", "subnet_mask", "gateway", "dns_server",
         "brand", "model", "apn", "rssi",
+        "dip_group_a", "dip_group_b", "coil_model", "turns_ratio", "rated_current", "building_limit",
     })
 
     def __init__(self, coordinator: ElliCoordinator, description: ElliSensorDescription) -> None:

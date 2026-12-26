@@ -20,6 +20,7 @@ RESPONSES = {
     "/interfaces/ethernet": {},
     "/interfaces/ethernet/profile": {},
     "/interfaces/cellular": {"enabled": False},
+    "/interfaces/wifi/ap/installer": {},
     "/eebus-settings/paired-devices": [],
     "/evse-settings/dip-switches": {"GroupB": {"n1": 1, "n2": 0, "n3": 1, "n4": 0, "n5": 0}},
     "/evse-settings/phases": {"num_phases": 3},

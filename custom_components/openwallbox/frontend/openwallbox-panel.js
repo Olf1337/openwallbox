@@ -51,8 +51,23 @@ const TEXT = {
     err: {
       invalid_ssid: "Gib den Namen des Netzwerks ein, höchstens 32 Zeichen.", invalid_password: "Ein WLAN-Passwort hat 8 bis 64 Zeichen.", invalid_ip: "Das ist keine gültige IP-Adresse.", invalid_mask: "Das ist keine gültige Subnetzmaske, zum Beispiel 255.255.255.0.",
       invalid_gateway: "Das Gateway muss eine andere Adresse im selben Netzwerk sein.", address_in_use: "Diese Adresse nutzt schon eine andere eingerichtete Wallbox.",
-      offline: "Die Wallbox antwortet gerade nicht.", refused: "Die Wallbox hat das abgelehnt. Es wurde nichts geändert.", busy: "Die Wallbox wechselt gerade schon das WLAN.", not_found: "Das Gerät ist nicht mehr zu finden. Suche noch einmal.", no_sensor: "Diesen Sensor gibt es nicht mehr.", wrong_unit: "Dieser Sensor hat die falsche Einheit.",
+      offline: "Die Wallbox antwortet gerade nicht.", refused: "Die Wallbox hat das abgelehnt. Es wurde nichts geändert.", busy: "Die Wallbox ändert gerade schon ihre Netzwerkeinstellungen.", no_cable: "An der Wallbox steckt gerade kein LAN-Kabel.", cellular_refused: "Die Wallbox hat das abgelehnt. Womöglich hat der Anbieter den Mobilfunk gesperrt, dann hilft nur sein Kundendienst.", only_way: "Ohne den Hotspot wäre die Wallbox nicht mehr erreichbar.", not_custom: "Eigene Werte gelten nur, wenn die DIP-Schalter auf eigene Messspulen stehen.",
+      invalid_ratio: "Gib eine ganze Zahl von 500 bis 10000 ein.", invalid_rated: "Gib eine ganze Zahl von 30 bis 200 ein.", rated_too_low: "Das ist weniger als der Höchststrom des Gebäudes.", ratio_too_low: "Für diesen Primärstrom ist das Windungsverhältnis zu klein.", not_found: "Das Gerät ist nicht mehr zu finden. Suche noch einmal.", no_sensor: "Diesen Sensor gibt es nicht mehr.", wrong_unit: "Dieser Sensor hat die falsche Einheit.",
     },
+    lanChange: "LAN einrichten", cellularChange: "Mobilfunk ändern", hotspot: "Einrichtungs-Hotspot", hotspotChange: "Hotspot abschalten", load: "Lastmanagement", loadChange: "Lastmanagement und DIP-Schalter ansehen", view: "Ansehen", parts: { net: "Verbindungen", charge: "Laden", device: "Gerät" },
+    lanNoCable: "Kein Kabel angeschlossen. Einrichten geht, sobald eines steckt.", lanAsk: "Die Wallbox übernimmt diese Einstellungen für das LAN-Kabel. Passen sie nicht zu deinem Netzwerk, ist sie über das Kabel nicht mehr erreichbar.", lanDo: "Übernehmen", lanAuto: "Die Wallbox bekommt ihre Adresse vom Router.",
+    lanBusy: "Die Wallbox übernimmt die Einstellungen. Das dauert bis zu einer Minute. Schalte sie jetzt nicht aus.",
+    lanOut: {
+      connected: () => "Die Wallbox hat die neuen LAN-Einstellungen übernommen.", moved: h => `Die Wallbox hat die neuen LAN-Einstellungen übernommen. Home Assistant nutzt jetzt ihre neue Adresse ${h}.`,
+      unconfirmed: h => `Ob die Wallbox die Einstellungen übernommen hat, ließ sich nicht feststellen. Antwortet sie nicht mehr unter ${h}, sieh im Router nach ihrer neuen Adresse und trag sie unter Einstellungen → Geräte & Dienste → OpenWallbox → ⋮ → „Neu konfigurieren“ ein.`,
+    },
+    cellularOn: "Die Wallbox verbindet sich dann über das Mobilfunknetz mit dem Internet.", cellularOff: "Ohne Mobilfunk kommt die Wallbox nur noch über WLAN oder LAN ins Internet. Home Assistant erreicht sie weiter wie bisher.", turnOn: "Einschalten", turnOff: "Ausschalten",
+    cellularBusy: "Die Wallbox stellt den Mobilfunk um. Das dauert bis zu einer Minute.", cellularDone: on => on ? "Mobilfunk ist eingeschaltet. Bis die Verbindung steht, kann es etwas dauern." : "Mobilfunk ist ausgeschaltet.", cellularPending: "Die Wallbox meldet die Änderung noch nicht. Sieh in ein paar Minuten noch einmal nach.",
+    hotspotAsk: "Den Hotspot brauchst du nur, um die Wallbox ohne Heimnetz einzurichten. Von Home Assistant aus lässt er sich nicht wieder öffnen.", hotspotOnly: "Die Wallbox ist weder per WLAN noch per LAN verbunden. Ohne den Hotspot wäre sie nicht mehr erreichbar. Richte zuerst WLAN oder LAN ein.", hotspotBusy: "Der Hotspot wird abgeschaltet …", hotspotDone: "Der Hotspot ist abgeschaltet.", hotspotPending: "Die Wallbox meldet den Hotspot noch als offen. Sieh in ein paar Minuten noch einmal nach.",
+    check: n => `Bitte prüfen: ${n}`, upTo: a => `bis ${a} A je Phase`, alerts: { invalid: "Die DIP-Schalter in der Wallbox stehen auf einer ungültigen Kombination. Lass sie von einer Elektrofachkraft prüfen.", both: "Messspulen und Energiemanager sind gleichzeitig eingerichtet. Dafür ist die Wallbox laut Hersteller nicht gedacht.", rated: "Die Messspule ist für weniger Strom ausgelegt, als für das Gebäude eingestellt ist. Lass das von einer Elektrofachkraft prüfen." },
+    powerText: "Mit Messspulen am Hausanschluss drosselt die Wallbox das Laden, bevor der eingestellte Höchststrom des Gebäudes überschritten wird.", dipA: "Gruppe A", dipB: "Gruppe B", dipAText: "1 bis 4: Messspule, 5: Erdschlussüberwachung", dipBText: "Ladestrom und Höchststrom des Gebäudes", dipSay: (g, on) => `${g}: ${on ? `Schalter ${on} an` : "alle Schalter aus"}`, dipFoot: "Die Schalter sitzen im Gehäuse der Wallbox. Umstellen darf sie nur eine Elektrofachkraft.",
+    coil: "Messspule", coilNone: "Keine eingestellt", coilOwn: "Eigene Werte", ratio: "Windungsverhältnis", rated: "Primärstrom der Messspule", building: "Höchststrom des Gebäudes je Phase", noLimit: "Keiner eingestellt", ground: "Erdschlussüberwachung", notMeant: "Nicht vorgesehen",
+    coilsDo: "Werte ändern", ratioLabel: "Windungsverhältnis, 1 zu …", ratedLabel: "Primärstrom in A", ratioHint: "500 bis 10000. Steht auf der Messspule.", ratedHint: "30 bis 200 A. Steht auf der Messspule.", coilsAsk: "Falsche Werte setzen den Überlastschutz außer Kraft: Die Wallbox misst dann zu wenig Strom und lädt weiter, obwohl der Hausanschluss überlastet ist. Übernimm nur Werte, die auf der Messspule stehen. Im Zweifel frag eine Elektrofachkraft.", coilsSave: "Werte übernehmen", coilsBusy: "Die Wallbox übernimmt die Werte …", coilsDone: "Die Wallbox hat die Werte übernommen.", coilsUnsure: "Die Wallbox meldet die neuen Werte noch nicht. Sieh gleich noch einmal nach.",
     skiDevice: "Kennung (SKI) des Energiemanagers", skiOwn: "Kennung (SKI) dieser Wallbox", eebusLoad: "Kopplung wird abgefragt …", eebusUp: "Gekoppelt und verbunden", eebusDown: "Gekoppelt, gerade nicht verbunden",
     unpair: "Kopplung aufheben", unpairAsk: n => `„${n}“ kann diese Wallbox dann nicht mehr steuern, zum Beispiel für das Laden mit Solarstrom, und bekommt keine Werte mehr von ihr. Um ihn wieder zu nutzen, musst du beide neu koppeln.`, unpaired: "Die Kopplung ist aufgehoben.",
     searching: "Die Wallbox sucht nach Energiemanagern …", foundNone: "Kein Energiemanager gefunden. Er muss eingeschaltet und im selben Netzwerk wie die Wallbox sein.", found: "Gefundene Geräte", compare: "Stimmt diese Kennung mit der überein, die dein Energiemanager anzeigt?", pair: "Koppeln",
@@ -107,8 +122,23 @@ const TEXT = {
     err: {
       invalid_ssid: "Enter the name of the network, at most 32 characters.", invalid_password: "A Wi-Fi password has 8 to 64 characters.", invalid_ip: "This is not a valid IP address.", invalid_mask: "This is not a valid subnet mask, for example 255.255.255.0.",
       invalid_gateway: "The gateway has to be another address in the same network.", address_in_use: "Another configured wallbox already uses this address.",
-      offline: "The wallbox does not answer at the moment.", refused: "The wallbox refused this. Nothing was changed.", busy: "The wallbox is already changing its Wi-Fi.", not_found: "The device can no longer be found. Search again.", no_sensor: "This sensor no longer exists.", wrong_unit: "This sensor has the wrong unit.",
+      offline: "The wallbox does not answer at the moment.", refused: "The wallbox refused this. Nothing was changed.", busy: "The wallbox is already changing its network settings.", no_cable: "There is no LAN cable in the wallbox at the moment.", cellular_refused: "The wallbox refused this. The provider may have locked the mobile network; then only its support can help.", only_way: "Without the hotspot the wallbox could no longer be reached.", not_custom: "Own values only apply when the DIP switches are set to your own measuring coils.",
+      invalid_ratio: "Enter a whole number from 500 to 10000.", invalid_rated: "Enter a whole number from 30 to 200.", rated_too_low: "This is less than the limit of the building.", ratio_too_low: "The turns ratio is too small for this rated current.", not_found: "The device can no longer be found. Search again.", no_sensor: "This sensor no longer exists.", wrong_unit: "This sensor has the wrong unit.",
     },
+    lanChange: "Set up LAN", cellularChange: "Change mobile network", hotspot: "Setup hotspot", hotspotChange: "Switch off the hotspot", load: "Load management", loadChange: "View load management and DIP switches", view: "View", parts: { net: "Connections", charge: "Charging", device: "Device" },
+    lanNoCable: "No cable connected. It can be set up once there is one.", lanAsk: "The wallbox takes over these settings for its LAN cable. If they do not fit your network, it can no longer be reached by cable.", lanDo: "Apply", lanAuto: "The wallbox gets its address from the router.",
+    lanBusy: "The wallbox is applying the settings. This takes up to a minute. Do not switch it off now.",
+    lanOut: {
+      connected: () => "The wallbox uses the new LAN settings.", moved: h => `The wallbox uses the new LAN settings. Home Assistant now uses its new address ${h}.`,
+      unconfirmed: h => `It is not clear whether the wallbox took over the settings. If it no longer answers at ${h}, look up its new address in your router and enter it under Settings → Devices & services → OpenWallbox → ⋮ → “Reconfigure”.`,
+    },
+    cellularOn: "The wallbox then connects to the internet over the mobile network.", cellularOff: "Without the mobile network the wallbox reaches the internet only over Wi-Fi or LAN. Home Assistant reaches it as before.", turnOn: "Switch on", turnOff: "Switch off",
+    cellularBusy: "The wallbox is switching the mobile network. This takes up to a minute.", cellularDone: on => on ? "The mobile network is on. It may take a while until it is connected." : "The mobile network is off.", cellularPending: "The wallbox does not report the change yet. Look again in a few minutes.",
+    hotspotAsk: "You only need the hotspot to set up the wallbox without a home network. It cannot be opened again from Home Assistant.", hotspotOnly: "The wallbox is connected neither by Wi-Fi nor by LAN. Without the hotspot it could no longer be reached. Set up Wi-Fi or LAN first.", hotspotBusy: "Switching off the hotspot …", hotspotDone: "The hotspot is off.", hotspotPending: "The wallbox still reports the hotspot as open. Look again in a few minutes.",
+    check: n => `Please check: ${n}`, upTo: a => `up to ${a} A per phase`, alerts: { invalid: "The DIP switches in the wallbox are set to an invalid combination. Have them checked by an electrician.", both: "Measuring coils and an energy manager are set up at the same time. According to the manufacturer the wallbox is not meant for that.", rated: "The measuring coil is rated for less current than the limit set for the building. Have this checked by an electrician." },
+    powerText: "With measuring coils at the house connection, the wallbox reduces charging before the limit set for the building is exceeded.", dipA: "Group A", dipB: "Group B", dipAText: "1 to 4: measuring coil, 5: ground fault monitoring", dipBText: "Charge current and limit of the building", dipSay: (g, on) => `${g}: ${on ? `switch ${on} on` : "all switches off"}`, dipFoot: "The switches are inside the wallbox. Only an electrician may change them.",
+    coil: "Measuring coil", coilNone: "None set", coilOwn: "Own values", ratio: "Turns ratio", rated: "Rated current of the coil", building: "Limit of the building per phase", noLimit: "None set", ground: "Ground fault monitoring", notMeant: "Not intended",
+    coilsDo: "Change values", ratioLabel: "Turns ratio, 1 to …", ratedLabel: "Rated current in A", ratioHint: "500 to 10000. Printed on the coil.", ratedHint: "30 to 200 A. Printed on the coil.", coilsAsk: "Wrong values disable the overload protection: the wallbox then measures too little current and keeps charging although the house connection is overloaded. Only enter values printed on the coil. If in doubt, ask an electrician.", coilsSave: "Apply values", coilsBusy: "The wallbox is applying the values …", coilsDone: "The wallbox uses the new values.", coilsUnsure: "The wallbox does not report the new values yet. Look again in a moment.",
     skiDevice: "ID (SKI) of the energy manager", skiOwn: "ID (SKI) of this wallbox", eebusLoad: "Reading the pairing …", eebusUp: "Paired and connected", eebusDown: "Paired, not connected at the moment",
     unpair: "Remove pairing", unpairAsk: n => `“${n}” can then no longer control this wallbox, for example for solar charging, and gets no more values from it. To use it again, you have to pair both anew.`, unpaired: "The pairing was removed.",
     searching: "The wallbox is looking for energy managers …", foundNone: "No energy manager found. It has to be switched on and in the same network as the wallbox.", found: "Devices found", compare: "Does this ID match the one your energy manager shows?", pair: "Pair",
@@ -286,6 +316,11 @@ button.chip, a.chip { cursor: pointer; min-height: 40px; font-weight: 600; } .ch
 .ask { display: flex; gap: 12px; align-items: flex-start; } .ask svg { flex: none; margin-top: 1px; color: var(--warm); } .edit .ask p { color: var(--fg); }
 .busy { display: flex; gap: 12px; align-items: center; min-height: 44px; } .busy i { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--cut-d); border-top-color: var(--accent); animation: turn .9s linear infinite; } @keyframes turn { to { transform: rotate(1turn); } }
 .edit dl { display: grid; gap: 10px; margin: 0; } .edit dt { color: var(--fg-2); } .edit dd { margin: 2px 0 0; font-weight: 600; overflow-wrap: anywhere; user-select: text; } .ski { font: 600 var(--fs-m)/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.say { font-size: var(--fs-xs); color: var(--fg-3); } .part { margin: 22px 0 4px; font-size: var(--fs-s); font-weight: 650; color: var(--fg-2); } .part:first-child { margin-top: 14px; } .part + .row { border-top: 0; box-shadow: none; }
+.dips { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 16px; } .dip { margin: 0; display: grid; gap: 8px; align-content: space-between; } .dip b { display: block; font-weight: 650; } .dip small { font-size: var(--fs-xs); color: var(--fg-3); }
+.bank { display: flex; align-items: flex-start; gap: 12px; justify-self: start; padding: 12px 16px 8px; border-radius: 14px; background: var(--well); box-shadow: var(--pressed); } .bank em { font: 700 10px/16px var(--font); letter-spacing: .04em; color: var(--fg-3); }
+.bank span { display: grid; justify-items: center; gap: 5px; font-size: var(--fs-xs); font-weight: 600; color: var(--fg-3); } .bank i { width: 20px; height: 38px; padding: 3px; border-radius: 6px; background: #2b333b; display: flex; align-items: flex-end; } .bank i::before { content: ""; width: 14px; height: 15px; border-radius: 3px; background: #aeb7c0; } .bank .on { color: var(--fg); } .bank .on i { align-items: flex-start; } .bank .on i::before { background: #fff; }
+.edit .pairs { gap: 0; } .pairs div { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-top: 1px solid var(--cut-d); } .pairs div:first-child { border-top: 0; } .edit .pairs dd { margin: 0; text-align: right; }
 .kinds { display: grid; gap: 14px; border-top: 1px solid var(--cut-d); box-shadow: inset 0 1px 0 var(--cut-l); padding-top: 4px; } .fold { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 4px 0; border: 0; background: none; text-align: left; cursor: pointer; } .fold b { display: block; font-weight: 650; } .fold small { font-size: var(--fs-xs); color: var(--fg-2); } .fold svg { flex: none; transition: transform 160ms ease; } .fold[aria-expanded="true"] svg { transform: rotate(180deg); } .f > .btn { justify-self: start; }
 .line { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; font-size: var(--fs-s); text-align: left; cursor: pointer; } .line > span:first-child { color: var(--fg-2); } .line > span:last-child { text-align: right; min-width: 0; overflow-wrap: anywhere; } .line b { font-size: var(--fs-m); } .line small { display: block; color: var(--fg-2); font-size: var(--fs-xs); }
 div.line { min-height: 34px; align-items: center; cursor: default; } div.line b { font-size: inherit; } .edit .links { padding: 0; }
@@ -339,7 +374,7 @@ class OpenWallboxPanel extends HTMLElement {
     this._page = root.querySelector(".page"); this._toastEl = root.querySelector(".toast");
     root.addEventListener("click", e => this._click(e));
     root.addEventListener("change", e => this._change(e));
-    root.addEventListener("submit", e => { e.preventDefault(); this._wifiSubmit(e.target); });
+    root.addEventListener("submit", e => { e.preventDefault(); this._submit(e.target); });
     root.addEventListener("pointermove", e => { this._hover(e); this._light(e); }); root.addEventListener("pointerdown", e => this._hover(e));
     root.addEventListener("pointerout", e => { if (this._at != null && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest(".plot"))) { this._at = null; this._render(); } });
   }
@@ -394,6 +429,8 @@ class OpenWallboxPanel extends HTMLElement {
     b.amps = link("charge_current"); b.active = link("active_phases") || null;
     b.charging = b.power !== null && b.power > CHARGING_W;
     b.max = b.val("max_current_3p") ?? b.val("max_current_1p");
+    const load = b.st("load_management"), la = (load && load.attributes) || {}, hems = b.st("eebus");
+    b.alerts = !load || DEAD.has(load.state) ? [] : load.state === "invalid" ? ["invalid"] : [/1/.test((la.dip_group_a || "").slice(0, 4)) && hems && !DEAD.has(hems.state) && hems.state !== "not_paired" && "both", la.rated_current < la.building_limit && "rated"].filter(Boolean);
     return b;
   }
   _fits(key, s) {
@@ -509,7 +546,8 @@ class OpenWallboxPanel extends HTMLElement {
     if (e && e.kind === kind && e.id === id && !go) { this._edit = null; this._render(); return; }
     this._edit = { kind, id, entry: box.entry };
     if (go) { this._tab = "settings"; this._reveal(); }
-    if (kind === "values") this._values(box); else if (kind === "wifi") this._scan(); else this._pairing();
+    if (kind === "values") this._values(box); else if (kind === "wifi") this._scan(); else if (kind === "eebus") this._pairing();
+    else { const e = this._edit, a = (box.st("lan") || { attributes: {} }).attributes; e.host = box.url.replace(/^https?:\/\//, "").replace(/\/.*$/, ""); if (kind === "lan") { e.mode = a.ipv4_mode === "static" ? "static" : "dhcp"; e.ip = { subnet_mask: "255.255.255.0", ...Object.fromEntries(IP_FIELDS.filter(k => a[k]).map(k => [k, a[k]])) }; } this._render(); }
   }
   // The sensors to choose from are read once: a house may have hundreds, and the page is drawn again with every change.
   _values(box) {
@@ -594,18 +632,28 @@ class OpenWallboxPanel extends HTMLElement {
     e.nets = list; if (e.ssid && !names.includes(e.ssid)) e.ssid = names[0] || "";
     this._render();
   }
-  async _wifiSubmit(form) {
-    const e = this._edit; if (!e || e.busy) return;
-    const v = n => form.elements[n].value, name = e.ssid || v("ssid"), sure = e.sure;
-    const data = { ssid: name, password: v("password"), ipv4_mode: e.mode, ...(e.mode === "static" ? { ipv4_setting: Object.fromEntries(IP_FIELDS.map(k => [k, v(k)])) } : {}) };
-    if (sure) e.sent = true;
-    const r = await this._ask("wifi/connect", sure ? this.t.wifiBusy(name) : " ", sure ? data : { ...data, check: true });
+  _submit(form) { const e = this._edit; if (e && !e.busy) ({ wifi: () => this._wifiSubmit(form), lan: () => this._lanSubmit(form), load: () => this._coilsSubmit(form) })[e.kind](); }
+  // First the check, which sends nothing to the wallbox, then the question, then the change.
+  async _twoSteps(command, busy, data) {
+    const e = this._edit, sure = e.sure; if (sure) e.sent = true;
+    const r = await this._ask(command, sure ? busy : " ", sure ? data : { ...data, check: true });
     if (this._edit !== e) return;
-    e.sent = false; e.name = name; e.errors = (r && r.errors) || {};
-    e.sure = !sure && !!r && !Object.keys(e.errors).length;
+    e.sent = false; e.errors = (r && r.errors) || {}; e.sure = !sure && !!r && !Object.keys(e.errors).length;
     if (r && r.outcome) e.out = r;
     this._render();
-    const at = this.shadowRoot.querySelector(e.sure ? ".edit .go" : '.edit [aria-invalid="true"]'); if (at) at.focus();
+    const at = this.shadowRoot.querySelector(e.sure ? ".edit form .acts button:last-child" : '.edit [aria-invalid="true"]'); if (at) at.focus();
+  }
+  _lanSubmit(form) {
+    const e = this._edit;
+    this._twoSteps("lan/connect", this.t.lanBusy, { ipv4_mode: e.mode, ...(e.mode === "static" ? { ipv4_setting: Object.fromEntries(IP_FIELDS.map(k => [k, form.elements[k].value])) } : {}) });
+  }
+  _coilsSubmit(form) {
+    const whole = n => /^\s*\d{1,6}\s*$/.test(form.elements[n].value) ? +form.elements[n].value : 0;  // 0 is refused with the right message
+    this._twoSteps("coils", this.t.coilsBusy, { turns_ratio: whole("turns_ratio"), max_current: whole("max_current") });
+  }
+  async _wifiSubmit(form) {
+    const e = this._edit, v = n => form.elements[n].value, name = e.ssid || v("ssid"); e.name = name;
+    this._twoSteps("wifi/connect", this.t.wifiBusy(name), { ssid: name, password: v("password"), ipv4_mode: e.mode, ...(e.mode === "static" ? { ipv4_setting: Object.fromEntries(IP_FIELDS.map(k => [k, v(k)])) } : {}) });
   }
   async _pairing() {
     const e = this._edit, r = await this._ask("eebus/status", this.t.eebusLoad); if (!r) return;
@@ -626,7 +674,13 @@ class OpenWallboxPanel extends HTMLElement {
     else if (what === "unlink") { e.sure = false; this._saveValues({}); }
     else if (what === "free") { e.free = true; this._render(); }
     else if (what === "scan") this._scan();
-    else if (what === "again") { this._edit = { kind: e.kind, id: e.id, entry: e.entry }; this._scan(); }
+    else if (what === "again") { this._edit = { kind: e.kind, id: e.id, entry: e.entry }; if (e.kind === "wifi") this._scan(); else { this._edit = null; this._open(e.kind, e.id); } }
+    else if (what === "form") { e.form = true; e.out = null; this._render(); }
+    else if (what === "on" || what === "off" || what === "closeap") {
+      const ap = what === "closeap", r = await this._ask(ap ? "hotspot/close" : "cellular", ap ? t.hotspotBusy : t.cellularBusy, ap ? {} : { enabled: what === "on" });
+      if (this._edit !== e || !r) return;
+      e.note = r.outcome !== "done" ? (ap ? t.hotspotPending : t.cellularPending) : ap ? t.hotspotDone : t.cellularDone(what === "on"); this._render();
+    }
     else if (what === "search") { e.note = ""; if (e.info) this._search(); else this._pairing(); }
     else if (what === "pair" || what === "unpair") {
       const r = await this._ask(`eebus/${what}`, what === "pair" ? t.pairing : t.unpairing, what === "pair" ? { ski: e.pick } : {});
@@ -687,8 +741,10 @@ class OpenWallboxPanel extends HTMLElement {
   }
   _status(boxes) {
     const t = this.t, down = boxes.filter(b => !b.online), load = boxes.filter(b => b.charging);
+    const look = boxes.filter(b => b.online && b.alerts.length);
     const kw = load.length > 1 ? `, ${this.num(load.reduce((s, b) => s + b.power, 0) / 1000, 1)} kW` : "";  // one alone is shown below anyway
     return down.length ? `<p class="sub bad"><i class="lamp"></i><span>${esc(down.map(b => b.name).join(", "))} ${t.offline}</span></p>`
+      : look.length ? `<p class="sub bad"><i class="lamp"></i><span>${esc(t.check(look.map(b => b.name).join(", ")))}</span></p>`
       : `<p class="sub num"><i class="lamp"></i><span>${t.ok}, ${t.reach(boxes.length, boxes.length)}${kw}</span></p>`;
   }
   _home(boxes, box) {
@@ -696,6 +752,7 @@ class OpenWallboxPanel extends HTMLElement {
     return `${this._tiles(boxes, box)}
       <div class="top ${this._conn ? "open" : ""}" data-key="${box.id}"><section class="card"><div class="c-head"><h2>${esc(box.name)}</h2><span class="state"><i class="lamp ${!box.online ? "bad" : box.charging ? "on" : ""}"></i>${!box.online ? t.offline : box.charging ? t.charging : box.power !== null ? t.idle : t.ready}</span></div>
         ${box.online ? "" : `<div class="warn">${I.alert}<span>${t.offlineLong}${this._hass.user && this._hass.user.is_admin ? ` <a class="link" href="${CONFIG_URL}">${t.newAddress}</a>` : ""}${this._mayDiagnose() && box.entry ? ` <button class="link" data-diag="${esc(box.entry)}">${t.diagOffline}</button>` : ""}</span></div>`}
+        ${box.online ? box.alerts.map(k => `<div class="warn">${I.alert}<span>${t.alerts[k]}${this._admin() && box.entry ? ` <button class="link" data-set="load" data-go data-box-id="${esc(box.id)}">${t.view}</button>` : ""}</span></div>`).join("") : ""}
         ${this._unit(box, box.meters ? "" : this._reads(box))}
         ${box.meters ? this._reads(box) : ""}
         ${this._conn ? this._connections(box) : ""}</section>
@@ -715,7 +772,7 @@ class OpenWallboxPanel extends HTMLElement {
     const part = (icon, key, ...names) => { const s = b.st(key); if (!s) return "";
       const [yes, label, ...words] = named[key] || [], rows = yes && !DEAD.has(s.state) && !words.includes(s.state) ? [[t.state, yes], [label, s.state]] : [[t.state, this._text(s)]];
       for (const n of names) { const v = s.attributes[n]; if (v !== undefined && v !== null && v !== "") rows.push([t[n], n === "rssi" ? `${v} dBm` : n === "ipv4_mode" ? (v === "static" ? t.ipFixed : t.ipAuto) : v]); }
-      return `<section data-key="${key}"><h3>${I[icon]}${t[icon]}</h3><dl>${rows.map(([l, v]) => `<dt>${l}</dt><dd>${esc(String(v))}</dd>`).join("")}</dl>${["wifi", "eebus"].includes(icon) && this._admin() && b.online && b.entry ? `<button class="link" data-set="${icon}" data-go>${t[`${icon}Change`]}</button>` : ""}</section>`; };
+      return `<section data-key="${key}"><h3>${I[icon]}${t[icon]}</h3><dl>${rows.map(([l, v]) => `<dt>${l}</dt><dd>${esc(String(v))}</dd>`).join("")}</dl>${(["wifi", "eebus", "cellular"].includes(icon) || (icon === "lan" && s.state === "enabled")) && this._admin() && b.online && b.entry ? `<button class="link" data-set="${icon}" data-go>${t[`${icon}Change`]}</button>` : ""}</section>`; };
     return `<div class="conn" role="group" data-box-id="${esc(b.id)}" aria-label="${t.conn}">${part("wifi", "wlan", "ipv4_mode", "ip_address", "subnet_mask", "gateway", "dns_server", "hostname", "mac_address")}${part("lan", "lan", "ipv4_mode", "ip_address", "subnet_mask", "gateway", "dns_server", "hostname", "mac_address")}${part("cellular", "cellular", "rssi", "apn")}${part("eebus", "eebus", "brand", "model")}
       ${b.url ? `<footer><dl><dt>${t.address}</dt><dd>${esc(b.url.replace(/^https?:\/\//, "").replace(/\/$/, ""))}</dd></dl><a class="link" href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">${t.netOpen}</a></footer>` : ""}</div>`;
   }
@@ -835,28 +892,81 @@ class OpenWallboxPanel extends HTMLElement {
   // ---------- settings ----------
   // a row with the current state and the button that opens the setup below it
   _setup(b, kind, key) {
+    if (!["wifi", "eebus", "values"].includes(kind)) return this._setupMore(b, kind, key);
     const t = this.t, values = kind === "values", s = b.st(key), e = this._edit && this._edit.kind === kind && this._edit.id === b.id ? this._edit : null; if ((!s && !values) || !this._admin() || !b.entry) return "";
     const names = { ...this._names(), ...(b.total ? { session_energy: t.total } : {}) }, has = LINKS.filter(k => b.links[k]), few = has.length > 4 ? 3 : 4;
     const now = !values ? this._text(s) : b.misfit.length ? b.misfit.map(k => this._misfit(k)).join(" ") : has.length ? has.slice(0, few).map(k => names[k]).join(", ") + (has.length > few ? t.andMore(has.length - few) : "") : t.valuesNone;
     return `<div class="row"><span>${t[kind]}<small class="${values && b.misfit.length ? "bad" : ""}">${esc(now)}</small></span><button class="btn" data-set="${kind}" aria-expanded="${!!e}" aria-label="${e ? t.close : t[`${kind}Change`]}, ${esc(b.name)}" ${(e ? e.busy : (!b.online && !values) || (this._edit && this._edit.busy)) ? "disabled" : ""}>${e ? t.close : kind === "eebus" ? t.manage : values && !b.linked ? t.valuesDo : t.change}</button></div>
       ${e ? `<div class="edit" data-key="${kind}-${b.id}">${values ? this._valuesForm(e) : kind === "wifi" ? this._wifi(e) : this._eebus(e)}</div>` : ""}`;
   }
+  _setupMore(b, kind, key) {
+    const t = this.t, s = b.st(key), e = this._edit && this._edit.kind === kind && this._edit.id === b.id ? this._edit : null; if (!s || !this._admin() || !b.entry) return "";
+    const a = s.attributes, on = s.state === "enabled", bad = kind === "load" && b.alerts.length > 0;
+    const now = bad ? b.alerts.map(k => t.alerts[k]).join(" ") : kind === "lan" && s.state === "disabled" ? t.lanNoCable : [this._text(s), kind === "lan" && a.ip_address, kind === "load" && a.building_limit ? t.upTo(this.num(a.building_limit, 0)) : ""].filter(Boolean).join(", ");
+    const can = kind === "lan" || kind === "hotspot" ? on : !DEAD.has(s.state);
+    return `<div class="row"><span>${t[kind]}<small class="${bad ? "bad" : ""}">${esc(now)}</small></span>${kind === "hotspot" && !on && !e ? "" : `<button class="btn" data-set="${kind}" aria-expanded="${!!e}" aria-label="${e ? t.close : t[`${kind}Change`]}, ${esc(b.name)}" ${(e ? e.busy : !b.online || !can || (this._edit && this._edit.busy)) ? "disabled" : ""}>${e ? t.close : kind === "load" ? t.view : kind === "hotspot" ? t.turnOff : t.change}</button>`}</div>
+      ${e ? `<div class="edit" data-key="${kind}-${b.id}">${kind === "lan" ? this._lan(e) : kind === "load" ? this._power(b, e) : this._switch(b, e)}</div>` : ""}`;
+  }
   _busy(text) { return `<div class="busy" data-key="busy" role="status"><i></i><p>${esc(text)}</p></div>`; }
+  _field(e, name, label, type, value, hint = "") {
+    const t = this.t, bad = e.errors || {};
+    return `<label class="f" data-key="${name}"><span>${label}</span>${type === "password" ? `<span class="pw"><input name="${name}" type="${e.show ? "text" : type}" autocomplete="new-password" autocapitalize="off" spellcheck="false" aria-invalid="${!!bad[name]}"><button type="button" class="btn" data-do="show" aria-pressed="${!!e.show}">${e.show ? t.hide : t.show}</button></span>`
+      : `<input name="${name}" type="text" ${type === "number" ? 'inputmode="numeric"' : ""} autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(value)}" aria-invalid="${!!bad[name]}">`}<small class="${bad[name] ? "bad" : ""}">${bad[name] ? t.err[bad[name]] : hint}</small></label>`;
+  }
+  _ipFields(e) {
+    const t = this.t;
+    return `<div class="f" data-key="mode"><span>${t.ipv4_mode}</span><div class="seg" role="group" aria-label="${t.ipv4_mode}">${["dhcp", "static"].map(m => `<button type="button" data-mode="${m}" aria-pressed="${m === e.mode}">${t[m]}</button>`).join("")}</div></div>
+        <div class="f" data-key="fixed" ${e.mode === "static" ? "" : "hidden"}><div class="four">${IP_FIELDS.map(k => this._field(e, k, t[k], "text", e.ip[k] || "")).join("")}</div><small>${t.staticHint}</small></div>`;
+  }
+  _out(text, good) { const t = this.t; return `<p data-key="out" role="status" class="${good ? "" : "bad"}">${esc(text)}</p><div class="acts" data-key="end">${good ? "" : `<button class="btn" data-do="again">${t.retry}</button>`}<button class="btn go" data-do="close">${t.done}</button></div>`; }
+  // The frame of a form with a question before the change. `go`: the button that does it, `risky`: in red.
+  _steps(e, fields, ask, go, risky) {
+    const t = this.t;
+    return `<form data-key="form" novalidate><div data-key="wait" ${e.sent ? "" : "hidden"}>${this._busy(e.busy || "")}</div>
+      <fieldset ${e.sure || e.busy ? "disabled" : ""} ${e.sent ? "hidden" : ""}>${fields}</fieldset>
+      <div class="ask" data-key="ask" role="alert" ${e.sure && !e.sent ? "" : "hidden"}>${I.alert}<p>${e.sure ? ask : ""}</p></div>
+      <p class="bad" data-key="fail" role="alert" ${e.fail ? "" : "hidden"}>${esc(e.fail || "")}</p>
+      <div class="acts" data-key="acts" ${e.sent ? "hidden" : ""}><button type="button" class="btn" data-do="${e.sure ? "back" : "close"}" ${e.busy ? "disabled" : ""}>${e.sure ? t.back : t.cancel}</button><button class="btn ${e.sure && risky ? "sure" : "go"}" ${e.busy ? "disabled" : ""}>${e.sure ? go : t.next}</button></div></form>`;
+  }
+  _lan(e) {
+    const t = this.t; if (e.out) return this._out(t.lanOut[e.out.outcome](e.out.host || e.host), e.out.outcome !== "unconfirmed");
+    return this._steps(e, `${this._ipFields(e)}<small class="say" data-key="auto" ${e.mode === "dhcp" ? "" : "hidden"}>${t.lanAuto}</small>`, t.lanAsk, t.lanDo);
+  }
+  // Mobile network and hotspot: one sentence and one button.
+  _switch(b, e) {
+    const t = this.t, ap = e.kind === "hotspot", s = k => (b.st(k) || {}).state, on = ap || s("cellular") !== "disabled", only = ap && s("lan") !== "enabled" && ["disabled", "disconnected"].includes(s("wlan"));
+    if (e.busy) return this._busy(e.busy);
+    if (e.note) return `<p role="status" data-key="note">${e.note}</p><div class="acts" data-key="end"><button class="btn go" data-do="close">${t.done}</button></div>`;
+    return `<p data-key="say">${only ? t.hotspotOnly : ap ? t.hotspotAsk : on ? t.cellularOff : t.cellularOn}</p>${e.fail ? `<p class="bad" role="alert" data-key="fail">${esc(e.fail)}</p>` : ""}
+      <div class="acts" data-key="acts"><button class="btn" data-do="close">${t.cancel}</button>${only ? "" : `<button class="btn go" data-do="${ap ? "closeap" : on ? "off" : "on"}">${on ? t.turnOff : t.turnOn}</button>`}</div>`;
+  }
+  // The DIP switches as they stand in the housing, and what they mean. Only the values of own measuring coils can be changed here.
+  _power(b, e) {
+    const t = this.t, s = b.st("load_management"), a = s.attributes, amp = v => `${this.num(v, 0)} A`, invalid = s.state === "invalid";
+    const dip = (name, text, bits = "") => { const on = [...bits].flatMap((x, i) => x === "1" ? [i + 1] : []).join(", ");
+      return `<figure class="dip"><figcaption><b>${name}</b><small>${text}</small></figcaption><div class="bank" role="img" aria-label="${t.dipSay(name, on)}"><em>ON</em>${[...bits].map((x, i) => `<span class="${x === "1" ? "on" : ""}"><i></i>${i + 1}</span>`).join("")}</div></figure>`; };
+    const max = k => { const v = b.val(k); return v === null ? t.notMeant : amp(v); };
+    const rows = [...(invalid ? [] : [[t.coil, s.state === "custom" ? t.coilOwn : a.coil_model || t.coilNone], ...(a.turns_ratio ? [[t.ratio, `1 : ${a.turns_ratio}`]] : []), ...(a.rated_current ? [[t.rated, amp(a.rated_current)]] : []), [t.building, a.building_limit ? amp(a.building_limit) : t.noLimit], [`${t.maxCurrent}, ${t.phase3}`, max("max_current_3p")], [`${t.maxCurrent}, ${t.phase1}`, max("max_current_1p")]]), ...(b.st("ground_monitoring") ? [[t.ground, this._text(b.st("ground_monitoring"))]] : [])];
+    const form = s.state === "custom" && e.form && !e.out, say = e.out && (e.out.outcome === "done" ? t.coilsDone : t.coilsUnsure);
+    return `<p data-key="text">${t.powerText}</p>
+      <div class="dips" data-key="dips">${dip(t.dipA, t.dipAText, a.dip_group_a)}${dip(t.dipB, t.dipBText, a.dip_group_b)}</div>
+      <dl class="pairs" data-key="pairs">${rows.map(([l, v]) => `<div><dt>${l}</dt><dd class="num">${esc(v)}</dd></div>`).join("")}</dl>
+      <p data-key="foot"><small>${t.dipFoot}</small></p>
+      ${say ? `<p data-key="say" role="status">${say}</p>` : ""}
+      ${form ? this._steps(e, `<div class="four">${this._field(e, "turns_ratio", t.ratioLabel, "number", a.turns_ratio ?? "", t.ratioHint)}${this._field(e, "max_current", t.ratedLabel, "number", a.rated_current ?? "", t.ratedHint)}</div>`, t.coilsAsk, t.coilsSave, true) : s.state === "custom" ? `<div class="acts" data-key="more"><button class="btn" data-do="form">${t.coilsDo}</button></div>` : ""}`;
+  }
   // All parts of the form stay in place and are only hidden, so an update of the page never touches what is typed.
   _wifi(e) {
-    const t = this.t, bad = e.errors || {};
-    if (e.out) { const good = ["connected", "moved"].includes(e.out.outcome);
-      return `<p data-key="out" role="status" class="${good ? "" : "bad"}">${esc(t.out[e.out.outcome](e.name, e.out.host))}</p><div class="acts" data-key="end">${good ? "" : `<button class="btn" data-do="again">${t.retry}</button>`}<button class="btn go" data-do="close">${t.done}</button></div>`; }
+    const t = this.t;
+    if (e.out) return this._out(t.out[e.out.outcome](e.name, e.out.host), ["connected", "moved"].includes(e.out.outcome));
     if (!e.nets) return e.busy ? this._busy(e.busy) : "";
-    const field = (name, label, type, value, hint = "") => `<label class="f" data-key="${name}"><span>${label}</span>${type === "password" ? `<span class="pw"><input name="${name}" type="${e.show ? "text" : type}" autocomplete="new-password" autocapitalize="off" spellcheck="false" aria-invalid="${!!bad[name]}"><button type="button" class="btn" data-do="show" aria-pressed="${!!e.show}">${e.show ? t.hide : t.show}</button></span>`
-      : `<input name="${name}" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(value)}" aria-invalid="${!!bad[name]}">`}<small class="${bad[name] ? "bad" : ""}">${bad[name] ? t.err[bad[name]] : hint}</small></label>`;
+    const field = (...a) => this._field(e, ...a);
     return `<form data-key="form" novalidate><div data-key="wait" ${e.sent || (e.busy && e.busy !== " ") ? "" : "hidden"}>${this._busy(e.busy || "")}</div>
       <fieldset ${e.sure || e.busy ? "disabled" : ""} ${e.sent ? "hidden" : ""}>
         <label class="f" data-key="net"><span>${t.network}</span><select data-net>${e.nets.map(n => `<option value="${esc(n.ssid)}">${esc(n.ssid)}${n.strength ? ` (${this.num(n.strength, 0)} %)` : ""}</option>`).join("")}<option value="">${t.other}</option></select></label>
         <div data-key="own" ${e.ssid ? "hidden" : ""}>${field("ssid", t.ssid, "text", "")}</div>
         ${field("password", t.password, "password", "", t.passwordHint)}
-        <div class="f" data-key="mode"><span>${t.ipv4_mode}</span><div class="seg" role="group" aria-label="${t.ipv4_mode}">${["dhcp", "static"].map(m => `<button type="button" data-mode="${m}" aria-pressed="${m === e.mode}">${t[m]}</button>`).join("")}</div></div>
-        <div class="f" data-key="fixed" ${e.mode === "static" ? "" : "hidden"}><div class="four">${IP_FIELDS.map(k => field(k, t[k], "text", e.ip[k] || "")).join("")}</div><small>${t.staticHint}</small></div>
+        ${this._ipFields(e)}
       </fieldset>
       <div class="ask" data-key="ask" role="alert" ${e.sure && !e.sent ? "" : "hidden"}>${I.alert}<p>${e.sure ? esc(t.wifiAsk(e.name)) : ""}</p></div>
       <p class="bad" data-key="fail" role="alert" ${e.fail ? "" : "hidden"}>${esc(e.fail || "")}</p>
@@ -902,9 +1012,11 @@ class OpenWallboxPanel extends HTMLElement {
     const t = this.t, seg = (key, list, now) => `<div class="seg" role="group">${list.map(v => `<button data-${key}="${v}" aria-pressed="${v === now}">${t[v]}</button>`).join("")}</div>`;
     const select = (b, key, label) => { const s = b.st(key); if (!s) return ""; const o = s.attributes.options || [];
       return `<div class="row"><span>${label}</span><select data-entity="${b.ids[key]}" data-value="${esc(s.state)}" aria-label="${label}, ${esc(b.name)}" ${DEAD.has(s.state) && !o.length ? "disabled" : ""}>${(o.includes(s.state) ? o : [s.state, ...o]).map(x => `<option value="${esc(x)}" ${x === s.state ? "selected" : ""}>${DEAD.has(x) ? "–" : esc(x)}</option>`).join("")}</select></div>`; };
+    const part = (title, rows) => rows.trim() ? `<h3 class="part">${title}</h3>${rows}` : "";
     const fact = (b, key, label) => b.st(key) ? `<div class="row"><span>${label}</span><b class="num">${esc(this._text(b.st(key)))}</b></div>` : "";
     return `<div class="sets">${boxes.map(b => { const r = b.ids.reboot;
-      return `<section class="group" data-key="${b.id}" data-box-id="${esc(b.id)}"><h2>${esc(b.name)}</h2><div class="card">${this._setup(b, "wifi", "wlan")}${this._setup(b, "eebus", "eebus")}${this._setup(b, "values")}${select(b, "language", t.language)}${select(b, "temperature_unit", t.unit)}
+      return `<section class="group" data-key="${b.id}" data-box-id="${esc(b.id)}"><h2>${esc(b.name)}</h2><div class="card">${part(t.parts.net, `${this._setup(b, "wifi", "wlan")}${this._setup(b, "lan", "lan")}${this._setup(b, "cellular", "cellular")}${this._setup(b, "hotspot", "hotspot")}${this._setup(b, "eebus", "eebus")}`)}${part(t.parts.charge, `${this._setup(b, "values")}${this._setup(b, "load", "load_management")}`)}
+        <h3 class="part">${t.parts.device}</h3>${select(b, "language", t.language)}${select(b, "temperature_unit", t.unit)}
         ${r ? `<div class="row"><span>${t.reboot}<small>${t.rebootSub}</small></span><button class="btn ${this._sure === r ? "sure" : ""}" data-reboot="${r}" ${b.online ? "" : "disabled"}>${this._sure === r ? t.rebootSure : t.rebootDo}</button></div>` : ""}
         ${diag && b.entry ? `<div class="row"><span>${t.diag}<small>${t.diagSub}</small></span><button class="btn" data-diag="${esc(b.entry)}">${t.diagDo}</button></div>` : ""}
         ${fact(b, "firmware", t.firmware)}${fact(b, "commboard_serial", t.commboard)}${fact(b, "powerboard_serial", t.powerboard)}

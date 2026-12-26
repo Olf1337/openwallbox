@@ -76,6 +76,21 @@ DIP_B = {
     "01011": ("INVALID", "31 A", "INVALID"),
 }
 
+# DIP switches group A, n1..n4 -> measuring coil: (model, turns ratio, rated current in A). None: values of your own, set in
+# the wallbox. From the tables of the wallbox's web interface, like group B. n5 is the ground monitoring.
+DIP_A = {
+    "0000": ("", None, None),
+    "1000": None,
+    "0100": ("Nidec C-CT-10", 3000, 60),
+    "1100": ("Nidec C-CT-16", 3000, 100),
+    "0010": ("Nidec C-CT-24", 3000, 200),
+    "1010": ("LEM TT 50-SD", 3000, 50),
+    "0110": ("LEM TT 100-SD", 3000, 100),
+    "1110": ("VAC E4623-X002", 2500, 40),
+    "0001": ("VAC E4624-X002", 2500, 60),
+    "1001": ("VAC E4626-X002", 2500, 100),
+}
+
 
 def fits(key: str, unit: str | None) -> bool:
     """Whether an entity with this unit can be linked as this value. One without a unit gets the benefit of the doubt."""
@@ -102,6 +117,30 @@ def decode_max_current(dip: dict | None) -> tuple | None:
     group_b = dip.get("GroupB") or dip.get("groupB") or dip.get("B")
     key = _dip_bits(group_b)
     return DIP_B.get(key)
+
+
+def _group(dip: dict | None, name: str) -> dict | None:
+    group = dip.get(f"Group{name}") if isinstance(dip, dict) else None
+    return group if isinstance(group, dict) and all(f"n{k}" in group for k in range(1, 6)) else None
+
+
+def load_management(dip: dict | None, custom: dict | None) -> dict | None:
+    """Load management as set with the DIP switches: state, measuring coil and limit of the building."""
+    group_a, group_b = _group(dip, "A"), _group(dip, "B")
+    if not group_a or not group_b:
+        return None
+    a, b = _dip_bits(group_a), _dip_bits(group_b)
+    found = {"dip_group_a": a, "dip_group_b": b}
+    if a[:4] not in DIP_A or b not in DIP_B:
+        return {"state": "invalid", **found}
+    if coil := DIP_A[a[:4]]:
+        model, ratio, rated = coil
+        state = "active" if model else "off"
+    else:
+        custom = custom or {}
+        state, model, ratio, rated = "custom", "", custom.get("turns_ratio"), custom.get("max_current")
+    found |= {"coil_model": model, "turns_ratio": ratio, "rated_current": rated, "building_limit": parse_amp(DIP_B[b][2])}
+    return {"state": state, **{name: value for name, value in found.items() if value not in (None, "")}}
 
 
 def parse_amp(value) -> float | None:
