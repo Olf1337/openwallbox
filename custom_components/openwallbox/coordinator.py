@@ -54,6 +54,7 @@ class ElliCoordinator(DataUpdateCoordinator[dict]):
         self.temp_units: list[dict] = []
         # For the diagnostics: endpoints without an answer in the last poll, and when it last worked.
         self.failed: dict[str, str] = {}
+        self.authorization_try: dict | None = None  # the last switching of the card authorization, for the diagnostics
         self.last_success: datetime | None = None
         # For the page (commands.py): a change of Wi-Fi or LAN is running, and the energy managers of the last search.
         self.network_busy = False

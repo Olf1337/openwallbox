@@ -65,15 +65,20 @@ def _clean(value: Any, known: list[str], addresses: bool = True) -> Any:
 _AUTH = "/charging-authorization"
 
 
-def _shape(value: Any) -> Any:
-    """What an unknown answer looks like, without its texts and long numbers: they could be the ID of a card."""
+def _shape(value: Any, words: bool = False) -> Any:
+    """What an unknown answer looks like, without its texts and long numbers: they could be the ID of a card.
+
+    With words, sentences without any digit stay: the reason for an error.
+    """
     if isinstance(value, Mapping):
-        return {re.sub(r"[0-9A-Fa-f:]{8,}", "<id>", str(key)): _shape(item) for key, item in value.items()}
+        return {re.sub(r"[0-9A-Fa-f:]{8,}", "<id>", str(key)): _shape(item, words) for key, item in value.items()}
     if isinstance(value, list):
-        return [_shape(item) for item in value[:3]]
+        return [_shape(item, words) for item in value[:3]]
     if value is None or isinstance(value, bool) or (isinstance(value, (int, float)) and abs(value) < 1000):
         return value
     if isinstance(value, str) and re.fullmatch(r"(?=.*[g-zG-Z])([a-z][A-Za-z_-]{1,23}|[A-Z_]{2,24})", value):  # a word such as "disabled", no ID
+        return value
+    if words and isinstance(value, str) and " " in value and re.fullmatch(r"[A-Za-z ,.;:'_/()-]{1,160}", value):
         return value
     return f"<{type(value).__name__}>"
 
@@ -122,6 +127,8 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigE
             "login_rejected": coordinator.client.login_rejected,
             "failed_endpoints": coordinator.failed,
         }
+        if tried := coordinator.authorization_try:
+            result["authorization_try"] = {**tried, "answer": _shape(tried["answer"], words=True)}
         if coordinator.last_update_success:
             probe = await coordinator.client.async_probe(_AUTH)
             result["probes"] = [{**probe, "answer": _shape(probe.get("answer"))}]

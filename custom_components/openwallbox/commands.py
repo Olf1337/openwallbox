@@ -7,6 +7,7 @@ card authorization (see there). They use the running connection, so they cost no
 from __future__ import annotations
 
 import asyncio
+import re
 from collections.abc import Awaitable, Callable
 from ipaddress import IPv4Address, IPv4Network
 from math import sqrt
@@ -18,6 +19,7 @@ from homeassistant.components import websocket_api
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
+from homeassistant.util import dt as dt_util
 
 from .api import ElliAuthError, ElliConnectionError, ElliError
 from .const import CONF_HOST, CONF_NOTIFY, CONF_PASSWORD, DOMAIN, LINKED, fits, load_management
@@ -349,15 +351,28 @@ async def authorization(hass: HomeAssistant, coordinator: ElliCoordinator, msg: 
 
     Its web interface has texts for this but no request. The wallbox answers {"enabled": false} to a GET; the PUT is taken
     from its other settings with that field. So only what it reports afterwards counts, not that it took the request.
+    What it said is kept for the page and the diagnostics.
     """
-    wanted = {"enabled": msg["enabled"]}
+    wanted, refused = {"enabled": msg["enabled"]}, False
     try:
         await coordinator.client.put(AUTHORIZATION, wanted)
     except ElliConnectionError:
         pass  # the look below tells
-    done = await _async_until(hass, coordinator, COILS_WAIT, AUTHORIZATION, wanted)
-    await coordinator.async_refresh()
-    return {"outcome": "done" if done else "pending"}
+    except ElliError:
+        if not coordinator.client.last_reply:  # not even sent
+            raise
+        refused = True
+    reply = coordinator.client.last_reply or {"status": None, "answer": None}
+    code = str(reply["answer"].get("code")) if isinstance(reply["answer"], dict) else ""  # its web interface expects "029"
+    tried = coordinator.authorization_try = {
+        "at": dt_util.utcnow().isoformat(), "wanted": msg["enabled"], "outcome": "refused", **reply,
+        "code": int(code) if re.fullmatch(r"[0-9]{1,4}", code) else None,
+    }
+    if not refused:
+        done = await _async_until(hass, coordinator, COILS_WAIT, AUTHORIZATION, wanted)
+        tried["outcome"] = "done" if done else "pending"
+        await coordinator.async_refresh()
+    return {key: tried[key] for key in ("outcome", "status", "code")}
 
 
 # ---------- load management ----------
