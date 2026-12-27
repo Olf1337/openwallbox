@@ -15,6 +15,8 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 
 from .const import CONF_CT_COILS, CONF_EVCC_NAME, CONF_HOST, CONF_NAME, CONF_PASSWORD, DOMAIN, LINKED, decode_max_current
+from .diary import for_diagnostics
+from .watch import get_watch
 
 # A field is personal when its name contains one of these ...
 _PARTS = (
@@ -128,6 +130,8 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigE
         result["languages"] = coordinator.languages
         result["temperature_units"] = coordinator.temp_units
     result = _clean(result, known)
+    if watch := get_watch(hass, entry.entry_id):  # knows by itself what is personal, and holds version numbers, too
+        result["diary"] = for_diagnostics(watch.data["diary"])
     # Version numbers with four parts look like addresses; they are what matters here.
     result["answers"]["software"] = _clean(data.get("software"), known, addresses=False)
     return result

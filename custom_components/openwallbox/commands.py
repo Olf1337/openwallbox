@@ -1,5 +1,5 @@
 """What the "Wallbox" page needs to set up a wallbox, as WebSocket commands for admins: Wi-Fi, LAN, mobile
-network, hotspot, load management, password, energy manager, the entities with its charging values, the charging log and notifications.
+network, hotspot, load management, password, energy manager, the entities with its charging values, the charging log, the diary and notifications.
 
 The requests to the wallbox are the ones the wallbox's own web interface sends (read from its script, firmware 3.9.0). They use the
 running connection, so they cost no login. The card authorization (RFID) has no command: the wallbox accepts the change but ignores it.
@@ -523,6 +523,12 @@ async def log_delete(hass: HomeAssistant, watch: BoxWatch, msg: dict[str, Any]) 
     return {"deleted": watch.delete(msg["start"])}
 
 
+@_watch_command("diary", admin=False)
+async def diary(hass: HomeAssistant, watch: BoxWatch, msg: dict[str, Any]) -> dict[str, Any]:
+    """What happened to the wallbox, in the order it was noticed, and since when it is written down."""
+    return {key: watch.data["diary"][key] for key in ("since", "events")}
+
+
 @_watch_command("notify")
 async def notify(hass: HomeAssistant, watch: BoxWatch, msg: dict[str, Any]) -> dict[str, Any]:
     """What the user wants to hear, and the devices to choose from."""
@@ -556,6 +562,6 @@ def async_register(hass: HomeAssistant) -> None:
     for command in (
         wifi_scan, wifi_connect, lan_connect, cellular, hotspot_close, coils,
         eebus_status, eebus_devices, eebus_pair, eebus_unpair, link,
-        password, log, log_price, log_delete, notify, notify_save, notify_test,
+        password, log, log_price, log_delete, diary, notify, notify_save, notify_test,
     ):
         websocket_api.async_register_command(hass, command)

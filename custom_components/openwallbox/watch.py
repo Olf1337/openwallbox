@@ -1,4 +1,4 @@
-"""Watches one wallbox while Home Assistant runs: keeps the charging log and sends the notifications the user chose.
+"""Watches one wallbox while Home Assistant runs: keeps the charging log and the diary, and sends the chosen notifications.
 
 The wallbox has no local charging values, so the log is made from the linked sensors (e.g. from EVCC). It goes on while the
 wallbox itself does not answer.
@@ -18,6 +18,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import CONF_NOTIFY, DOMAIN, fits, load_management
+from .diary import BLIP, Diary, new_book
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -70,7 +71,8 @@ class BoxWatch:
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
         self.hass, self.entry = hass, entry
         self._store = _store(hass, entry.entry_id)
-        self.data: dict[str, Any] = {"sessions": [], "open": None, "energy": None, "price": None, "told": []}
+        self.data: dict[str, Any] = {"sessions": [], "open": None, "energy": None, "price": None, "told": [], "diary": new_book()}
+        self.diary = Diary(self.data["diary"], self.changed)
         self._stop: CALLBACK_TYPE | None = None
         self._unlisten: CALLBACK_TYPE | None = None
         self._listening: list[str] = []
@@ -82,6 +84,10 @@ class BoxWatch:
 
     async def async_start(self) -> None:
         self.data.update(await self._store.async_load() or {})
+        self.diary.book = self.data["diary"]
+        if self.diary.book["since"] is None:
+            self.diary.book["since"] = int(dt_util.utcnow().timestamp())
+            self.changed()
         self._stop = async_track_time_interval(self.hass, self._tick, TICK)
         self._tick()
 
@@ -222,8 +228,14 @@ class BoxWatch:
             loaded and not coordinator.last_update_success and not coordinator.client.login_rejected
         ) or self.entry.state is ConfigEntryState.SETUP_RETRY
         now = dt_util.utcnow().timestamp()
-        self._offline_since = (self._offline_since or now) if offline else None
         answers = loaded and coordinator.last_update_success
+        if offline:
+            self._offline_since = self._offline_since or now
+            self.diary.lost()
+            self.diary.span("hems", False, now, OFFLINE)
+        if self.entry.state is not ConfigEntryState.SETUP_IN_PROGRESS:  # else it is being asked right now, nobody knows yet
+            self._offline_since = self._offline_since if offline else None
+            self.diary.span("offline", offline, now, BLIP)
         if not answers:
             self._hems_since = None  # after an outage the energy manager gets its time to come back
         if offline and now - self._offline_since >= OFFLINE:
@@ -233,6 +245,7 @@ class BoxWatch:
             if setting := load_management(coordinator.data.get("dip"), None):
                 self._tell_once("dip", setting["state"] == "invalid")
             self._check_hems(coordinator.data, now)
+            self.diary.compare(coordinator.data, now)
 
     @callback
     def _check_hems(self, data: dict[str, Any], now: float) -> None:
@@ -240,6 +253,7 @@ class BoxWatch:
         if connected is None and (data.get("eebus") is None or data["eebus"]):
             return  # the wallbox did not say this time. An empty list means that none is paired.
         self._hems_since = (self._hems_since or now) if connected is False else None
+        self.diary.span("hems", connected is False, now, OFFLINE)
         if connected is not False or now - self._hems_since >= OFFLINE:
             self._tell_once("hems", connected is False)
 

@@ -74,7 +74,9 @@ const TEXT = {
     notify: "Benachrichtigungen", notifyChange: "Benachrichtigungen einstellen", notesOn: n => n ? `${n} von 4 an` : "Aus", notifyLoad: "Einstellungen werden geladen …",
     notes: { done: ["Laden beendet", "Beim Abstecken, oder wenn 10 Minuten lang nicht mehr geladen wird. Beim Laden mit Solarstrom kann das auch eine Pause sein."], offline: ["Wallbox nicht erreichbar", "Wenn sie 5 Minuten lang nicht antwortet."], dip: ["DIP-Schalter ungültig", "Wenn die Schalter in der Wallbox auf einer ungültigen Kombination stehen."], hems: ["Energiemanager nicht verbunden", "Wenn die Verbindung zum gekoppelten Energiemanager, etwa EVCC, 5 Minuten lang fehlt. Er kann die Wallbox dann nicht steuern."] }, notifyNeeds: "Dafür musst du zuerst die Ladeleistung verknüpfen.",
     notifyTo: "Senden an", notifyHere: "Home Assistant (Glocke in der Seitenleiste)", notifyHint: "Handys erscheinen hier, sobald die Home-Assistant-App darauf angemeldet ist.", notifyTest: "Test senden", notifySent: "Test gesendet.", notifyFailed: "Das Gerät hat den Test nicht angenommen. Er steht jetzt in Home Assistant.",
-    logLast: "Letzte Ladevorgänge", logAll: "Alle anzeigen", log: "Ladeprotokoll", logNone: "Noch kein Ladevorgang aufgezeichnet. Neue Ladevorgänge erscheinen hier von selbst.", logLink: "Für das Ladeprotokoll braucht OpenWallbox die Ladeleistung, zum Beispiel aus EVCC.", logMonth: "Monat", logSum: "Geladen", logCount: "Ladevorgänge", logCost: "Kosten", logNow: c => `Läuft seit ${c}`, logFail: "Das Ladeprotokoll konnte nicht geladen werden.", logDelete: "Löschen", logSure: "Wirklich?", logDeleteOf: d => `Ladevorgang vom ${d} löschen`, minutes: (h, m) => h ? `${h} h ${m} min` : `${m} min`, logPartly: n => n === 1 ? "Ein Ladevorgang hat keinen Preis und fehlt in den Kosten." : `${n} Ladevorgänge haben keinen Preis und fehlen in den Kosten.`,
+    diary: "Wallbox-Tagebuch", diaryNone: "Noch nichts passiert. Ausfälle und Änderungen an der Wallbox erscheinen hier von selbst.", diaryFail: "Das Tagebuch konnte nicht geladen werden.", diaryDays: "Letzte 30 Tage", diarySince: d => `Seit ${d}`, diaryOut: n => n === 1 ? "Ausfall" : "Ausfälle", diaryDown: "Nicht erreichbar", diaryMore: n => `${n} ältere anzeigen`, diaryLess: "Weniger anzeigen", diaryNow: "dauert an", diaryFrom: c => `Seit ${c}`, diaryOff: "aus", diaryAmps: "Je Phase",
+    diaryKinds: { offline: "Nicht erreichbar", hems: "Energiemanager nicht verbunden", firmware: "Firmware geändert", wifi: "WLAN geändert", wifi_ip: "Neue IP-Adresse im WLAN", lan_ip: "Neue IP-Adresse im LAN", lan: ["LAN eingeschaltet", "LAN ausgeschaltet"], dip: "DIP-Schalter umgestellt", authorization: ["Kartenfreigabe eingeschaltet", "Kartenfreigabe ausgeschaltet"], eebus: ["Energiemanager gekoppelt", "Kopplung mit Energiemanager aufgehoben"], reboot: "Neustart über Home Assistant" },
+    logLast: "Letzte Ladevorgänge", logAll: "Alle anzeigen", log: "Ladeprotokoll", logNone: "Noch kein Ladevorgang aufgezeichnet. Neue Ladevorgänge erscheinen hier von selbst.", logLink: "Für das Ladeprotokoll braucht OpenWallbox die Ladeleistung, zum Beispiel aus EVCC.", logMonth: "Monat", logSum: "Geladen", logCount: "Ladevorgänge", logCost: "Kosten", logNow: c => `Läuft seit ${c}`, logFail: "Das Ladeprotokoll konnte nicht geladen werden.", logDelete: "Löschen", logSure: "Wirklich?", logDeleteOf: d => `Ladevorgang vom ${d} löschen`, minutes: (h, m) => h ? `${h} h ${m} min` : `${m} min`, days: n => `${n} Tage`, logPartly: n => n === 1 ? "Ein Ladevorgang hat keinen Preis und fehlt in den Kosten." : `${n} Ladevorgänge haben keinen Preis und fehlen in den Kosten.`,
     price: "Strompreis", priceChange: "Strompreis ändern", priceNone: "Nicht angegeben", priceLabel: c => `Preis je kWh in ${c}`, priceHint: "Zum Beispiel 0,32. Gilt ab jetzt und für bisherige Ladevorgänge ohne Preis. Leer lassen, um keine Kosten zu zeigen.",
     skiDevice: "Kennung (SKI) des Energiemanagers", skiOwn: "Kennung (SKI) dieser Wallbox", eebusLoad: "Kopplung wird abgefragt …", eebusUp: "Gekoppelt und verbunden", eebusDown: "Gekoppelt, gerade nicht verbunden", hemsUp: "verbunden", hemsDown: "nicht verbunden",
     unpair: "Kopplung aufheben", unpairAsk: n => `„${n}“ kann diese Wallbox dann nicht mehr steuern, zum Beispiel für das Laden mit Solarstrom, und bekommt keine Werte mehr von ihr. Um ihn wieder zu nutzen, musst du beide neu koppeln.`, unpaired: "Die Kopplung ist aufgehoben.",
@@ -153,7 +155,9 @@ const TEXT = {
     notify: "Notifications", notifyChange: "Set up notifications", notesOn: n => n ? `${n} of 4 on` : "Off", notifyLoad: "Loading the settings …",
     notes: { done: ["Charging finished", "When unplugged, or after 10 minutes without charging. With solar charging this can also be a pause."], offline: ["Wallbox not reachable", "When it has not answered for 5 minutes."], dip: ["DIP switches invalid", "When the switches in the wallbox are set to an invalid combination."], hems: ["Energy manager not connected", "When the paired energy manager, such as EVCC, has not been connected for 5 minutes. It cannot control the wallbox then."] }, notifyNeeds: "Link the charging power first.",
     notifyTo: "Send to", notifyHere: "Home Assistant (bell in the sidebar)", notifyHint: "Phones show up here once they are signed in with the Home Assistant app.", notifyTest: "Send a test", notifySent: "Test sent.", notifyFailed: "The device did not take the test. It is now shown in Home Assistant.",
-    logLast: "Latest sessions", logAll: "Show all", log: "Charging log", logNone: "No charging session recorded yet. New ones show up here by themselves.", logLink: "For the charging log OpenWallbox needs the charging power, for example from EVCC.", logMonth: "Month", logSum: "Charged", logCount: "Sessions", logCost: "Costs", logNow: c => `In progress since ${c}`, logFail: "The charging log could not be loaded.", logDelete: "Delete", logSure: "Really?", logDeleteOf: d => `Delete the session of ${d}`, minutes: (h, m) => h ? `${h} h ${m} min` : `${m} min`, logPartly: n => n === 1 ? "One session has no price and is missing in the costs." : `${n} sessions have no price and are missing in the costs.`,
+    diary: "Wallbox diary", diaryNone: "Nothing has happened yet. Outages and changes to the wallbox show up here by themselves.", diaryFail: "The diary could not be loaded.", diaryDays: "Last 30 days", diarySince: d => `Since ${d}`, diaryOut: n => n === 1 ? "Outage" : "Outages", diaryDown: "Not reachable", diaryMore: n => `Show ${n} older`, diaryLess: "Show less", diaryNow: "ongoing", diaryFrom: c => `Since ${c}`, diaryOff: "off", diaryAmps: "Per phase",
+    diaryKinds: { offline: "Not reachable", hems: "Energy manager not connected", firmware: "Firmware changed", wifi: "Wi-Fi changed", wifi_ip: "New IP address on Wi-Fi", lan_ip: "New IP address on LAN", lan: ["LAN switched on", "LAN switched off"], dip: "DIP switches changed", authorization: ["Card authorization switched on", "Card authorization switched off"], eebus: ["Energy manager paired", "Energy manager unpaired"], reboot: "Restart from Home Assistant" },
+    logLast: "Latest sessions", logAll: "Show all", log: "Charging log", logNone: "No charging session recorded yet. New ones show up here by themselves.", logLink: "For the charging log OpenWallbox needs the charging power, for example from EVCC.", logMonth: "Month", logSum: "Charged", logCount: "Sessions", logCost: "Costs", logNow: c => `In progress since ${c}`, logFail: "The charging log could not be loaded.", logDelete: "Delete", logSure: "Really?", logDeleteOf: d => `Delete the session of ${d}`, minutes: (h, m) => h ? `${h} h ${m} min` : `${m} min`, days: n => `${n} days`, logPartly: n => n === 1 ? "One session has no price and is missing in the costs." : `${n} sessions have no price and are missing in the costs.`,
     price: "Electricity price", priceChange: "Change the electricity price", priceNone: "Not set", priceLabel: c => `Price per kWh in ${c}`, priceHint: "For example 0.32. Applies from now on and to past sessions without a price. Leave it empty to show no costs.",
     skiDevice: "ID (SKI) of the energy manager", skiOwn: "ID (SKI) of this wallbox", eebusLoad: "Reading the pairing …", eebusUp: "Paired and connected", eebusDown: "Paired, not connected at the moment", hemsUp: "connected", hemsDown: "not connected",
     unpair: "Remove pairing", unpairAsk: n => `“${n}” can then no longer control this wallbox, for example for solar charging, and gets no more values from it. To use it again, you have to pair both anew.`, unpaired: "The pairing was removed.",
@@ -343,6 +347,7 @@ button.chip, a.chip { cursor: pointer; min-height: 40px; font-weight: 600; } .ch
 .sw { flex: none; width: 52px; height: 32px; padding: 4px; border: 0; border-radius: 10px; background: var(--well); box-shadow: var(--pressed); cursor: pointer; } .sw i { display: block; width: 22px; height: 24px; border-radius: 7px; background: var(--cap); box-shadow: var(--lift); transition: transform 180ms ease; } .sw[aria-checked="true"] { background: var(--accent); } .sw[aria-checked="true"] i { transform: translateX(22px); } .sw:disabled { opacity: .5; }
 .log p { margin: 0; color: var(--fg-2); font-size: var(--fs-m); } .log > .link { margin-top: 10px; } .row.bare { min-height: 0; padding: 0; border: 0; box-shadow: none; } .row.bare select { max-width: 100%; } .sums { display: flex; flex-wrap: wrap; gap: 14px 40px; padding: 10px 0 16px; } .sums b { display: block; font: 700 var(--fs-2xl)/1.2 var(--font-display); } .sums span { font-size: var(--fs-s); color: var(--fg-2); }
 .trips { list-style: none; margin: 0; padding: 0; font-size: var(--fs-m); } .trips li { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 84px 62px; align-items: center; gap: 4px 14px; min-height: 54px; padding: 7px 0; border-top: 1px solid var(--cut-d); box-shadow: inset 0 1px 0 var(--cut-l); } .trips.brief li { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 84px; } .trips li:first-child { border-top: 0; box-shadow: none; } .trips small { display: block; font-size: var(--fs-xs); color: var(--fg-3); } .trips b { font-weight: 600; } .trips .who { overflow-wrap: anywhere; } .trips .much { text-align: right; } .trips .link { min-width: 64px; text-align: right; } .trips .link.sure { color: var(--danger); }
+.diary .trips li { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); } .diary .trips small { overflow-wrap: anywhere; } .diary .trips .bad { color: var(--danger); }
 .hist { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 .car { display: contents; }
 /* without phases the wallbox needs little room, the charging values get it */
@@ -351,8 +356,9 @@ button.chip, a.chip { cursor: pointer; min-height: 40px; font-weight: 600; } .ch
 @container page (min-width: 901px) and (max-width: 1240px) { .slim .unit { grid-template-columns: 112px minmax(0, 1fr); gap: 20px; } }
 /* alone in the row, the log has its sums beside the sessions; beside the chart it is as high as the chart and scrolls */
 @container page (min-width: 900px) { .view > .log .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 20px 40px; } .view > .log .sums.list { display: grid; gap: 0; padding: 4px 0 0; } .sums.list > div { display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: center; min-height: 46px; border-top: 1px solid var(--cut-d); box-shadow: inset 0 1px 0 var(--cut-l); } .sums.list > div:first-child { border-top: 0; box-shadow: none; } }
+@container page (min-width: 900px) { .view > .diary .split { display: block; } .diary .trips { columns: 2; column-gap: 40px; } .diary .trips li { break-inside: avoid; } .diary .trips li:first-child { border-top: 1px solid var(--cut-d); box-shadow: inset 0 1px 0 var(--cut-l); } }
 @container page (min-width: 1092px) { .hist { grid-template-columns: minmax(0, 58fr) minmax(0, 42fr); } .hist > .log { display: flex; flex-direction: column; height: 0; min-height: 100%; } .hist .split { flex: 1; min-height: 0; display: flex; flex-direction: column; } .hist .trips { flex: 1; min-height: 0; overflow-y: auto; margin-right: -10px; padding-right: 10px; scrollbar-width: thin; } }
-@media (max-width: 560px) { .sums { justify-content: space-between; gap: 14px 12px; } .trips li, .trips.brief li { grid-template-columns: minmax(0, 1fr) auto; } .trips .who:empty { display: none; } .trips .who { grid-column: 1; } .trips .much { grid-column: 2; grid-row: 1; } .trips .link, .trips li > i { grid-column: 2; } }
+@media (max-width: 560px) { .sums { justify-content: space-between; gap: 14px 12px; } .trips li, .trips.brief li { grid-template-columns: minmax(0, 1fr) auto; } .trips .who:empty { display: none; } .trips .who { grid-column: 1; } .trips .much { grid-column: 2; grid-row: 1; } .trips .link, .trips li > i { grid-column: 2; } .diary .trips li { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } .diary .trips li > span { grid-column: auto; } }
 .say { font-size: var(--fs-xs); color: var(--fg-3); } .part { margin: 22px 0 4px; font-size: var(--fs-s); font-weight: 650; color: var(--fg-2); } .part:first-child { margin-top: 14px; } .part + .row { border-top: 0; box-shadow: none; }
 .dips { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 16px; } .dip { margin: 0; display: grid; gap: 8px; align-content: space-between; } .dip b { display: block; font-weight: 650; } .dip small { font-size: var(--fs-xs); color: var(--fg-3); }
 .bank { display: flex; align-items: flex-start; gap: 12px; justify-self: start; padding: 12px 16px 8px; border-radius: 14px; background: var(--well); box-shadow: var(--pressed); } .bank em { font: 700 10px/16px var(--font); letter-spacing: .04em; color: var(--fg-3); }
@@ -412,7 +418,7 @@ class OpenWallboxPanel extends HTMLElement {
     const root = this.attachShadow({ mode: "open" });
     root.innerHTML = `<style>${STYLE}</style><div class="page"></div><div class="toast" role="status" hidden></div>`;
     this._page = root.querySelector(".page"); this._toastEl = root.querySelector(".toast");
-    this._logs = {}; this._notes = {}; this._asked = new Set(); this._month = "";
+    this._logs = {}; this._diaries = {}; this._notes = {}; this._asked = new Set(); this._month = "";
     root.addEventListener("click", e => this._click(e));
     root.addEventListener("change", e => this._change(e));
     root.addEventListener("submit", e => { e.preventDefault(); this._submit(e.target); });
@@ -553,7 +559,7 @@ class OpenWallboxPanel extends HTMLElement {
   async _click(e) {
     const a = e.target.closest("a[href^='/']");
     if (a) { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); this._go(a.getAttribute("href")); return; }
-    const b = e.target.closest("[data-tab],[data-box],[data-more],[data-range],[data-color],[data-reboot],[data-diag],[data-conn],[data-menu],[data-set],[data-mode],[data-pick],[data-point],[data-group],[data-option],[data-do],[data-flag],[data-drop]"); if (!b) return;
+    const b = e.target.closest("[data-tab],[data-box],[data-more],[data-range],[data-color],[data-reboot],[data-diag],[data-conn],[data-menu],[data-set],[data-mode],[data-pick],[data-point],[data-group],[data-option],[data-do],[data-flag],[data-drop],[data-older]"); if (!b) return;
     const d = b.dataset;
     if ("menu" in d) this.dispatchEvent(new CustomEvent("hass-toggle-menu", { bubbles: true, composed: true }));
     else if (d.tab) this._glide(b, () => { this._tab = d.tab; this._at = null; this._render(); this._load(); });
@@ -571,6 +577,7 @@ class OpenWallboxPanel extends HTMLElement {
     else if (d.pick) { this._edit.pick = d.pick; this._edit.fail = ""; this._render(); }
     else if (d.do) this._do(d.do);
     else if (d.flag) { const i = this._edit.info; i[d.flag] = !i[d.flag]; this._render(); }
+    else if ("older" in d) { this._older = !this._older; this._render(); }
     else if (d.drop) this._drop(+d.drop);
     else if (d.reboot) {  // asks once, inline: a second tap within 4 s does it
       clearTimeout(this._sureTimer);
@@ -792,7 +799,7 @@ class OpenWallboxPanel extends HTMLElement {
     if (this.getAttribute("color") !== this._look.color) this.setAttribute("color", this._look.color);
     let box = boxes.find(b => b.id === this._sel) || boxes.find(b => b.charging) || boxes[0]; if (box) this._sel = box.id;  // stays, also when another one starts charging
     if (box && this._tab !== "history") { const open = (this._logs[box.id] || {}).open; this._loadLog(box, false, (box.charging && !open) || (open && !box.plugged) ? 30000 : 300000); if (this._tab === "settings") this._loadNotes(box); }
-    const measured = boxes.filter(b => b.meters || b.links.charge_power);  // the phases, and the charging log
+    const measured = boxes.filter(b => b.entry || b.meters);  // the phases, the charging log, and the diary
     if (this._tab === "history" && !measured.length) this._tab = "home";
     if (this._tab === "history" && !measured.includes(box)) box = measured[0];
     this._box = box;
@@ -925,7 +932,7 @@ class OpenWallboxPanel extends HTMLElement {
   _key() { return this._box ? `${this._box.id}|${this._range}` : ""; }
   async _load(again) {
     if (this._tab !== "history" || !this._box) return;
-    this._loadLog(this._box, again); if (!this._box.meters) return;
+    this._loadLog(this._box, again); this._loadDiary(this._box, again); if (!this._box.meters) return;
     const key = this._key(); if (!again && this._hist && this._hist.key === key && Date.now() - this._hist.end < 60000) return;
     const ids = (this._box.meters || []).filter(Boolean), end = Date.now(), start = end - RANGES[this._range] * 3600000;
     if (!this._hist || this._hist.key !== key) { this._hist = { key, loading: true, end }; this._render(); }
@@ -942,6 +949,11 @@ class OpenWallboxPanel extends HTMLElement {
     this._asked.add(b.id); let got; try { got = await this._hass.callWS({ type: `${DOMAIN}/log`, entry_id: b.entry }); } catch (_) { got = { failed: true }; }
     this._asked.delete(b.id); this._logs[b.id] = { ...got, at: Date.now() }; this._render();
   }
+  async _loadDiary(b, again) {
+    const had = this._diaries[b.id], key = `diary${b.id}`; if (!b.entry || this._asked.has(key) || (had && !again && Date.now() - had.at < 60000)) return;
+    this._asked.add(key); let got; try { got = await this._hass.callWS({ type: `${DOMAIN}/diary`, entry_id: b.entry }); } catch (_) { got = { failed: true }; }
+    this._asked.delete(key); this._diaries[b.id] = { ...got, at: Date.now() }; this._render();
+  }
   // how many notifications are on, for the overview in the settings
   async _loadNotes(b) {
     if (!b.entry || !this._admin() || b.id in this._notes) return;
@@ -955,6 +967,26 @@ class OpenWallboxPanel extends HTMLElement {
     this._sure = null;
     try { await this._hass.callWS({ type: `${DOMAIN}/log/delete`, entry_id: b.entry, start }); } catch (err) { this._toast(this._why(err)); }
     this._loadLog(b, true);
+  }
+  // What happened to the wallbox itself, the latest first, with the outages of the last 30 days.
+  _diary(b) {
+    const t = this.t, lang = this._hass.language, d = this._diaries[b.id], tz = this._hass.config && this._hass.config.time_zone, zone = tz ? { timeZone: tz } : {}, frame = x => `<section class="card log diary" data-key="diary"><div class="c-head"><h2>${t.diary}</h2></div>${x}</section>`;
+    if (!b.entry) return "";
+    if (!d || d.failed) return frame(`<p>${d ? t.diaryFail : t.loading}</p>`);
+    const day = x => new Date(x * 1000).toLocaleDateString(lang, { weekday: "short", day: "numeric", month: "numeric", ...zone }), clock = x => new Date(x * 1000).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit", ...zone });
+    const long = s => { const m = Math.max(1, Math.round(s / 60)); return m >= 2880 ? t.days(Math.round(m / 1440)) : t.minutes(Math.floor(m / 60), m % 60); };
+    const now = Date.now() / 1000, from = now - 30 * 86400, end = e => e.open ? now : e.end, all = d.events.filter(e => t.diaryKinds[e.kind]).sort((x, y) => y.at - x.at), out = all.filter(e => e.kind === "offline" && end(e) > from), down = out.reduce((x, e) => x + end(e) - Math.max(e.at, from), 0);
+    const say = e => { const k = t.diaryKinds[e.kind]; return Array.isArray(k) ? k[["disabled", "not_paired"].includes(e.new) ? 1 : 0] : k; }, turn = (x, y) => `${x} → ${y}`, val = x => x === "disabled" ? t.diaryOff : x;
+    const more = e => {
+      if (e.end !== undefined) return e.open ? t.diaryNow : long(e.end - e.at);
+      if (e.kind === "dip") { const o = e.old, n = e.new, parts = [["a", t.dipA], ["b", t.dipB]].filter(([g]) => o[g] !== n[g]).map(([g, name]) => `${name}: ${turn(o[g], n[g])}`); if (o.amps && n.amps && o.amps !== n.amps) parts.push(`${t.diaryAmps}: ${turn(`${this.num(o.amps, 0)} A`, `${this.num(n.amps, 0)} A`)}`); return parts.join(", "); }
+      if (e.kind === "eebus") return e.new === "not_paired" ? e.old : e.new;
+      return ["firmware", "wifi", "wifi_ip", "lan_ip"].includes(e.kind) ? turn(val(e.old), val(e.new)) : "";
+    };
+    const when = e => e.end === undefined ? clock(e.at) : e.open ? t.diaryFrom(clock(e.at)) : `${clock(e.at)}–${day(e.at) === day(e.end) ? "" : `${day(e.end)} `}${clock(e.end)}`, list = this._older ? all : all.slice(0, 8);
+    return frame(`<div class="split"><div><span class="label">${d.since > from ? t.diarySince(esc(day(d.since))) : t.diaryDays}</span><div class="sums"><div><b class="num">${out.length}</b><span>${t.diaryOut(out.length)}</span></div>${out.length ? `<div><b class="num">${long(down)}</b><span>${t.diaryDown}</span></div>` : ""}</div></div>
+      <div>${all.length ? `<ul class="trips" aria-label="${t.diary}">${list.map(e => `<li data-key="${e.at}${e.kind}"><span><b>${esc(day(e.at))}</b><small class="num">${esc(when(e))}</small></span><span><b class="${e.open ? "bad" : ""}">${say(e)}</b><small class="num">${esc(more(e))}</small></span></li>`).join("")}</ul>` : `<p>${t.diaryNone}</p>`}
+      ${all.length > 8 ? `<button class="link" data-older>${this._older ? t.diaryLess : t.diaryMore(all.length - 8)}</button>` : ""}</div></div>`);
   }
   // The charging sessions of one month with their sum. A session counts to the month it began in.
   _log(b, brief) {  // brief: only the latest ones, below the wallbox
@@ -1014,9 +1046,9 @@ class OpenWallboxPanel extends HTMLElement {
         legend = `<span class="num">${at === null ? t.peakShort : when(time(at), true)}</span>` + data.map((d, i) => `<span><i style="background:var(--p${i + 1})"></i>L${i + 1} <b class="num">${seen(d)}</b></span>`).join("");
       }
     }
-    if (!box.meters) return `<div class="bar">${pick}</div>${this._log(box)}`;
+    if (!box.meters) return `<div class="bar">${pick}</div>${box.links.charge_power ? this._log(box) : ""}${this._diary(box)}`;
     return `<div class="bar">${pick}<div class="seg" role="group">${Object.keys(RANGES).map(r => `<button data-range="${r}" aria-pressed="${r === this._range}">${t[r]}</button>`).join("")}</div></div>
-      <div class="hist"><section class="card"><h2 class="label" style="margin:0">${box.byLink ? t.currents : t.current}</h2><div class="legend">${legend}</div><div class="plot">${plot}</div><p class="hint" style="margin-top:10px">${t.peak}</p></section>${this._log(box)}</div>`;
+      <div class="hist"><section class="card"><h2 class="label" style="margin:0">${box.byLink ? t.currents : t.current}</h2><div class="legend">${legend}</div><div class="plot">${plot}</div><p class="hint" style="margin-top:10px">${t.peak}</p></section>${this._log(box)}</div>${this._diary(box)}`;
   }
   _hover(e) {
     const svg = e.target.closest && e.target.closest(".plot svg"); if (!svg) return;

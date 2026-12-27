@@ -324,3 +324,142 @@ async def test_deleting_the_wallbox_deletes_its_log(hass, house, hass_storage):
     assert f"openwallbox.log.{house.entry_id}" in hass_storage
     await hass.config_entries.async_remove(house.entry_id)
     assert f"openwallbox.log.{house.entry_id}" not in hass_storage and get_watch(hass, house.entry_id) is None
+
+
+# ---------- the diary ----------
+def answers(mock, **changed):
+    """The wallbox answers again, with these paths changed."""
+    mock.clear_requests()
+    for path, body in {**RESPONSES, **changed}.items():
+        mock.get(f"{BASE}{path}", json=body)
+    for path in ("login", "refresh"):
+        mock.post(f"{BASE}/auth/{path}", json={"access_token": "a", "refresh_token": "r"})
+
+
+@pytest.fixture
+def poll(hass, aioclient_mock, house):
+    async def run(minutes, gone=False, **changed):
+        silence(aioclient_mock, house) if gone else answers(aioclient_mock, **changed)
+        await hass.data[DOMAIN][house.entry_id].async_refresh()
+        await house.wait(minutes)
+        return house.data["diary"]["events"]
+    return run
+
+
+def stamp():
+    return int(dt_util.utcnow().timestamp())
+
+
+async def test_diary_outage(house, poll):
+    await house.begin({})
+    assert house.data["diary"]["since"] == stamp()
+    assert not await poll(1, gone=True) and not await poll(3)  # one missed answer
+    begin = stamp()
+    [event] = await poll(17, gone=True)
+    assert event["open"] and event["at"] - begin <= 30
+    [event] = await poll(1)
+    assert event == {"at": event["at"], "kind": "offline", "end": begin + 17 * 60 + 30}
+
+
+async def test_diary_offline_from_the_start_and_through_retries(hass, aioclient_mock, house):
+    silence(aioclient_mock, house)
+    await house.begin({})
+    await house.wait(20)
+    [event] = house.data["diary"]["events"]
+    assert event["open"] and event["end"] - event["at"] >= 19 * 60
+
+
+async def test_diary_outage_that_ended_while_home_assistant_was_off(hass, aioclient_mock, house, poll):
+    await house.begin({})
+    [event] = await poll(10, gone=True)
+    last = event["end"]
+    assert await hass.config_entries.async_unload(house.entry_id)
+    house.freezer.tick(timedelta(hours=5))
+    answers(aioclient_mock)
+    assert await hass.config_entries.async_setup(house.entry_id)
+    await house.wait(1)
+    [event] = house.data["diary"]["events"]
+    assert event["end"] == last and "open" not in event
+
+
+async def test_diary_one_outage_across_a_restart(hass, house, poll):
+    await house.begin({})
+    await poll(10, gone=True)
+    await hass.config_entries.async_reload(house.entry_id)
+    await house.wait(10)
+    [event] = house.data["diary"]["events"]
+    assert event["open"] and event["end"] - event["at"] >= 19 * 60
+
+
+async def test_diary_changes(house, poll):
+    on = {f"n{i}": False for i in range(1, 6)}
+    old = {"/evse-settings/dip-switches": {"GroupA": on, "GroupB": on}}
+    await house.begin({})
+    assert not await poll(3, **old)  # the first values are no change
+    new = {
+        "/software": {"version": "1.3.0"}, "/interfaces/wifi/client": {"enabled": True, "connected_profile_SSID": "Musternetz"},
+        "/evse-settings/dip-switches": {"GroupA": on, "GroupB": {**on, "n1": True, "n3": True}},
+        "/charging-authorization": {"enabled": True}, "/interfaces/ethernet": {"enabled": True},
+        "/eebus-settings/paired-devices": EVCC, "/eebus-settings/connected-devices": EVCC,
+    }
+    assert not await poll(1, **new)
+    found = {e["kind"]: (e["old"], e["new"]) for e in await poll(3, **new)}
+    assert found == {
+        "firmware": ("1.2.3", "1.3.0"), "wifi": ("disabled", "Musternetz"),
+        "dip": ({"a": "00000", "b": "00000", "amps": 16}, {"a": "00000", "b": "10100", "amps": 10}),
+        "authorization": ("disabled", "enabled"), "eebus": ("not_paired", "EVCC"),
+    }
+    assert len(await poll(5, **new)) == 5  # each once
+
+
+async def test_diary_ignores_what_does_not_last(house, poll):
+    await house.begin({})
+    await poll(1)
+    assert not await poll(1, **{"/software": {"version": "0"}})
+    assert not await poll(3)
+    assert not await poll(3, **{"/software": {}, "/interfaces/wifi/client": {"enabled": True}})  # not said, not connected
+    assert not await poll(1, **{"/software": {"version": "2"}})
+    [outage] = await poll(4, gone=True)
+    assert outage["kind"] == "offline"
+
+
+async def test_diary_energy_manager_and_restart(hass, house, hems):
+    await house.begin({})
+    await house.wait(1)
+    await hems(EVCC, EVCC)
+    await house.wait(3)
+    await hems(EVCC, [])
+    await house.wait(4)
+    kinds = lambda: [e["kind"] for e in house.data["diary"]["events"]]  # noqa: E731
+    assert kinds() == ["eebus"]
+    await house.wait(4)
+    await hems(EVCC, EVCC)
+    await house.wait(1)
+    event = house.data["diary"]["events"][-1]
+    assert event["kind"] == "hems" and "open" not in event and event["end"] - event["at"] >= 7 * 60 and not house.shown
+    hass.data[DOMAIN][house.entry_id].client.post = lambda *_: hass.async_add_executor_job(int)
+    button = next(s.entity_id for s in hass.states.async_all("button"))
+    await hass.services.async_call("button", "press", {"entity_id": button}, blocking=True)
+    assert kinds()[-1] == "reboot"
+
+
+async def test_diary_survives_a_restart_and_an_update(hass, house, poll, hass_storage):
+    await house.begin({})
+    since = house.data["diary"]["since"]
+    await poll(1)
+    assert await hass.config_entries.async_unload(house.entry_id)
+    stored = hass_storage[f"openwallbox.log.{house.entry_id}"]["data"]
+    assert stored["diary"]["seen"]["firmware"] == "1.2.3"
+    assert await hass.config_entries.async_setup(house.entry_id)
+    [event] = await poll(3, **{"/software": {"version": "1.3.0"}})
+    assert event["new"] == "1.3.0" and house.data["diary"]["since"] == since
+    assert await hass.config_entries.async_unload(house.entry_id)
+    del stored["diary"]  # a log from 0.5.0
+    hass_storage[f"openwallbox.log.{house.entry_id}"]["data"].pop("diary", None)
+    assert await hass.config_entries.async_setup(house.entry_id)
+    assert house.data["diary"]["events"] == [] and house.data["diary"]["since"]
+
+
+async def test_everybody_may_read_the_diary(house, ask, hass_admin_user):
+    hass_admin_user.groups = []
+    assert await ask("diary") == {"since": house.data["diary"]["since"], "events": []}

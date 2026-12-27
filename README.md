@@ -36,6 +36,7 @@ Exploit.
 - **Verbindungen einrichten:** direkt auf der Seite „Wallbox“ WLAN und LAN einstellen, auch mit fester IP-Adresse, Mobilfunk
   ein- und ausschalten, den Einrichtungs-Hotspot abschalten und einen Energiemanager wie EVCC per EEBUS koppeln
 - **Ladeprotokoll:** jeder Ladevorgang mit Datum, Dauer, kWh und Fahrzeug, dazu Monatssummen und auf Wunsch die Kosten
+- **Wallbox-Tagebuch:** wann die Wallbox nicht erreichbar war und was sich an ihr geändert hat, zum Beispiel Firmware, IP-Adresse oder DIP-Schalter. Geht auch ohne EVCC
 - **Benachrichtigungen:** Laden beendet, Wallbox nicht erreichbar, DIP-Schalter ungültig, Energiemanager nicht verbunden, einzeln einschaltbar, aufs Handy oder in Home Assistant
 - **Kartenfreigabe (RFID):** ansehen, ob die Wallbox nur nach Vorhalten einer Karte lädt
 - **Passwort der Wallbox ändern:** Home Assistant übernimmt das neue gleich mit
@@ -144,6 +145,13 @@ und „Fahrzeug angeschlossen“, zum Beispiel aus EVCC. Es beginnt mit der Inst
 zählt ein Ladevorgang bis zum Abstecken, sonst endet er nach 10 Minuten ohne Laden. Den Strompreis trägst du unter **Einstellungen** →
 **Strompreis** ein. Löschst du die Wallbox aus Home Assistant, wird auch ihr Protokoll gelöscht.
 
+**Wallbox-Tagebuch:** Seite „Wallbox“ → **Verlauf**. Es braucht keine verknüpften Sensoren und fragt die Wallbox nichts zusätzlich. Oben stehen
+Zahl und Dauer der Ausfälle in den letzten 30 Tagen, darunter Ausfälle ab etwa 2 Minuten, Neustarts über Home Assistant und Änderungen an Firmware,
+WLAN, LAN, IP-Adresse, DIP-Schaltern, Kartenfreigabe und Energiemanager. Dass er nicht verbunden war, steht dort ab 5 Minuten. Das Tagebuch
+beginnt mit der Installation und behält die letzten 500 Einträge. Während Home Assistant aus ist, zeichnet es nichts auf. „Nicht erreichbar“
+heißt nur, dass Home Assistant keine Antwort bekam: Der Grund kann auch dein Router oder das WLAN sein. In der Diagnosedatei fehlen Adressen und
+Namen aus dem Tagebuch.
+
 **Benachrichtigungen:** Seite „Wallbox“ → **Einstellungen** → **Benachrichtigungen**. Handys stehen zur Wahl, sobald die Home-Assistant-App darauf
 angemeldet ist. „Energiemanager nicht verbunden“ kommt, wenn der gekoppelte Energiemanager, zum Beispiel EVCC, 5 Minuten lang nicht mit
 der Wallbox verbunden ist. Das heißt nicht, dass sie aufhört zu laden, nur dass er sie gerade nicht steuern kann.
@@ -233,6 +241,8 @@ EVBox G5). It talks to the wallbox's own API on your network. No flashing, no ro
 - **Charging log and notifications:** the page records every charging session (date, duration, kWh, vehicle, monthly sums, optional costs) from
   the linked sensors, and can notify you when charging has finished, the wallbox is not reachable, its DIP switches are invalid
   or its energy manager is not connected.
+- **Wallbox diary:** the page “Wallbox” → **History** also shows when the wallbox was not reachable and what changed on it (firmware, Wi-Fi, LAN,
+  IP address, DIP switches, card authorization, energy manager). It needs no linked sensors and starts with the installation.
 - **Names from EVCC:** a wallbox linked to a charging point in EVCC takes over its name.
 - **Wallbox password:** can be changed on the page. Home Assistant takes the new one over right away.
 - **New IP address or password:** Settings → Devices & services → OpenWallbox → ⋮ → **Reconfigure**. Entities,

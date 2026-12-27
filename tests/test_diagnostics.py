@@ -15,6 +15,7 @@ from custom_components.openwallbox.diagnostics import (
     _shape,
     async_get_config_entry_diagnostics,
 )
+from custom_components.openwallbox.watch import get_watch
 
 from .conftest import BASE, HOST, RESPONSES, count
 
@@ -156,3 +157,15 @@ async def test_probes_read_the_charging_authorization(hass, box, entry):
     await hass.config_entries.async_setup(entry.entry_id)
     probes = (await async_get_config_entry_diagnostics(hass, entry))["probes"]
     assert probes == [{"path": _AUTH, "status": 200, "answer": {"status": "RFID_ONLY", "uid": "<str>"}}]
+
+
+async def test_diary_without_names_and_addresses(hass, private_box, private_entry):
+    await hass.config_entries.async_setup(private_entry.entry_id)
+    diary = get_watch(hass, private_entry.entry_id).diary
+    diary.add("wifi", 1, old="FamilieMuster", new="Gast")
+    diary.add("wifi_ip", 2, old="192.0.2.77", new="192.0.2.78")
+    diary.add("firmware", 3, old="1.14.2.7", new="1.15.0.1")
+    found = (await async_get_config_entry_diagnostics(hass, private_entry))["diary"]
+    assert found["events"] == [
+        {"at": 1, "kind": "wifi"}, {"at": 2, "kind": "wifi_ip"}, {"at": 3, "kind": "firmware", "old": "1.14.2.7", "new": "1.15.0.1"},
+    ]
