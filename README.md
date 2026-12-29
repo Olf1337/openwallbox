@@ -46,8 +46,9 @@ Exploit.
 
 ## Ladewerte verknüpfen
 
-Live-Ladewerte gibt die Wallbox lokal nicht aus. Andere Integrationen wie [EVCC](https://github.com/marq24/ha-evcc) haben sie. Als
-Administrator verknüpfst du sie auf der Seite „Wallbox“ → **Einstellungen** → **Ladewerte**:
+Über die lokale Schnittstelle, die OpenWallbox nutzt, gibt die Wallbox keine Live-Ladewerte aus. Einem Energiemanager wie EVCC
+meldet sie per EEBUS die Ströme je Phase, solange ein Auto angesteckt ist. Verknüpfen kannst du Ladewerte aus anderen
+Integrationen, zum Beispiel aus [EVCC](https://github.com/marq24/ha-evcc). Als Administrator verknüpfst du sie auf der Seite „Wallbox“ → **Einstellungen** → **Ladewerte**:
 
 - **Mit EVCC:** Tippe auf den Ladepunkt, das übernimmt alle Werte auf einmal. Trägt er den Namen der Wallbox, ist er schon vorgewählt.
   Die Werte erscheinen dann als feste Liste. Auswählen kannst du nur, was EVCC gerade nicht liefert, zum Beispiel den Ladestand
@@ -225,8 +226,8 @@ EVBox G5). It talks to the wallbox's own API on your network. No flashing, no ro
   English or German, support for several wallboxes, sensors for firmware, Wi-Fi, LAN, energy manager, maximum charge current, IP and MAC addresses and other device details and, with
   measuring coils, CT current per phase, a reboot button, and selects for language and temperature unit.
 - **Discovery:** Home Assistant finds wallboxes in the same network by itself and follows them to a new IP address. Otherwise add them by hand.
-- **Live charging values:** the wallbox does not offer them locally. Link them from another
-  integration on the page “Wallbox” → **Settings** → **Charging values**: power, state of charge, energy, current per phase, number of
+- **Live charging values:** the local interface that OpenWallbox uses does not offer them. An energy manager such as EVCC gets the
+  current per phase over EEBUS while a car is plugged in. Link charging values from another integration on the page “Wallbox” → **Settings** → **Charging values**: power, state of charge, energy, current per phase, number of
   phases, vehicle and charging mode. With [EVCC](https://github.com/marq24/ha-evcc) one tap on the charging point links them all
   and shows them as a fixed list (**Adjust individually** unlocks it), otherwise choose each one yourself. The charging mode can be switched on the page.
 - **Measuring coils:** their currents are shown only if you tick “Measuring coils (CT) are connected” during setup or later under
