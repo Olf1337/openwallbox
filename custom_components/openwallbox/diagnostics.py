@@ -133,6 +133,7 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigE
     if watch := get_watch(hass, entry.entry_id):  # knows by itself what is personal, and holds version numbers, too
         result["diary"] = for_diagnostics(watch.data["diary"])
         result["auto_restart"] = watch.auto_restart
+        result["close_hotspot"] = watch.close_hotspot
     # Version numbers with four parts look like addresses; they are what matters here.
     result["answers"]["software"] = _clean(data.get("software"), known, addresses=False)
     return result

@@ -63,22 +63,27 @@ FACTS: dict[str, Callable[[dict[str, Any]], Any]] = {
     "dip": _dip,
     "authorization": lambda d: _switch(d.get("authorization")),
     "eebus": _eebus,
+    "hotspot": lambda d: _switch(d.get("hotspot")),  # only a restart of the wallbox opens it
 }
 
 
 class Diary:
     """Writes into `book`, which the watch keeps in its store."""
 
-    def __init__(self, book: dict[str, Any], changed: Callable[[], None]) -> None:
-        self.book, self._changed = book, changed
+    def __init__(self, book: dict[str, Any], changed: Callable[[], None], told: Callable[[str, dict[str, Any]], None]) -> None:
+        """`told` hears of every new entry, and of the end of one that lasted."""
+        self.book, self._changed, self._told = book, changed, told
+        self.closing = False  # Home Assistant itself has just switched the hotspot off
         self._since: dict[str, float] = {}  # outages too short to be written down so far
         self._new: dict[str, tuple[Any, float]] = {}  # values that have to stay for a while
         self._saved = 0.0
 
     @callback
     def add(self, kind: str, at: float, **more: Any) -> None:
-        self.book["events"] = [*self.book["events"], {"at": int(at), "kind": kind, **more}][-KEEP:]
+        event = {"at": int(at), "kind": kind, **more}
+        self.book["events"] = [*self.book["events"], event][-KEEP:]
         self._changed()
+        self._told(kind, event)
 
     @callback
     def span(self, kind: str, wrong: bool, now: float, after: float) -> None:
@@ -101,6 +106,7 @@ class Diary:
             if now - event["end"] <= GAP:  # else Home Assistant was off, and the last look is all there is
                 event["end"] = int(now)
             self._changed()
+            self._told(kind, event)
 
     @callback
     def compare(self, data: dict[str, Any], now: float) -> None:
@@ -121,7 +127,11 @@ class Diary:
                 if now - since >= SETTLE:
                     del self._new[kind]
                     old, seen[kind] = seen[kind], value
-                    self.add(kind, since, old=old, new=value)
+                    more = {}
+                    if kind == "hotspot":
+                        more = {"auto": True} if self.closing and value == "disabled" else {}
+                        self.closing = False
+                    self.add(kind, since, old=old, new=value, **more)
 
     @callback
     def lost(self) -> None:

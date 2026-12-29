@@ -39,6 +39,8 @@ Exploit.
 - **Wallbox-Tagebuch:** wann die Wallbox nicht erreichbar war und was sich an ihr geändert hat, zum Beispiel Firmware, IP-Adresse oder DIP-Schalter. Geht auch ohne EVCC
 - **Wallbox-Check:** eine Ampel für bekannte Schwachstellen wie Ausfälle, WLAN-Abbrüche oder wechselnde IP-Adressen, mit kurzer Erklärung. Geht auch ohne EVCC
 - **Automatischer Neustart:** auf Wunsch, wenn der Energiemanager 30 Minuten lang nicht verbunden ist
+- **Einrichtungs-Hotspot automatisch abschalten:** auf Wunsch, wenn ihn ein Neustart der Wallbox wieder geöffnet hat
+- **Auslöser für Automationen:** Wallbox nicht erreichbar, wieder erreichbar, neu gestartet, neue Firmware, neue IP-Adresse
 - **Benachrichtigungen:** Laden beendet, Wallbox nicht erreichbar, DIP-Schalter ungültig, Energiemanager nicht verbunden, einzeln einschaltbar, aufs Handy oder in Home Assistant
 - **Kartenfreigabe (RFID):** ansehen, ob die Wallbox nur nach Vorhalten einer Karte lädt
 - **Passwort der Wallbox ändern:** Home Assistant übernimmt das neue gleich mit
@@ -166,6 +168,15 @@ und erst wieder, wenn der Energiemanager danach verbunden war. Voraussetzung ist
 selbst gemessene Werte reichen nicht, denn sie fehlen oft genau dann, wenn die Verbindung weg ist. Lädt ein Auto, ist eines angesteckt oder ist das unklar, startet
 nichts neu. Antwortet die Wallbox gar nicht mehr, hilft nur die Sicherung. Nach jedem Neustart ist ihr Einrichtungs-Hotspot wieder offen.
 
+**Einrichtungs-Hotspot automatisch abschalten:** Seite „Wallbox“ → **Einstellungen** → **Einrichtungs-Hotspot**. Ab Werk ist es aus. Eingeschaltet schließt
+Home Assistant den Hotspot, sobald die Wallbox 5 Minuten lang über dein Heimnetz erreichbar ist. Findet sie nach einem Neustart nicht ins
+Heimnetz, bleibt er offen, und du kannst sie darüber neu einrichten. Lehnt die Wallbox das Abschalten ab, versucht Home Assistant es nach einer Stunde noch einmal.
+
+**Auslöser für Automationen:** Einstellungen → Automationen → Automation erstellen → Auslöser **Gerät** → deine Wallbox. „Nicht erreichbar“ löst nach etwa
+2 Minuten aus. Einen Neustart, der nicht von Home Assistant kommt, zum Beispiel nach einem Stromausfall, erkennt OpenWallbox nur daran, dass der vorher
+abgeschaltete Einrichtungs-Hotspot wieder offen ist. Bei neuer Firmware und neuer IP-Adresse stehen der alte und der neue Wert in
+`trigger.event.data.old` und `trigger.event.data.new`.
+
 **Benachrichtigungen:** Seite „Wallbox“ → **Einstellungen** → **Benachrichtigungen**. Handys stehen zur Wahl, sobald die Home-Assistant-App darauf
 angemeldet ist. „Energiemanager nicht verbunden“ kommt, wenn der gekoppelte Energiemanager, zum Beispiel EVCC, 5 Minuten lang nicht mit
 der Wallbox verbunden ist. Das heißt nicht, dass sie aufhört zu laden, nur dass er sie gerade nicht steuern kann.
@@ -260,6 +271,10 @@ EVBox G5). It talks to the wallbox's own API on your network. No flashing, no ro
 - **Wallbox check:** the page “Wallbox” → **Settings** shows known weak points at a glance, such as outages, Wi-Fi interruptions or a changing IP address.
 - **Automatic restart:** off by default. Restarts the wallbox when its energy manager has not been connected for 30 minutes, at most once a day. It needs a linked
   charging power from a separate meter and never happens while a car is charging or plugged in, or when that is unclear.
+- **Setup hotspot:** every restart of the wallbox opens it again. If you want, Home Assistant switches it off once the wallbox has been reachable through your
+  home network for 5 minutes. If the wallbox does not find your network, the hotspot stays open.
+- **Triggers for automations:** choose the wallbox as the device: not reachable, reachable again, restarted, firmware changed, IP address changed. A restart that
+  Home Assistant did not cause is only noticed if the setup hotspot was switched off before.
 - **Names from EVCC:** a wallbox linked to a charging point in EVCC takes over its name.
 - **Wallbox password:** can be changed on the page. Home Assistant takes the new one over right away.
 - **New IP address or password:** Settings → Devices & services → OpenWallbox → ⋮ → **Reconfigure**. Entities,

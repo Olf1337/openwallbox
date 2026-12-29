@@ -75,6 +75,15 @@
       }
     }
   },
+  "device_automation": {
+    "trigger_type": {
+      "offline": "Wallbox nicht erreichbar",
+      "online": "Wallbox wieder erreichbar",
+      "restarted": "Wallbox neu gestartet",
+      "firmware": "Firmware der Wallbox geändert",
+      "address": "IP-Adresse der Wallbox geändert"
+    }
+  },
   "entity": {
     "sensor": {
       "firmware": { "name": "Firmware" },

@@ -20,7 +20,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 
 from .api import ElliAuthError, ElliConnectionError, ElliError
-from .const import CONF_HOST, CONF_NOTIFY, CONF_PASSWORD, DOMAIN, LINKED, fits, hems_connected, load_management
+from .const import CONF_HOST, CONF_NOTIFY, CONF_PASSWORD, DOMAIN, HOTSPOT, LINKED, fits, hems_connected, load_management
 from .coordinator import ElliCoordinator, _ip_settings
 from .names import async_adopt_name
 from .panel import async_update_panel
@@ -37,7 +37,6 @@ PASSWORD_WAIT = 5
 WIFI = "/interfaces/wifi/client"
 LAN = "/interfaces/ethernet/profile"
 CELLULAR = "/interfaces/cellular"
-HOTSPOT = "/interfaces/wifi/ap/installer"
 COILS = "/evse-settings/ct-coil-custom-settings"
 EEBUS = "/eebus-settings"
 IP_FIELDS = ("ip_address", "subnet_mask", "gateway", "dns_server")
@@ -525,8 +524,9 @@ async def log_delete(hass: HomeAssistant, watch: BoxWatch, msg: dict[str, Any]) 
 
 @_watch_command("diary", admin=False)
 async def diary(hass: HomeAssistant, watch: BoxWatch, msg: dict[str, Any]) -> dict[str, Any]:
-    """What happened to the wallbox, in the order it was noticed, since when it is written down, and the automatic restart."""
-    return {**{key: watch.data["diary"][key] for key in ("since", "events")}, "auto_restart": watch.auto_restart}
+    """What happened to the wallbox, in the order it was noticed, since when it is written down, and what is done automatically."""
+    book = {key: watch.data["diary"][key] for key in ("since", "events")}
+    return {**book, "auto_restart": watch.auto_restart, "close_hotspot": watch.close_hotspot}
 
 
 @_watch_command("restart/save", {vol.Required("on"): bool, vol.Required("own_meter"): bool})
@@ -535,6 +535,13 @@ async def restart_save(hass: HomeAssistant, watch: BoxWatch, msg: dict[str, Any]
     if msg["on"] and not (msg["own_meter"] and watch.entry.options.get("charge_power")):
         return {"error": "no_meter"}
     watch.set_auto_restart(msg["on"])
+    return {}
+
+
+@_watch_command("hotspot/auto", {vol.Required("on"): bool})
+async def hotspot_auto(hass: HomeAssistant, watch: BoxWatch, msg: dict[str, Any]) -> dict[str, Any]:
+    """Switch the hotspot off by itself, or not."""
+    watch.set_close_hotspot(msg["on"])
     return {}
 
 
@@ -571,6 +578,6 @@ def async_register(hass: HomeAssistant) -> None:
     for command in (
         wifi_scan, wifi_connect, lan_connect, cellular, hotspot_close, coils,
         eebus_status, eebus_devices, eebus_pair, eebus_unpair, link,
-        password, log, log_price, log_delete, diary, restart_save, notify, notify_save, notify_test,
+        password, log, log_price, log_delete, diary, restart_save, hotspot_auto, notify, notify_save, notify_test,
     ):
         websocket_api.async_register_command(hass, command)

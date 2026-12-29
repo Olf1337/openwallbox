@@ -38,7 +38,14 @@ LINKED = {
 CONF_NOTIFY = "notify"  # options: done, offline, dip, hems, and to: the notify service, or empty for Home Assistant itself
 CONF_CT_COILS = "ct_coils"
 CONF_AUTO_RESTART = "auto_restart"  # options: the power sensor of which the user said it is a meter of its own
+CONF_CLOSE_HOTSPOT = "close_hotspot"  # options: switch the setup hotspot off by itself after a restart of the wallbox
 PHASE_SENSORS = ("ct_l1", "ct_l2", "ct_l3")
+
+HOTSPOT = "/interfaces/wifi/ap/installer"
+
+# Events for automations (device_trigger.py), with device_id, entry_id, type and, if a value changed, old and new.
+EVENT = f"{DOMAIN}_event"
+HAPPENINGS = ("offline", "online", "restarted", "firmware", "address")
 
 # Sprach-/Einheiten-Klartext (API liefert nur code/unit)
 LANG_NAMES = {

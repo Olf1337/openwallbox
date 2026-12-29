@@ -1,5 +1,6 @@
-"""Watches one wallbox while Home Assistant runs: keeps the charging log and the diary, sends the chosen notifications,
-and restarts a wallbox that has lost its energy manager, if the user wants that.
+"""Watches one wallbox while Home Assistant runs: keeps the charging log and the diary, sends the chosen notifications
+and the events for automations. If the user wants that, it also restarts a wallbox that has lost its energy manager, and switches
+off the setup hotspot, which every restart of the wallbox opens again.
 
 The wallbox has no local charging values, so the log is made from the linked sensors (e.g. from EVCC). It goes on while the
 wallbox itself does not answer.
@@ -8,18 +9,21 @@ from __future__ import annotations
 
 import logging
 from datetime import timedelta
+from ipaddress import ip_address
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.components import persistent_notification
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.core import CALLBACK_TYPE, Event, HomeAssistant, State, callback
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.event import async_track_state_change_event, async_track_time_interval
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from .const import CONF_AUTO_RESTART, CONF_NOTIFY, DOMAIN, fits, load_management
-from .diary import BLIP, Diary, new_book
+from .api import ElliConnectionError
+from .const import CONF_AUTO_RESTART, CONF_CLOSE_HOTSPOT, CONF_HOST, CONF_NOTIFY, DOMAIN, EVENT, HOTSPOT, fits, load_management
+from .diary import BLIP, Diary, _dict, new_book
 
 if TYPE_CHECKING:
     from .coordinator import ElliCoordinator
@@ -35,6 +39,9 @@ MIN_KWH = 0.05  # less is a plug that was only tried
 KEEP = 5000  # charging sessions
 LOST = 30 * 60  # seconds without the energy manager, and certainly without charging, until an automatic restart
 DAY = 24 * 60 * 60  # seconds between a restart and the next automatic one
+HOTSPOT_OPEN = 5 * 60  # seconds the wallbox has to answer from the home network until its hotspot is switched off
+HOTSPOT_AGAIN = 60 * 60  # seconds until the next try, if the hotspot is still open
+BOOT = 30 * 60  # seconds in which an open hotspot belongs to the restart that Home Assistant asked for
 SOURCES = ("charge_power", "session_energy", "total_energy", "vehicle", "vehicle_connected", "vehicle_soc")
 KINDS = ("done", "offline", "dip", "hems")
 TEXT = {
@@ -79,7 +86,7 @@ class BoxWatch:
         self._store = _store(hass, entry.entry_id)
         self.data: dict[str, Any] = {"sessions": [], "open": None, "energy": None, "price": None, "told": [], "diary": new_book()}
         self.data |= {"restarted": 0, "tried": False}  # tried: the restart did not bring the energy manager back so far
-        self.diary = Diary(self.data["diary"], self.changed)
+        self.diary = Diary(self.data["diary"], self.changed, self._happened)
         self._stop: CALLBACK_TYPE | None = None
         self._unlisten: CALLBACK_TYPE | None = None
         self._listening: list[str] = []
@@ -89,6 +96,8 @@ class BoxWatch:
         self._offline_since: float | None = None
         self._hems_since: float | None = None
         self._idle_since: float | None = None
+        self._hotspot_since: float | None = None
+        self._hotspot_next = 0.0
 
     async def async_start(self) -> None:
         self.data.update(await self._store.async_load() or {})
@@ -246,6 +255,7 @@ class BoxWatch:
             self._offline_since = self._offline_since if offline else None
             self.diary.span("offline", offline, now, BLIP)
         if not answers:
+            self._hotspot_since = None
             self._hems_since = None  # after an outage the energy manager gets its time to come back
         if offline and now - self._offline_since >= OFFLINE:
             self._tell_once("offline", True)
@@ -255,6 +265,7 @@ class BoxWatch:
                 self._tell_once("dip", setting["state"] == "invalid")
             self._check_hems(coordinator.data, now)
             self._check_restart(coordinator, now)
+            self._check_hotspot(coordinator, now)
             self.diary.compare(coordinator.data, now)
 
     @callback
@@ -322,6 +333,71 @@ class BoxWatch:
             return
         _LOGGER.info("Restarted %s, its energy manager was not connected for 30 minutes", self.entry.title)
         self.restarted(dt_util.utcnow().timestamp(), auto=True)
+
+    # ---------- setup hotspot ----------
+    @property
+    def close_hotspot(self) -> bool:
+        return bool(self.entry.options.get(CONF_CLOSE_HOTSPOT))
+
+    @callback
+    def set_close_hotspot(self, on: bool) -> None:
+        self._hotspot_next = 0.0
+        self.hass.config_entries.async_update_entry(self.entry, options={**self.entry.options, CONF_CLOSE_HOTSPOT: on})
+
+    def _at_home(self, data: dict[str, Any]) -> bool:
+        """Whether Home Assistant reaches the wallbox through the home network, so the hotspot is not the only way to it."""
+        wifi, lan = _dict(data.get("wifi")), _dict(data.get("ethernet"))
+        ways = [(data.get("wifi_profile") or {}).get("ip_address")] if wifi.get("connected_profile_SSID") else []
+        if lan.get("enabled") and (address := (data.get("ethernet_profile") or {}).get("ip_address")):
+            ways.append(address)
+        known, host = [way for way in ways if way], self.entry.data[CONF_HOST]
+        try:
+            ip_address(host)
+        except ValueError:
+            return bool(ways)  # a name, it cannot be compared
+        return host in known if known else bool(ways)
+
+    @callback
+    def _check_hotspot(self, coordinator: ElliCoordinator, now: float) -> None:
+        is_open = (coordinator.data.get("hotspot") or {}).get("enabled") is True
+        steady = is_open and not coordinator.network_busy and self._at_home(coordinator.data)
+        self._hotspot_since = (self._hotspot_since or now) if steady else None
+        if not steady or not self.close_hotspot:
+            return
+        if now - self._hotspot_since >= HOTSPOT_OPEN and now >= self._hotspot_next:
+            self._hotspot_next = now + HOTSPOT_AGAIN
+            self.hass.async_create_task(self._async_close_hotspot(coordinator))
+
+    async def _async_close_hotspot(self, coordinator: ElliCoordinator) -> None:
+        self.diary.closing = True
+        try:
+            await coordinator.async_send("put", HOTSPOT, {"enabled": False})
+        except HomeAssistantError as err:
+            self.diary.closing = isinstance(err.__cause__, ElliConnectionError)  # then only the answer may have got lost
+            _LOGGER.warning("Switching off the setup hotspot of %s failed, next try in an hour: %s", self.entry.title, err)
+            return
+        await coordinator.async_request_refresh()
+
+    # ---------- events for automations ----------
+    @callback
+    def _happened(self, kind: str, event: dict[str, Any]) -> None:
+        """The diary has a new entry, or one that lasted has ended."""
+        if kind == "offline":
+            what = "offline" if event.get("open") else "online"
+        elif kind == "reboot":
+            what = "restarted"
+        elif kind == "hotspot" and event["new"] == "enabled" and event["at"] - self.data["restarted"] > BOOT:
+            what = "restarted"  # by itself, by a power cut or by its web interface
+        elif kind in ("wifi_ip", "lan_ip"):
+            what = "address"
+        elif kind == "firmware":
+            what = "firmware"
+        else:
+            return
+        devices = dr.async_entries_for_config_entry(dr.async_get(self.hass), self.entry.entry_id)
+        if devices:
+            values = {name: event[name] for name in ("old", "new") if name in event and what in ("firmware", "address")}
+            self.hass.bus.async_fire(EVENT, {"device_id": devices[0].id, "entry_id": self.entry.entry_id, "type": what, **values})
 
     # ---------- notifications ----------
     @callback

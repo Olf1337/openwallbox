@@ -1,17 +1,24 @@
-"""The charging log and the notifications."""
+"""The charging log, the diary, the notifications, what is done automatically, and the triggers."""
+import json
 from datetime import timedelta
+from pathlib import Path
 
 import pytest
 from homeassistant.components import persistent_notification as pn
+from homeassistant.components.device_automation import DeviceAutomationType
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr
+from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
-from pytest_homeassistant_custom_component.common import async_fire_time_changed, async_mock_service
+from pytest_homeassistant_custom_component.common import (
+    async_fire_time_changed, async_get_device_automations, async_mock_service,
+)
 
 from custom_components.openwallbox.api import ElliError
-from custom_components.openwallbox.const import DOMAIN
+from custom_components.openwallbox.const import DOMAIN, HAPPENINGS
 from custom_components.openwallbox.watch import get_watch
 
-from .conftest import BASE, RESPONSES
+from .conftest import BASE, HOST, RESPONSES
 from .test_multiple import start
 
 ALL = {
@@ -463,7 +470,7 @@ async def test_diary_survives_a_restart_and_an_update(hass, house, poll, hass_st
 
 async def test_everybody_may_read_the_diary(house, ask, hass_admin_user):
     hass_admin_user.groups = []
-    assert await ask("diary") == {"since": house.data["diary"]["since"], "events": [], "auto_restart": "off"}
+    assert await ask("diary") == {"since": house.data["diary"]["since"], "events": [], "auto_restart": "off", "close_hotspot": False}
     assert await ask("restart/save", on=False, own_meter=False) == "unauthorized"
 
 
@@ -611,3 +618,163 @@ async def test_choose_the_automatic_restart(hass, house, ask):
     hass.config_entries.async_update_entry(house.entry, options={**house.entry.options, "charge_power": "sensor.q"})
     assert await state() == "changed"
     assert await ask("restart/save", on=False, own_meter=False) == {} and await state() == "off"
+
+
+# ---------- the setup hotspot ----------
+WIFI_ON = {
+    "/interfaces/wifi/client": {"enabled": True, "connected_profile_SSID": "Musternetz"},
+    "/interfaces/wifi/client/profile": [{"connected": True, "ipv4_mode": "dhcp", "ipv4_setting": {"ip_address": HOST}}],
+}
+AP = "/interfaces/wifi/ap/installer"
+OPEN, CLOSED = {**WIFI_ON, AP: {"enabled": True}}, {**WIFI_ON, AP: {"enabled": False}}
+
+
+@pytest.fixture
+def hotspot(hass, aioclient_mock, house, poll):
+    """The wallbox with its hotspot. Counts how often it is told to close it."""
+    sent = []
+
+    async def begin(first=CLOSED, **options):
+        await house.begin({}, **{"close_hotspot": True, **options})
+
+        async def put(path, body, *_):
+            sent.append((path, body))
+            answers(aioclient_mock, **CLOSED)
+        hass.data[DOMAIN][house.entry_id].client.put = put
+        await poll(0, **first)
+        await house.wait(3)
+        return sent
+    return begin
+
+
+def kinds(house):
+    return [(e["kind"], e.get("new"), e.get("auto")) for e in house.data["diary"]["events"]]
+
+
+async def test_hotspot_is_closed_after_a_restart(house, poll, hotspot):
+    sent = await hotspot()
+    await poll(0, **OPEN)
+    await house.wait(4)
+    assert not sent
+    await house.wait(2)
+    assert sent == [(AP, {"enabled": False})]
+    await house.wait(5)
+    assert len(sent) == 1
+    assert kinds(house) == [("hotspot", "enabled", None), ("hotspot", "disabled", True)]
+
+
+@pytest.mark.parametrize("changed", [
+    {"/interfaces/wifi/client": {"enabled": True, "connected_profile_SSID": ""}},
+    {"/interfaces/wifi/client/profile": [{"connected": True, "ipv4_setting": {"ip_address": "192.0.2.99"}}]},
+    {AP: {}}, {AP: None},
+])
+async def test_hotspot_stays_open_if_it_may_be_the_only_way(house, poll, hotspot, changed):
+    sent = await hotspot()
+    await poll(0, **{**OPEN, **changed})
+    await house.wait(20)
+    assert not sent
+
+
+async def test_hotspot_stays_open_unless_wanted(house, poll, hotspot):
+    sent = await hotspot(close_hotspot=False)
+    await poll(0, **OPEN)
+    await house.wait(20)
+    assert not sent
+
+
+async def test_hotspot_waits_for_a_steady_connection_and_the_network_setup(hass, aioclient_mock, house, poll, hotspot):
+    sent = await hotspot()
+    hass.data[DOMAIN][house.entry_id].network_busy = True
+    await poll(0, **OPEN)
+    await house.wait(20)
+    assert not sent
+    hass.data[DOMAIN][house.entry_id].network_busy = False
+    silence(aioclient_mock, house)
+    await house.wait(4)
+    await poll(0, **OPEN)
+    await house.wait(4)
+    assert not sent
+    await house.wait(2)
+    assert len(sent) == 1
+
+
+async def test_hotspot_that_refuses_is_asked_once_an_hour(hass, house, poll, hotspot):
+    await hotspot()
+    tries = []
+
+    async def refuse(*_):
+        tries.append(1)
+        raise ElliError("no")
+    hass.data[DOMAIN][house.entry_id].client.put = refuse
+    await poll(0, **OPEN)
+    await house.wait(50)
+    assert len(tries) == 1
+    await house.wait(20)
+    assert len(tries) == 2
+    await poll(0, **CLOSED)  # by hand
+    await house.wait(3)
+    assert kinds(house)[-1] == ("hotspot", "disabled", None)
+
+
+async def test_choose_to_close_the_hotspot(hass, house, ask):
+    await house.begin({}, notify=WANTED)
+    assert (await ask("diary"))["close_hotspot"] is False
+    assert await ask("hotspot/auto", on=True) == {}
+    assert (await ask("diary"))["close_hotspot"] is True
+    assert house.entry.options["notify"] == WANTED
+
+
+# ---------- triggers for automations ----------
+@pytest.fixture
+async def heard(hass, house, poll):
+    """Every trigger of the device in an automation."""
+    await house.begin({})
+    await poll(0, **CLOSED)
+    await house.wait(3)
+    [device] = dr.async_entries_for_config_entry(dr.async_get(hass), house.entry_id)
+    triggers = await async_get_device_automations(hass, DeviceAutomationType.TRIGGER, device.id)
+    triggers = [t for t in triggers if t["domain"] == DOMAIN]
+    calls = async_mock_service(hass, "test", "automation")
+    assert await async_setup_component(hass, "automation", {"automation": [{
+        "alias": t["type"], "trigger": {k: v for k, v in t.items() if k != "metadata"},
+        "action": {"service": "test.automation", "data": {
+            "kind": t["type"], "new": "{{ trigger.event.data.new | default('') }}"}},
+    } for t in triggers]})
+    await hass.async_block_till_done()
+    assert len(triggers) == 5
+    return lambda: [(c.data["kind"], c.data["new"]) for c in calls]
+
+
+async def test_trigger_offline_and_back(aioclient_mock, house, poll, heard):
+    silence(aioclient_mock, house)
+    await house.wait(5)
+    assert heard() == [("offline", "")]
+    await poll(0, **CLOSED)
+    await house.wait(2)
+    assert heard() == [("offline", ""), ("online", "")]
+
+
+async def test_trigger_restart_once(hass, house, poll, heard):
+    await poll(0, **OPEN)  # a power cut: only the hotspot tells
+    await house.wait(3)
+    assert heard() == [("restarted", "")]
+    await poll(0, **CLOSED)
+    await house.wait(3)
+    get_watch(hass, house.entry_id).restarted(stamp())
+    await hass.async_block_till_done()
+    await poll(0, **OPEN)  # belongs to that restart
+    await house.wait(3)
+    assert heard() == [("restarted", "")] * 2
+
+
+async def test_trigger_firmware_and_address(house, poll, heard):
+    profile = [{"connected": True, "ipv4_setting": {"ip_address": "192.0.2.44"}}]
+    await poll(0, **{**CLOSED, "/software": {"version": "4.0.0"}, "/interfaces/wifi/client/profile": profile})
+    await house.wait(3)
+    assert sorted(heard()) == [("address", "192.0.2.44"), ("firmware", "4.0.0")]
+
+
+def test_every_trigger_has_a_name():
+    folder = Path(__file__).parent.parent / "custom_components" / DOMAIN
+    for name in ("strings.json", "translations/en.json", "translations/de.json"):
+        assert set(json.loads((folder / name).read_text())["device_automation"]["trigger_type"]) == set(HAPPENINGS)
