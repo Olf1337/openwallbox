@@ -120,7 +120,8 @@ class ElliCoordinator(DataUpdateCoordinator[dict]):
     async def async_send(self, method: str, path: str, json: dict | None = None):
         """Send a user-triggered command, return its answer, and report failures in the UI."""
         try:
-            return await getattr(self.client, method)(path, json)
+            # get() takes no body: its second argument is the time limit, and None would switch that off.
+            return await getattr(self.client, method)(path, *(() if json is None else (json,)))
         except ElliAuthError as err:
             self.entry.async_start_reauth(self.hass)
             raise HomeAssistantError(f"Wallbox login rejected: {err}") from err

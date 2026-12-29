@@ -8,7 +8,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 
 from custom_components.openwallbox.config_flow import STEP_DISCOVERED, STEP_RECONFIGURE, STEP_USER
-from custom_components.openwallbox.const import DOMAIN
+from custom_components.openwallbox.const import DOMAIN, REQUEST_TIMEOUT
 
 from .conftest import BASE, HOST, RESPONSES, count
 
@@ -132,6 +132,25 @@ async def test_select_reads_the_other_setting_right_before_writing(hass, box, en
         with pytest.raises(HomeAssistantError):
             await call
     assert [call[2] for call in box.mock_calls if call[0].upper() == "PUT"] == sent
+
+
+async def test_reading_before_writing_keeps_the_time_limit(hass, box, entry, monkeypatch):
+    """A wallbox that stops answering must not leave the select hanging."""
+    await setup(hass, entry)
+    client, seen = hass.data[DOMAIN][entry.entry_id].client, []
+    request = client._request
+
+    async def spy(method, path, json=None, timeout=REQUEST_TIMEOUT):
+        seen.append((method, path, timeout))
+        return await request(method, path, json, timeout)
+
+    monkeypatch.setattr(client, "_request", spy)
+    box.put(f"{BASE}/sys-settings/profile", json={})
+    await hass.services.async_call(
+        "select", "select_option", {"entity_id": entity_id(hass, "select", "language"), "option": "English"}, blocking=True
+    )
+    assert [call for call in seen if call[1] == "/sys-settings/profile"][:2] == [
+        ("GET", "/sys-settings/profile", REQUEST_TIMEOUT), ("PUT", "/sys-settings/profile", REQUEST_TIMEOUT)]
 
 
 @pytest.mark.parametrize("schema", [STEP_USER, STEP_DISCOVERED, STEP_RECONFIGURE])

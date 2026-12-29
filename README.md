@@ -81,9 +81,11 @@ EVCC Ströme je Phase kennt, hängt vom Zähler am Ladepunkt ab.
 
 **HACS**
 
-1. HACS → ⋮ → **Benutzerdefinierte Repositories** → `https://github.com/Olf1337/openwallbox`
-   mit dem Typ **Integration** hinzufügen.
-2. **OpenWallbox** installieren und Home Assistant neu starten.
+1. In HACS nach **OpenWallbox** suchen und herunterladen.
+2. Home Assistant neu starten.
+
+Findet HACS nichts: HACS → ⋮ → **Benutzerdefinierte Repositories** → `https://github.com/Olf1337/openwallbox`
+mit dem Typ **Integration** hinzufügen und noch einmal suchen.
 
 **Manuell:** `custom_components/openwallbox/` nach `<config>/custom_components/` kopieren und
 Home Assistant neu starten.
@@ -264,9 +266,9 @@ EVBox G5). It talks to the wallbox's own API on your network. No flashing, no ro
   history and linked sensors are kept.
 - **You need:** Home Assistant 2024.12 or newer, the wallbox's IP address and the configuration
   password from the sticker.
-- **Install:** in HACS, add `https://github.com/Olf1337/openwallbox` as a custom repository of type
-  **Integration**, install **OpenWallbox** and restart Home Assistant. Then go to Settings → Devices &
-  services → **Add integration** → **OpenWallbox**.
+- **Install:** search for **OpenWallbox** in HACS, download it and restart Home Assistant. Then go to Settings → Devices &
+  services → **Add integration** → **OpenWallbox**. If HACS does not find it, add `https://github.com/Olf1337/openwallbox` as a
+  custom repository of type **Integration** first.
 
 > [!WARNING]
 > Five failed logins lock the wallbox, and unlocking it needs the PUK. Every password you enter, and
