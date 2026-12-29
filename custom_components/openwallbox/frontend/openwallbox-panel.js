@@ -987,10 +987,15 @@ class OpenWallboxPanel extends HTMLElement {
   }
   _long(s) { const t = this.t, m = Math.max(1, Math.round(s / 60)); return m >= 2880 ? t.days(Math.round(m / 1440)) : t.minutes(Math.floor(m / 60), m % 60); }
   // Known weak points of this wallbox, from what it reports now and from the diary: [name, ok | mild | bad, text, setting that helps]
+  // The number of the calendar day in the time zone of Home Assistant: last evening is yesterday, not today.
+  _day(at) {
+    const tz = this._hass.config && this._hass.config.time_zone;
+    return Date.parse(new Date(at * 1000).toLocaleDateString("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", ...(tz ? { timeZone: tz } : {}) })) / 86400000;
+  }
   _checks(b) {
     const t = this.t, S = t.checkSay, st = k => { const s = b.st(k); return s && !DEAD.has(s.state) ? s : null; }, found = [];
     if (!b.online) return [["reach", "bad", S.offline]];
-    const d = this._diaries[b.id], known = !!d && !d.failed, now = Date.now() / 1000, from = now - 30 * 86400, span = known ? t.checkSpan(Math.floor((now - Math.max(from, d.since)) / 86400)) : "";
+    const d = this._diaries[b.id], known = !!d && !d.failed, now = Date.now() / 1000, from = now - 30 * 86400, span = known ? t.checkSpan(this._day(now) - this._day(Math.max(from, d.since))) : "";
     const events = known ? d.events.filter(e => (e.end ?? e.at) > from) : [], boots = events.filter(e => e.kind === "reboot"), drops = events.filter(e => e.kind === "hems").length;
     const outs = events.filter(e => e.kind === "offline" && !boots.some(r => Math.abs(e.at - r.at) < 300)), down = outs.reduce((x, e) => x + e.end - Math.max(e.at, from), 0), many = outs.length > 2 || down > 3600;  // a restart is no outage
     if (known) found.push(["reach", many ? "mild" : "ok", outs.length ? S.outs(outs.length, this._long(down), span) + (many ? `.${S.outMany}` : "") : S.noOut(span)]);
