@@ -7,9 +7,10 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 
+from custom_components.openwallbox.config_flow import STEP_DISCOVERED, STEP_RECONFIGURE, STEP_USER
 from custom_components.openwallbox.const import DOMAIN
 
-from .conftest import BASE, HOST, count
+from .conftest import BASE, HOST, RESPONSES, count
 
 INTEGRATION = Path(__file__).parent.parent / "custom_components" / DOMAIN
 
@@ -102,6 +103,46 @@ async def test_select_sends_full_profile(hass, box, entry):
     )
     puts = [call for call in box.mock_calls if call[0].upper() == "PUT"]
     assert puts[0][2] == {"language_id": 2, "temperature_unit_id": 1}
+
+
+@pytest.mark.parametrize(
+    ("answer", "sent"),
+    [
+        ({"json": {"language_id": 1, "temperature_unit_id": 2}}, [{"language_id": 2, "temperature_unit_id": 2}]),
+        ({"json": {"language_id": 1}}, []),
+        ({"status": 404}, []),
+        ({"status": 500}, []),
+    ],
+)
+async def test_select_reads_the_other_setting_right_before_writing(hass, box, entry, answer, sent):
+    """The last poll does not count: the other setting may have changed since, or was not read at all."""
+    await setup(hass, entry)
+    language = entity_id(hass, "select", "language")
+    responses = {path: {"json": value} for path, value in RESPONSES.items()}
+    box.clear_requests()
+    for path, response in (responses | {"/sys-settings/profile": answer}).items():
+        box.get(f"{BASE}{path}", **response)
+    box.put(f"{BASE}/sys-settings/profile", json={})
+    call = hass.services.async_call(
+        "select", "select_option", {"entity_id": language, "option": "English"}, blocking=True
+    )
+    if sent:
+        await call
+    else:
+        with pytest.raises(HomeAssistantError):
+            await call
+    assert [call[2] for call in box.mock_calls if call[0].upper() == "PUT"] == sent
+
+
+@pytest.mark.parametrize("schema", [STEP_USER, STEP_DISCOVERED, STEP_RECONFIGURE])
+def test_password_is_hidden_while_typing(schema):
+    assert schema.schema["password"].config["type"] == "password"
+
+
+async def test_password_is_hidden_when_asked_again(hass, box, entry):
+    await setup(hass, entry)
+    flow = await entry.start_reauth_flow(hass)
+    assert flow["data_schema"].schema["password"].config["type"] == "password"
 
 
 def test_translations_have_the_same_keys():

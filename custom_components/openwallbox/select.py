@@ -5,6 +5,7 @@ from homeassistant.components.select import SelectEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import DOMAIN, LANG_NAMES, UNIT_NAMES
@@ -71,11 +72,12 @@ class ElliProfileSelect(ElliEntity, SelectEntity):
         new_id = self._name_to_id.get(option)
         if new_id is None:
             return
-        profile = dict((self.coordinator.data or {}).get("profile") or {})
-        profile[self._field] = new_id
-        body = {
-            "language_id": profile.get("language_id"),
-            "temperature_unit_id": profile.get("temperature_unit_id"),
-        }
+        # The wallbox only takes both settings together, so the other one is read right before writing.
+        profile = await self.coordinator.async_send("get", "/sys-settings/profile")
+        profile = profile if isinstance(profile, dict) else {}
+        body = {name: profile.get(name) for name in ("language_id", "temperature_unit_id")}
+        body[self._field] = new_id
+        if None in body.values():
+            raise HomeAssistantError("The wallbox did not report its current settings, so nothing was changed")
         await self.coordinator.async_send("put", "/sys-settings/profile", body)
         await self.coordinator.async_request_refresh()

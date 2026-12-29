@@ -64,7 +64,7 @@ async def async_update_panel(hass: HomeAssistant) -> None:
             frontend.remove_extra_js_url(hass, old)
         frontend.add_extra_js_url(hass, card)
         hass.data[_CARD] = card
-    # The page compares the build with its own and loads itself anew after an update.
+    # The page compares the build with its own and offers to reload after an update.
     config = {"boxes": _boxes(hass), "version": str(version), "build": build}
     if hass.data.get(_CONFIG) == config:
         return  # registering again would restart a page that is open

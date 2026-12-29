@@ -3,7 +3,7 @@
 
 const TEXT = {
   de: {
-    home: "Wallboxen", history: "Verlauf", settings: "Einstellungen", menu: "Menü",
+    home: "Wallboxen", history: "Verlauf", settings: "Einstellungen", menu: "Menü", updated: "OpenWallbox wurde aktualisiert. Lade die Seite neu, um die neue Version zu sehen.", reload: "Neu laden",
     ok: "Alles in Ordnung",
     reach: (n, all) => all === 1 ? "Wallbox erreichbar" : `${n} von ${all} Wallboxen erreichbar`,
     offline: "nicht erreichbar", offlineLong: "Die Wallbox antwortet nicht. Prüfe Strom und WLAN.", newAddress: "Neue IP-Adresse? Trag sie unter ⋮ → „Neu konfigurieren“ ein.",
@@ -84,7 +84,7 @@ const TEXT = {
     pairing: "Wird gekoppelt …", unpairing: "Kopplung wird aufgehoben …", pairedNow: "Gekoppelt. Verbindet sich der Energiemanager nicht, erlaube dort die Wallbox mit ihrer Kennung.",
   },
   en: {
-    home: "Wallboxes", history: "History", settings: "Settings", menu: "Menu",
+    home: "Wallboxes", history: "History", settings: "Settings", menu: "Menu", updated: "OpenWallbox has been updated. Reload the page to see the new version.", reload: "Reload",
     ok: "All good",
     reach: (n, all) => all === 1 ? "Wallbox reachable" : `${n} of ${all} wallboxes reachable`,
     offline: "not reachable", offlineLong: "The wallbox does not answer. Check its power and Wi-Fi.", newAddress: "New IP address? Enter it under ⋮ → “Reconfigure”.",
@@ -266,6 +266,7 @@ button, select { font: inherit; color: inherit; } a { color: inherit; }
 .tabs button { border: 0; background: transparent; padding: 7px 14px; border-radius: 9px; font-size: var(--fs-s); font-weight: 600; color: var(--fg-2); cursor: pointer; transition: color 160ms ease; }
 .tabs button[aria-selected="true"] { background: var(--surface-solid); color: var(--fg); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
 .tabs svg { display: none; width: 22px; height: 22px; }
+.fresh { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 14px 20px; } .fresh p { margin: 0; flex: 1 1 240px; font-size: var(--fs-s); }
 .view { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 .card { position: relative; min-width: 0; border-radius: 26px; padding: 20px; background: var(--surface); }
 .chip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 12px; border: 1px solid transparent; background: var(--surface); font-size: var(--fs-s); color: var(--fg); text-decoration: none; }
@@ -408,7 +409,7 @@ div.line { min-height: 34px; align-items: center; cursor: default; } div.line b 
 `;
 
 const WIDE = 1060;  // from here on the chart and the log stand side by side, as in the styles
-const BUILD = new URL(import.meta.url).searchParams.get("v"), BUILD_KEY = "openwallbox-build";  // the script that is running
+const BUILD = new URL(import.meta.url).searchParams.get("v");  // the script that is running
 let resume = null;  // Home Assistant starts the page anew when linked sensors change: the wallbox to go on with
 
 class OpenWallboxPanel extends HTMLElement {
@@ -425,14 +426,10 @@ class OpenWallboxPanel extends HTMLElement {
     root.addEventListener("pointermove", e => { this._hover(e); this._light(e); }); root.addEventListener("pointerdown", e => this._hover(e));
     root.addEventListener("pointerout", e => { if (this._at != null && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest(".plot"))) { this._at = null; this._render(); } });
   }
-  set panel(p) { this._config = (p && p.config) || {}; this._update(); this._render(); }
+  set panel(p) { this._config = (p && p.config) || {}; this._render(); }
   // After an update Home Assistant hands over the new configuration, but the browser keeps the old script until the page
-  // is loaded again. Once per build, so it never goes round in circles.
-  _update() {
-    const build = this._config.build; if (!BUILD || !build || build === BUILD) return;
-    try { if (sessionStorage.getItem(BUILD_KEY) === build) return; sessionStorage.setItem(BUILD_KEY, build); } catch (_) { return; }
-    this._reload();
-  }
+  // is loaded again. The page only says so; the user decides when.
+  get _outdated() { const build = this._config.build; return !!BUILD && !!build && build !== BUILD; }
   _reload() { location.reload(); }
   set narrow(n) { this._narrow = n; this._render(); }
   set hass(h) { const first = !this._hass; this._hass = h; if (first) this._loadLook(); this._render(); }
@@ -559,9 +556,10 @@ class OpenWallboxPanel extends HTMLElement {
   async _click(e) {
     const a = e.target.closest("a[href^='/']");
     if (a) { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); this._go(a.getAttribute("href")); return; }
-    const b = e.target.closest("[data-tab],[data-box],[data-more],[data-range],[data-color],[data-reboot],[data-diag],[data-conn],[data-menu],[data-set],[data-mode],[data-pick],[data-point],[data-group],[data-option],[data-do],[data-flag],[data-drop],[data-older]"); if (!b) return;
+    const b = e.target.closest("[data-tab],[data-box],[data-more],[data-range],[data-color],[data-reboot],[data-diag],[data-conn],[data-menu],[data-set],[data-mode],[data-pick],[data-point],[data-group],[data-option],[data-do],[data-flag],[data-drop],[data-older],[data-reload]"); if (!b) return;
     const d = b.dataset;
     if ("menu" in d) this.dispatchEvent(new CustomEvent("hass-toggle-menu", { bubbles: true, composed: true }));
+    else if ("reload" in d) this._reload();
     else if (d.tab) this._glide(b, () => { this._tab = d.tab; this._at = null; this._render(); this._load(); });
     else if (d.box) this._glide(b, () => { this._sel = d.box; this._at = null; if (this._edit && !this._edit.busy) this._edit = null; this._render(); this._load(); });
     else if (d.more) this._more(d.more);
@@ -807,6 +805,7 @@ class OpenWallboxPanel extends HTMLElement {
     const next = document.createElement("div");
     next.innerHTML = `<header class="head"><div class="ttl"><button class="menu" data-menu aria-label="${t.menu}" ${this._narrow ? "" : "hidden"}>${I.menu}</button><div><h1>${t[this._tab]}</h1>${this._tab === "home" && box ? this._status(boxes) : ""}</div></div>
       <div class="tabs" role="tablist">${["home", ...(measured.length ? ["history"] : []), "settings"].map(k => `<button role="tab" data-tab="${k}" aria-selected="${k === this._tab}">${I[k]}${t[k]}</button>`).join("")}</div></header>
+      ${this._outdated ? `<div class="card fresh" role="status" data-key="fresh"><p>${t.updated}</p><button class="btn go" data-reload>${t.reload}</button></div>` : ""}
       <main class="view" data-key="${this._tab}">${view}</main>`;
     morph(this._page, next);
     if (this._saved) { this._saved = false; this._toast(t.saved); }

@@ -16,6 +16,7 @@ from homeassistant.config_entries import (
 )
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_create_clientsession
+from homeassistant.helpers.selector import TextSelector, TextSelectorConfig, TextSelectorType
 
 from .api import ElliAuthError, ElliClient, ElliError
 from .const import (
@@ -33,11 +34,13 @@ if TYPE_CHECKING:  # its place depends on the version of Home Assistant
 # The wallbox announces itself for energy managers (EEBUS) under this name and its serial number.
 ANNOUNCED = "Elli-Wallbox-"
 
+PASSWORD = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))  # hidden while typing
+
 STEP_USER = vol.Schema(
     {
         vol.Required(CONF_NAME): str,
         vol.Required(CONF_HOST): str,
-        vol.Required(CONF_PASSWORD): str,
+        vol.Required(CONF_PASSWORD): PASSWORD,
         vol.Optional(CONF_CT_COILS, default=False): bool,
     }
 )
@@ -45,7 +48,7 @@ STEP_USER = vol.Schema(
 STEP_DISCOVERED = vol.Schema({key: kind for key, kind in STEP_USER.schema.items() if key != CONF_HOST})
 
 STEP_RECONFIGURE = vol.Schema(
-    {vol.Required(CONF_HOST): str, vol.Optional(CONF_PASSWORD): str}
+    {vol.Required(CONF_HOST): str, vol.Optional(CONF_PASSWORD): PASSWORD}
 )
 
 
@@ -186,7 +189,7 @@ class ElliConfigFlow(ConfigFlow, domain=DOMAIN):
                 return self._save_and_reload(entry, "reauth_successful", user_input[CONF_PASSWORD])
         return self.async_show_form(
             step_id="reauth_confirm",
-            data_schema=vol.Schema({vol.Required(CONF_PASSWORD): str}),
+            data_schema=vol.Schema({vol.Required(CONF_PASSWORD): PASSWORD}),
             errors=errors,
             description_placeholders={"host": self._host or ""},
         )

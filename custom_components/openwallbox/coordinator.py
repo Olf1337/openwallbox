@@ -117,10 +117,10 @@ class ElliCoordinator(DataUpdateCoordinator[dict]):
         self.last_success = dt_util.utcnow()
         return data
 
-    async def async_send(self, method: str, path: str, json: dict | None = None) -> None:
-        """Send a user-triggered command and report failures in the UI."""
+    async def async_send(self, method: str, path: str, json: dict | None = None):
+        """Send a user-triggered command, return its answer, and report failures in the UI."""
         try:
-            await getattr(self.client, method)(path, json)
+            return await getattr(self.client, method)(path, json)
         except ElliAuthError as err:
             self.entry.async_start_reauth(self.hass)
             raise HomeAssistantError(f"Wallbox login rejected: {err}") from err
