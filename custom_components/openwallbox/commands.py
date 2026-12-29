@@ -525,8 +525,17 @@ async def log_delete(hass: HomeAssistant, watch: BoxWatch, msg: dict[str, Any]) 
 
 @_watch_command("diary", admin=False)
 async def diary(hass: HomeAssistant, watch: BoxWatch, msg: dict[str, Any]) -> dict[str, Any]:
-    """What happened to the wallbox, in the order it was noticed, and since when it is written down."""
-    return {key: watch.data["diary"][key] for key in ("since", "events")}
+    """What happened to the wallbox, in the order it was noticed, since when it is written down, and the automatic restart."""
+    return {**{key: watch.data["diary"][key] for key in ("since", "events")}, "auto_restart": watch.auto_restart}
+
+
+@_watch_command("restart/save", {vol.Required("on"): bool, vol.Required("own_meter"): bool})
+async def restart_save(hass: HomeAssistant, watch: BoxWatch, msg: dict[str, Any]) -> dict[str, Any]:
+    """Automatic restart on or off. On only with a power sensor that does not depend on the wallbox."""
+    if msg["on"] and not (msg["own_meter"] and watch.entry.options.get("charge_power")):
+        return {"error": "no_meter"}
+    watch.set_auto_restart(msg["on"])
+    return {}
 
 
 @_watch_command("notify")
@@ -562,6 +571,6 @@ def async_register(hass: HomeAssistant) -> None:
     for command in (
         wifi_scan, wifi_connect, lan_connect, cellular, hotspot_close, coils,
         eebus_status, eebus_devices, eebus_pair, eebus_unpair, link,
-        password, log, log_price, log_delete, diary, notify, notify_save, notify_test,
+        password, log, log_price, log_delete, diary, restart_save, notify, notify_save, notify_test,
     ):
         websocket_api.async_register_command(hass, command)

@@ -11,7 +11,7 @@ const TEXT = {
     max: "max.", peakShort: "Höchstwert", maxCurrent: "Max. Ladestrom", phase3: "3-phasig", phase1: "1-phasig", dip: "Eingestellt über die DIP-Schalter in der Wallbox.",
     box: "Wallbox",
     charge: "Laden", soc: "Ladestand", session: "Geladen", power: "Ladeleistung",
-    link: "Ladeleistung anzeigen", linkText: "Die Wallbox gibt lokal keine Live-Ladewerte aus. Verknüpfe Sensoren, z. B. von EVCC.", total: "Insgesamt geladen",
+    link: "Ladeleistung anzeigen", linkText: "OpenWallbox kann von der Wallbox keine Live-Ladewerte lesen. Verknüpfe Sensoren, z. B. von EVCC.", total: "Insgesamt geladen",
     wifi: "WLAN", eebus: "Energiemanager", firmware: "Firmware", cellular: "Mobilfunk", lan: "LAN", conn: "Verbindungen", network: "Netzwerk", hostname: "Hostname", mac_address: "MAC-Adresse", brand: "Hersteller", model: "Modell", apn: "Zugangspunkt (APN)", rssi: "Signal", state: "Status", connected: "Verbunden", paired: "Gekoppelt", name: "Name",
     address: "Adresse in Home Assistant", netOpen: "Weboberfläche der Wallbox öffnen",
     ipv4_mode: "IP-Adresse beziehen", ip_address: "IP-Adresse", subnet_mask: "Subnetzmaske", gateway: "Gateway", dns_server: "DNS-Server", ipAuto: "Automatisch (DHCP)", ipFixed: "Fest eingestellt",
@@ -74,6 +74,11 @@ const TEXT = {
     notify: "Benachrichtigungen", notifyChange: "Benachrichtigungen einstellen", notesOn: n => n ? `${n} von 4 an` : "Aus", notifyLoad: "Einstellungen werden geladen …",
     notes: { done: ["Laden beendet", "Beim Abstecken, oder wenn 10 Minuten lang nicht mehr geladen wird. Beim Laden mit Solarstrom kann das auch eine Pause sein."], offline: ["Wallbox nicht erreichbar", "Wenn sie 5 Minuten lang nicht antwortet."], dip: ["DIP-Schalter ungültig", "Wenn die Schalter in der Wallbox auf einer ungültigen Kombination stehen."], hems: ["Energiemanager nicht verbunden", "Wenn die Verbindung zum gekoppelten Energiemanager, etwa EVCC, 5 Minuten lang fehlt. Er kann die Wallbox dann nicht steuern."] }, notifyNeeds: "Dafür musst du zuerst die Ladeleistung verknüpfen.",
     notifyTo: "Senden an", notifyHere: "Home Assistant (Glocke in der Seitenleiste)", notifyHint: "Handys erscheinen hier, sobald die Home-Assistant-App darauf angemeldet ist.", notifyTest: "Test senden", notifySent: "Test gesendet.", notifyFailed: "Das Gerät hat den Test nicht angenommen. Er steht jetzt in Home Assistant.",
+    checkup: "Wallbox-Check", checkOk: "Alles in Ordnung", checkHints: n => n === 1 ? "1 Hinweis" : `${n} Hinweise`, checkLevel: { ok: "In Ordnung", mild: "Hinweis", bad: "Problem" }, checkSpan: n => n >= 30 ? "in den letzten 30 Tagen" : n === 1 ? "seit gestern" : n < 1 ? "seit heute" : `in den letzten ${n} Tagen`,
+    checkNames: { reach: "Erreichbarkeit", net: "Verbindung", address: "IP-Adresse", eebus: "Energiemanager", load: "Lastmanagement", hotspot: "Einrichtungs-Hotspot" },
+    checkSay: { offline: "Die Wallbox antwortet gerade nicht.", noOut: x => `Keine Ausfälle ${x}`, outs: (n, long, x) => `${n === 1 ? "1 Ausfall" : `${n} Ausfälle`} ${x}, ${n === 1 ? "" : "zusammen "}${long}`, outMany: " Prüfe Stromversorgung, WLAN-Empfang und Router.", cable: "Per Kabel", wifi: "WLAN, ohne Abbrüche", wifiPlain: "WLAN", wifiBad: "Im WLAN gab es zuletzt Ausfälle oder Abbrüche. Ein Netzwerkkabel ist zuverlässiger.", fixed: "Fest eingestellt", router: "Vom Router, unverändert", routerPlain: "Vom Router", moved: "Die Adresse hat zuletzt gewechselt. Vergib der Wallbox im Router eine feste, sonst findet EVCC sie womöglich nicht mehr.", up: "Verbunden", paired: "Gekoppelt", down: "Gerade nicht verbunden. Er kann die Wallbox nicht steuern.", drops: (n, x) => `Die Verbindung fehlte ${n}-mal ${x}, jeweils länger als 5 Minuten.`, loadOk: "Keine Auffälligkeiten", apOn: "Offen. Nach dem Einrichten brauchst du ihn nicht mehr. Ein Neustart der Wallbox schaltet ihn wieder ein.", apOff: "Ausgeschaltet" },
+    restart: "Automatischer Neustart", restartOn: "Eingeschaltet", restartOff: "Ausgeschaltet", restartChanged: "Angehalten: Die Ladeleistung ist jetzt mit einem anderen Sensor verknüpft. Bestätige ihn neu.", restartFlags: { on: ["Automatisch neu starten", "Wenn der Energiemanager 30 Minuten lang nicht verbunden ist. Höchstens einmal am Tag, und erst wieder, wenn er danach verbunden war."], own: ["Eigener Stromzähler", n => `„${n}“ misst mit einem eigenen Zähler, nicht über die Wallbox. Ohne ihn ist nicht sicher, ob gerade ein Auto lädt. Lass das im Zweifel aus.`] },
+    restartFoot: "Die Wallbox startet nie neu, wenn ein Auto lädt oder angesteckt ist, oder wenn das unklar ist. Nach dem Neustart ist ihr Einrichtungs-Hotspot wieder offen.", restartNeeds: "Dafür musst du zuerst die Ladeleistung eines eigenen Stromzählers verknüpfen. Sonst ist nicht sicher, ob gerade ein Auto lädt.", diaryAuto: "Automatischer Neustart",
     diary: "Wallbox-Tagebuch", diaryNone: "Noch nichts passiert. Ausfälle und Änderungen an der Wallbox erscheinen hier von selbst.", diaryFail: "Das Tagebuch konnte nicht geladen werden.", diaryDays: "Letzte 30 Tage", diarySince: d => `Seit ${d}`, diaryOut: n => n === 1 ? "Ausfall" : "Ausfälle", diaryDown: "Nicht erreichbar", diaryMore: n => `${n} ältere anzeigen`, diaryLess: "Weniger anzeigen", diaryNow: "dauert an", diaryFrom: c => `Seit ${c}`, diaryOff: "aus", diaryAmps: "Je Phase",
     diaryKinds: { offline: "Nicht erreichbar", hems: "Energiemanager nicht verbunden", firmware: "Firmware geändert", wifi: "WLAN geändert", wifi_ip: "Neue IP-Adresse im WLAN", lan_ip: "Neue IP-Adresse im LAN", lan: ["LAN eingeschaltet", "LAN ausgeschaltet"], dip: "DIP-Schalter umgestellt", authorization: ["Kartenfreigabe eingeschaltet", "Kartenfreigabe ausgeschaltet"], eebus: ["Energiemanager gekoppelt", "Kopplung mit Energiemanager aufgehoben"], reboot: "Neustart über Home Assistant" },
     logLast: "Letzte Ladevorgänge", logAll: "Alle anzeigen", log: "Ladeprotokoll", logNone: "Noch kein Ladevorgang aufgezeichnet. Neue Ladevorgänge erscheinen hier von selbst.", logLink: "Für das Ladeprotokoll braucht OpenWallbox die Ladeleistung, zum Beispiel aus EVCC.", logMonth: "Monat", logSum: "Geladen", logCount: "Ladevorgänge", logCost: "Kosten", logNow: c => `Läuft seit ${c}`, logFail: "Das Ladeprotokoll konnte nicht geladen werden.", logDelete: "Löschen", logSure: "Wirklich?", logDeleteOf: d => `Ladevorgang vom ${d} löschen`, minutes: (h, m) => h ? `${h} h ${m} min` : `${m} min`, days: n => `${n} Tage`, logPartly: n => n === 1 ? "Ein Ladevorgang hat keinen Preis und fehlt in den Kosten." : `${n} Ladevorgänge haben keinen Preis und fehlen in den Kosten.`,
@@ -92,7 +97,7 @@ const TEXT = {
     max: "max.", peakShort: "Highest value", maxCurrent: "Max. charge current", phase3: "3-phase", phase1: "1-phase", dip: "Set with the DIP switches inside the wallbox.",
     box: "Wallbox",
     charge: "Charging", soc: "State of charge", session: "Charged", power: "Charging power",
-    link: "Show charging power", linkText: "The wallbox has no local live charging values. Link sensors, e.g. from EVCC.", total: "Charged in total",
+    link: "Show charging power", linkText: "OpenWallbox cannot read live charging values from the wallbox. Link sensors, e.g. from EVCC.", total: "Charged in total",
     wifi: "Wi-Fi", eebus: "Energy manager", firmware: "Firmware", cellular: "Cellular", lan: "LAN", conn: "Connections", network: "Network", hostname: "Host name", mac_address: "MAC address", brand: "Manufacturer", model: "Model", apn: "Access point (APN)", rssi: "Signal", state: "Status", connected: "Connected", paired: "Paired", name: "Name",
     address: "Address in Home Assistant", netOpen: "Open the wallbox's web interface",
     ipv4_mode: "IP address assignment", ip_address: "IP address", subnet_mask: "Subnet mask", gateway: "Gateway", dns_server: "DNS server", ipAuto: "Automatic (DHCP)", ipFixed: "Fixed",
@@ -155,6 +160,11 @@ const TEXT = {
     notify: "Notifications", notifyChange: "Set up notifications", notesOn: n => n ? `${n} of 4 on` : "Off", notifyLoad: "Loading the settings …",
     notes: { done: ["Charging finished", "When unplugged, or after 10 minutes without charging. With solar charging this can also be a pause."], offline: ["Wallbox not reachable", "When it has not answered for 5 minutes."], dip: ["DIP switches invalid", "When the switches in the wallbox are set to an invalid combination."], hems: ["Energy manager not connected", "When the paired energy manager, such as EVCC, has not been connected for 5 minutes. It cannot control the wallbox then."] }, notifyNeeds: "Link the charging power first.",
     notifyTo: "Send to", notifyHere: "Home Assistant (bell in the sidebar)", notifyHint: "Phones show up here once they are signed in with the Home Assistant app.", notifyTest: "Send a test", notifySent: "Test sent.", notifyFailed: "The device did not take the test. It is now shown in Home Assistant.",
+    checkup: "Wallbox check", checkOk: "All good", checkHints: n => n === 1 ? "1 note" : `${n} notes`, checkLevel: { ok: "All good", mild: "Note", bad: "Problem" }, checkSpan: n => n >= 30 ? "in the last 30 days" : n === 1 ? "since yesterday" : n < 1 ? "since today" : `in the last ${n} days`,
+    checkNames: { reach: "Reachability", net: "Connection", address: "IP address", eebus: "Energy manager", load: "Load management", hotspot: "Setup hotspot" },
+    checkSay: { offline: "The wallbox does not answer right now.", noOut: x => `No outages ${x}`, outs: (n, long, x) => `${n === 1 ? "1 outage" : `${n} outages`} ${x}, ${long}${n === 1 ? "" : " in total"}`, outMany: " Check the power supply, the Wi-Fi reception and the router.", cable: "By cable", wifi: "Wi-Fi, without interruptions", wifiPlain: "Wi-Fi", wifiBad: "There were outages or interruptions on Wi-Fi lately. A network cable is more reliable.", fixed: "Set to a fixed one", router: "From the router, unchanged", routerPlain: "From the router", moved: "The address changed lately. Assign the wallbox a fixed one in the router, or EVCC may no longer find it.", up: "Connected", paired: "Paired", down: "Not connected right now. It cannot control the wallbox.", drops: (n, x) => `The connection was missing ${n} times ${x}, each time for more than 5 minutes.`, loadOk: "Nothing unusual", apOn: "Open. Once the wallbox is set up you no longer need it. A restart of the wallbox switches it on again.", apOff: "Switched off" },
+    restart: "Automatic restart", restartOn: "Switched on", restartOff: "Switched off", restartChanged: "Paused: the charging power is now linked to another sensor. Confirm it again.", restartFlags: { on: ["Restart automatically", "When the energy manager has not been connected for 30 minutes. At most once a day, and not again until it was connected in between."], own: ["Separate power meter", n => `“${n}” is measured by a separate meter, not by the wallbox. Without one it is not certain whether a car is charging. If in doubt, leave this off.`] },
+    restartFoot: "The wallbox never restarts while a car is charging or plugged in, or when that is unclear. After the restart its setup hotspot is open again.", restartNeeds: "Link the charging power of a separate power meter first. Without it, it is not certain whether a car is charging.", diaryAuto: "Automatic restart",
     diary: "Wallbox diary", diaryNone: "Nothing has happened yet. Outages and changes to the wallbox show up here by themselves.", diaryFail: "The diary could not be loaded.", diaryDays: "Last 30 days", diarySince: d => `Since ${d}`, diaryOut: n => n === 1 ? "Outage" : "Outages", diaryDown: "Not reachable", diaryMore: n => `Show ${n} older`, diaryLess: "Show less", diaryNow: "ongoing", diaryFrom: c => `Since ${c}`, diaryOff: "off", diaryAmps: "Per phase",
     diaryKinds: { offline: "Not reachable", hems: "Energy manager not connected", firmware: "Firmware changed", wifi: "Wi-Fi changed", wifi_ip: "New IP address on Wi-Fi", lan_ip: "New IP address on LAN", lan: ["LAN switched on", "LAN switched off"], dip: "DIP switches changed", authorization: ["Card authorization switched on", "Card authorization switched off"], eebus: ["Energy manager paired", "Energy manager unpaired"], reboot: "Restart from Home Assistant" },
     logLast: "Latest sessions", logAll: "Show all", log: "Charging log", logNone: "No charging session recorded yet. New ones show up here by themselves.", logLink: "For the charging log OpenWallbox needs the charging power, for example from EVCC.", logMonth: "Month", logSum: "Charged", logCount: "Sessions", logCost: "Costs", logNow: c => `In progress since ${c}`, logFail: "The charging log could not be loaded.", logDelete: "Delete", logSure: "Really?", logDeleteOf: d => `Delete the session of ${d}`, minutes: (h, m) => h ? `${h} h ${m} min` : `${m} min`, days: n => `${n} days`, logPartly: n => n === 1 ? "One session has no price and is missing in the costs." : `${n} sessions have no price and are missing in the costs.`,
@@ -243,14 +253,14 @@ const STYLE = `
 :host {
   --fs-xs: 12px; --fs-s: 13px; --fs-m: 14px; --fs-l: 16px; --fs-xl: 19px; --fs-2xl: 22px; --fs-3xl: 28px; --fs-4xl: 34px;
   --bg: #eef1f4; --surface: #fff; --surface-solid: #fff; --line: rgba(20,32,45,.1); --fg: #14202d; --fg-2: #4b5866; --fg-3: #505d6a;
-  --accent: #125c4f; --on-accent: #fff; --ok-fill: #1a855b; --warm: #a5410f; --danger: #b02e2e; --live: #1c8f5a;
+  --accent: #125c4f; --on-accent: #fff; --ok-fill: #1a855b; --warm: #a5410f; --danger: #b02e2e; --amber: #d08700; --live: #1c8f5a;
   --p1: #a8571a; --p2: #1f5fae; --p3: #7a3f98;
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
   --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, "Segoe UI", Roboto, sans-serif;
   display: block; container: page / inline-size; min-height: 100%; overflow-x: clip; background: var(--bg); color: var(--fg); font: 16px/1.45 var(--font); -webkit-tap-highlight-color: transparent;
 }
 :host([dark]) { --fg: #eef2f5; --fg-2: #a3afbb; --fg-3: #98a4b0; --line: rgba(255,255,255,.09); --accent: #3cc3ab; --on-accent: #0c1a17; --ok-fill: #1f8f63;
-  --warm: #f07b4a; --danger: #f47c7c; --live: #45c988; --p1: #e59a5c; --p2: #6fa8ef; --p3: #c69be0; color-scheme: dark; }
+  --warm: #f07b4a; --danger: #f47c7c; --amber: #f2b441; --live: #45c988; --p1: #e59a5c; --p2: #6fa8ef; --p3: #c69be0; color-scheme: dark; }
 * { box-sizing: border-box; }
 button, select { font: inherit; color: inherit; } a { color: inherit; }
 [hidden] { display: none !important; }
@@ -330,6 +340,9 @@ button.chip, a.chip { cursor: pointer; min-height: 40px; font-weight: 600; } .ch
 /* settings */
 .sets { display: grid; grid-template-columns: repeat(var(--n, 1), minmax(0, 1fr)); gap: 20px; align-items: start; } .sets > div { display: grid; gap: 20px; min-width: 0; }
 .group { padding: 16px 20px 8px; } .group h2 { margin: 0 0 4px; font: 650 var(--fs-l)/1.3 var(--font-display); } .group h2 + .row { border-top: 0; box-shadow: none; } .group .hint { padding: 0 0 12px; } .seg .lamp { display: inline-block; margin-left: 8px; }
+.lamp.ok { background: var(--ok-fill); } .lamp.mild { background: var(--amber); } .checkup .sum { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: var(--fs-s); font-weight: 600; color: var(--fg-2); } .checkup .sum.bad { color: var(--danger); }
+.checkup ul { list-style: none; margin: 0; padding: 0; } .checkup li { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid var(--cut-d); box-shadow: inset 0 1px 0 var(--cut-l); font-size: var(--fs-m); } .checkup li .lamp { margin-top: 7px; } .checkup li span { min-width: 0; } .checkup li b { display: block; font-weight: 600; } .checkup li small { display: block; font-size: var(--fs-s); line-height: 1.4; color: var(--fg-2); } .checkup li .link { display: block; min-height: 0; margin: 4px 0 0; padding: 4px 0; }
+.checkup li.ok > span { display: flex; flex: 1; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 12px; }
 .row.set { width: 100%; border-width: 1px 0 0; border-style: solid; border-color: var(--cut-d); background: none; text-align: left; cursor: pointer; flex-wrap: wrap; } .row.set > b { flex: 1; font-weight: 400; color: var(--fg-2); } .row.set > svg { flex: none; width: 16px; height: 16px; color: var(--fg-3); transition: transform 160ms ease; } .row.set[aria-expanded="true"] > svg { transform: rotate(180deg); } .row.set[aria-expanded="true"] > span { font-weight: 650; } .row.set > small { flex-basis: 100%; } .row.set:disabled { cursor: default; } .row.set:disabled > span { color: var(--fg-2); } .group h2 + .row.set { border-top: 0; }
 .row { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; min-height: 50px; padding: 5px 0; border-top: 1px solid var(--cut-d); box-shadow: inset 0 1px 0 var(--cut-l); font-size: var(--fs-m); } .row:first-child { border-top: 0; box-shadow: none; } .row small { display: block; font-size: var(--fs-xs); color: var(--fg-3); } .row > span { min-width: 0; } .row > b { font-weight: 600; overflow-wrap: anywhere; text-align: right; } .row > .btn { flex: none; } .row.wrap { flex-wrap: wrap; }
 .row select { appearance: none; -webkit-appearance: none; min-height: 40px; max-width: 60%; padding: 6px 34px 6px 14px; border-radius: 12px; font-size: var(--fs-s); font-weight: 600; text-overflow: ellipsis; border: 1px solid var(--line); background: var(--surface-solid); cursor: pointer; }
@@ -611,7 +624,7 @@ class OpenWallboxPanel extends HTMLElement {
     if (e && e.kind === kind && e.id === id && !go) { this._edit = null; this._render(); return; }
     this._edit = { kind, id, entry: box.entry };
     this._sel = id; if (go) { this._tab = "settings"; this._reveal(); }
-    if (kind === "values") this._values(box); else if (kind === "wifi") this._scan(); else if (kind === "eebus") this._pairing(); else if (kind === "notify") this._fetch("notify"); else if (kind === "price") this._fetch("log"); else if (kind === "password") this._render();
+    if (kind === "values") this._values(box); else if (kind === "wifi") this._scan(); else if (kind === "eebus") this._pairing(); else if (kind === "notify") this._fetch("notify"); else if (kind === "price") this._fetch("log"); else if (kind === "password") this._render(); else if (kind === "restart") { const on = (this._diaries[id] || {}).auto_restart === "on"; this._edit.info = { on, own: on }; this._render(); }
     else { const e = this._edit, a = (box.st("lan") || { attributes: {} }).attributes; e.host = box.url.replace(/^https?:\/\//, "").replace(/\/.*$/, ""); if (kind === "lan") { e.mode = a.ipv4_mode === "static" ? "static" : "dhcp"; e.ip = { subnet_mask: "255.255.255.0", ...Object.fromEntries(IP_FIELDS.filter(k => a[k]).map(k => [k, a[k]])) }; } this._render(); }
   }
   // The sensors to choose from are read once: a house may have hundreds, and the page is drawn again with every change.
@@ -759,6 +772,11 @@ class OpenWallboxPanel extends HTMLElement {
     else if (what === "scan") this._scan();
     else if (what === "again") { this._edit = { kind: e.kind, id: e.id, entry: e.entry }; if (e.kind === "wifi") this._scan(); else { this._edit = null; this._open(e.kind, e.id); } }
     else if (what === "notify") { if (await this._ask("notify/save", t.saving, { done: e.info.done, offline: e.info.offline, dip: e.info.dip, hems: e.info.hems, to: e.info.to })) { this._edit = null; delete this._notes[e.id]; this._toast(t.saved); this._render(); } }
+    else if (what === "restart") {
+      const r = await this._ask("restart/save", t.saving, { on: e.info.on, own_meter: e.info.own }); if (!r || this._edit !== e) return;
+      if (r.error) { e.fail = t.restartNeeds; this._render(); return; }
+      this._edit = null; this._toast(t.saved); this._render(); this._loadDiary({ id: e.id, entry: e.entry }, true);
+    }
     else if (what === "test") { const r = await this._ask("notify/test", t.saving, { to: e.info.to }); if (r) { e.said = r.sent ? t.notifySent : t.notifyFailed; this._render(); } }
     else if (what === "form") { e.form = true; e.out = null; this._render(); }
     else if (what === "on" || what === "off" || what === "closeap") {
@@ -796,7 +814,7 @@ class OpenWallboxPanel extends HTMLElement {
     this.toggleAttribute("dark", dark);
     if (this.getAttribute("color") !== this._look.color) this.setAttribute("color", this._look.color);
     let box = boxes.find(b => b.id === this._sel) || boxes.find(b => b.charging) || boxes[0]; if (box) this._sel = box.id;  // stays, also when another one starts charging
-    if (box && this._tab !== "history") { const open = (this._logs[box.id] || {}).open; this._loadLog(box, false, (box.charging && !open) || (open && !box.plugged) ? 30000 : 300000); if (this._tab === "settings") this._loadNotes(box); }
+    if (box && this._tab !== "history") { const open = (this._logs[box.id] || {}).open; this._loadLog(box, false, (box.charging && !open) || (open && !box.plugged) ? 30000 : 300000); if (this._tab === "settings") { this._loadNotes(box); this._loadDiary(box); } }
     const measured = boxes.filter(b => b.entry || b.meters);  // the phases, the charging log, and the diary
     if (this._tab === "history" && !measured.length) this._tab = "home";
     if (this._tab === "history" && !measured.includes(box)) box = measured[0];
@@ -967,15 +985,40 @@ class OpenWallboxPanel extends HTMLElement {
     try { await this._hass.callWS({ type: `${DOMAIN}/log/delete`, entry_id: b.entry, start }); } catch (err) { this._toast(this._why(err)); }
     this._loadLog(b, true);
   }
+  _long(s) { const t = this.t, m = Math.max(1, Math.round(s / 60)); return m >= 2880 ? t.days(Math.round(m / 1440)) : t.minutes(Math.floor(m / 60), m % 60); }
+  // Known weak points of this wallbox, from what it reports now and from the diary: [name, ok | mild | bad, text, setting that helps]
+  _checks(b) {
+    const t = this.t, S = t.checkSay, st = k => { const s = b.st(k); return s && !DEAD.has(s.state) ? s : null; }, found = [];
+    if (!b.online) return [["reach", "bad", S.offline]];
+    const d = this._diaries[b.id], known = !!d && !d.failed, now = Date.now() / 1000, from = now - 30 * 86400, span = known ? t.checkSpan(Math.floor((now - Math.max(from, d.since)) / 86400)) : "";
+    const events = known ? d.events.filter(e => (e.end ?? e.at) > from) : [], boots = events.filter(e => e.kind === "reboot"), drops = events.filter(e => e.kind === "hems").length;
+    const outs = events.filter(e => e.kind === "offline" && !boots.some(r => Math.abs(e.at - r.at) < 300)), down = outs.reduce((x, e) => x + e.end - Math.max(e.at, from), 0), many = outs.length > 2 || down > 3600;  // a restart is no outage
+    if (known) found.push(["reach", many ? "mild" : "ok", outs.length ? S.outs(outs.length, this._long(down), span) + (many ? `.${S.outMany}` : "") : S.noOut(span)]);
+    const lan = st("lan"), wifi = st("wlan"), cable = this._onLan(b) || !!(lan && lan.state === "enabled" && lan.attributes.ip_address), net = cable ? lan : wifi && !["disabled", "disconnected"].includes(wifi.state) ? wifi : null;
+    if (net) {
+      const breaks = outs.length + drops, shaky = !cable && breaks > 1, moved = events.some(e => e.kind === (cable ? "lan_ip" : "wifi_ip")), mode = net.attributes.ipv4_mode;
+      found.push(["net", shaky ? "mild" : "ok", cable ? S.cable : shaky ? S.wifiBad : known && !breaks ? S.wifi : S.wifiPlain]);
+      if (mode) found.push(["address", mode !== "static" && moved ? "mild" : "ok", mode === "static" ? S.fixed : moved ? S.moved : known ? S.router : S.routerPlain, cable ? "lan" : "wifi"]);
+    }
+    const hems = this._hems(b), pair = st("eebus");
+    if (hems || (pair && pair.state !== "not_paired")) found.push(["eebus", hems === "disconnected" ? "bad" : drops > 2 ? "mild" : "ok", hems === "disconnected" ? S.down : drops > 2 ? S.drops(drops, span) : hems ? S.up : S.paired, "eebus"]);
+    if (st("load_management")) found.push(["load", b.alerts.length ? "bad" : "ok", b.alerts.length ? b.alerts.map(k => t.alerts[k]).join(" ") : S.loadOk, "load"]);
+    const ap = st("hotspot"); if (ap) found.push(["hotspot", ap.state === "enabled" ? "mild" : "ok", ap.state === "enabled" ? S.apOn : S.apOff, "hotspot"]);
+    const rank = { bad: 0, mild: 1, ok: 2 }; return found.map((x, i) => [x, i]).sort(([x, i], [y, j]) => rank[x[1]] - rank[y[1]] || i - j).map(([x]) => x);
+  }
+  _checkup(b) {
+    const t = this.t, list = this._checks(b), open = list.filter(x => x[1] !== "ok"), worst = open.length ? open[0][1] : "ok";
+    return `<section class="card group checkup" data-key="check-${b.id}"><h2>${t.checkup}</h2><p class="sum ${worst}"><i class="lamp ${worst}"></i>${open.length ? t.checkHints(open.length) : t.checkOk}</p>
+      <ul>${list.map(([k, level, say, go]) => `<li data-key="${k}" class="${level}"><i class="lamp ${level}" role="img" aria-label="${t.checkLevel[level]}"></i><span><b>${t.checkNames[k]}</b><small>${esc(say)}</small>${level !== "ok" && go && this._admin() && b.entry ? `<button class="link" data-set="${go}" data-go>${t.view}</button>` : ""}</span></li>`).join("")}</ul></section>`;
+  }
   // What happened to the wallbox itself, the latest first, with the outages of the last 30 days.
   _diary(b) {
     const t = this.t, lang = this._hass.language, d = this._diaries[b.id], tz = this._hass.config && this._hass.config.time_zone, zone = tz ? { timeZone: tz } : {}, frame = x => `<section class="card log diary" data-key="diary"><div class="c-head"><h2>${t.diary}</h2></div>${x}</section>`;
     if (!b.entry) return "";
     if (!d || d.failed) return frame(`<p>${d ? t.diaryFail : t.loading}</p>`);
     const day = x => new Date(x * 1000).toLocaleDateString(lang, { weekday: "short", day: "numeric", month: "numeric", ...zone }), clock = x => new Date(x * 1000).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit", ...zone });
-    const long = s => { const m = Math.max(1, Math.round(s / 60)); return m >= 2880 ? t.days(Math.round(m / 1440)) : t.minutes(Math.floor(m / 60), m % 60); };
-    const now = Date.now() / 1000, from = now - 30 * 86400, end = e => e.open ? now : e.end, all = d.events.filter(e => t.diaryKinds[e.kind]).sort((x, y) => y.at - x.at), out = all.filter(e => e.kind === "offline" && end(e) > from), down = out.reduce((x, e) => x + end(e) - Math.max(e.at, from), 0);
-    const say = e => { const k = t.diaryKinds[e.kind]; return Array.isArray(k) ? k[["disabled", "not_paired"].includes(e.new) ? 1 : 0] : k; }, turn = (x, y) => `${x} → ${y}`, val = x => x === "disabled" ? t.diaryOff : x;
+    const long = s => this._long(s), now = Date.now() / 1000, from = now - 30 * 86400, end = e => e.open ? now : e.end, all = d.events.filter(e => t.diaryKinds[e.kind]).sort((x, y) => y.at - x.at), out = all.filter(e => e.kind === "offline" && end(e) > from), down = out.reduce((x, e) => x + end(e) - Math.max(e.at, from), 0);
+    const say = e => { const k = e.auto ? t.diaryAuto : t.diaryKinds[e.kind]; return Array.isArray(k) ? k[["disabled", "not_paired"].includes(e.new) ? 1 : 0] : k; }, turn = (x, y) => `${x} → ${y}`, val = x => x === "disabled" ? t.diaryOff : x;
     const more = e => {
       if (e.end !== undefined) return e.open ? t.diaryNow : long(e.end - e.at);
       if (e.kind === "dip") { const o = e.old, n = e.new, parts = [["a", t.dipA], ["b", t.dipB]].filter(([g]) => o[g] !== n[g]).map(([g, name]) => `${name}: ${turn(o[g], n[g])}`); if (o.amps && n.amps && o.amps !== n.amps) parts.push(`${t.diaryAmps}: ${turn(`${this.num(o.amps, 0)} A`, `${this.num(n.amps, 0)} A`)}`); return parts.join(", "); }
@@ -1071,10 +1114,11 @@ class OpenWallboxPanel extends HTMLElement {
   // Rows for what belongs to Home Assistant and not to an entity of the wallbox.
   _setupOwn(b, kind) {
     const t = this.t, e = this._edit && this._edit.kind === kind && this._edit.id === b.id ? this._edit : null; if (!this._admin() || !b.entry) return "";
-    const log = this._logs[b.id] || {}, notes = this._notes[b.id];
-    const now = kind === "price" ? (log.price === undefined ? "" : log.price === null ? t.priceNone : `${new Intl.NumberFormat(this._hass.language, { style: "currency", currency: log.currency || "EUR", maximumFractionDigits: 5 }).format(log.price)}/kWh`) : kind === "notify" && typeof notes === "number" ? t.notesOn(notes) : "";
-    return `${this._row(b, kind, t[kind], now, { e, off: kind === "password" && !b.online })}
-      ${e ? `<div class="edit" data-key="${kind}-${b.id}">${kind === "password" ? this._password(e) : e.info ? kind === "notify" ? this._notify(b, e) : this._price(e) : e.busy ? this._busy(e.busy) : `<p class="bad" role="alert">${esc(e.fail || "")}</p>`}</div>` : ""}`;
+    const log = this._logs[b.id] || {}, notes = this._notes[b.id], auto = (this._diaries[b.id] || {}).auto_restart;
+    if (kind === "restart" && !e && (!auto || (auto === "off" && (!b.st("eebus_connection") || (b.st("eebus") || {}).state === "not_paired")))) return "";  // only for those with an energy manager
+    const now = kind === "price" ? (log.price === undefined ? "" : log.price === null ? t.priceNone : `${new Intl.NumberFormat(this._hass.language, { style: "currency", currency: log.currency || "EUR", maximumFractionDigits: 5 }).format(log.price)}/kWh`) : kind === "notify" && typeof notes === "number" ? t.notesOn(notes) : kind === "restart" ? { on: t.restartOn, off: t.restartOff, changed: t.restartChanged }[auto] || "" : "";
+    return `${this._row(b, kind, t[kind], now, { e, bad: kind === "restart" && auto === "changed", off: kind === "password" && !b.online })}
+      ${e ? `<div class="edit" data-key="${kind}-${b.id}">${kind === "password" ? this._password(e) : kind === "restart" ? this._restart(b, e) : e.info ? kind === "notify" ? this._notify(b, e) : this._price(e) : e.busy ? this._busy(e.busy) : `<p class="bad" role="alert">${esc(e.fail || "")}</p>`}</div>` : ""}`;
   }
   _password(e) {
     const t = this.t; if (e.note) return `<p role="status" data-key="note">${e.note}</p><div class="acts" data-key="end"><button class="btn go" data-do="close">${t.done}</button></div>`;
@@ -1091,6 +1135,14 @@ class OpenWallboxPanel extends HTMLElement {
       <label class="f" data-key="to"><span>${t.notifyTo}</span><select data-to ${dis}><option value="">${t.notifyHere}</option>${[...i.devices, ...gone].map(d => `<option value="${esc(d)}">${esc(label(d))}</option>`).join("")}</select><small>${t.notifyHint}</small></label>
       ${e.said ? `<p role="status" data-key="said">${e.said}</p>` : ""}${e.fail ? `<p class="bad" role="alert" data-key="fail">${esc(e.fail)}</p>` : ""}
       <div class="acts" data-key="acts"><button class="btn first" data-do="test" ${dis}>${t.notifyTest}</button><button class="btn" data-do="close" ${dis}>${t.cancel}</button><button class="btn go" data-do="notify" ${dis}>${t.save}</button></div>`;
+  }
+  _restart(b, e) {
+    const t = this.t, i = e.info, dis = e.busy ? "disabled" : "", id = b.links.charge_power, s = this._hass.states[id], name = (s && s.attributes.friendly_name) || id;
+    const flag = (k, text) => `<div class="flag" data-key="${k}"><span><b id="f-${k}">${t.restartFlags[k][0]}</b><small>${text}</small></span><button class="sw" role="switch" data-flag="${k}" aria-checked="${i[k]}" aria-labelledby="f-${k}" ${dis}><i></i></button></div>`;
+    const end = x => `<div class="acts" data-key="acts"><button class="btn" data-do="close" ${dis}>${t.cancel}</button>${x}</div>`;
+    if (!id && !i.on) return `<p data-key="needs">${t.restartNeeds}</p>${end(`<button class="btn go" data-set="values" data-go>${t.valuesDo}</button>`)}`;
+    return `${flag("on", t.restartFlags.on[1])}${i.on ? flag("own", t.restartFlags.own[1](esc(name))) : ""}<p class="hint" data-key="foot">${t.restartFoot}</p>
+      ${e.fail ? `<p class="bad" role="alert" data-key="fail">${esc(e.fail)}</p>` : ""}${end(`<button class="btn go" data-do="restart" ${dis || (i.on && !i.own ? "disabled" : "")}>${t.save}</button>`)}`;
   }
   _setupMore(b, kind, key) {
     const t = this.t, s = b.st(key), e = this._edit && this._edit.kind === kind && this._edit.id === b.id ? this._edit : null; if (!s || !this._admin() || !b.entry) return "";
@@ -1215,11 +1267,11 @@ class OpenWallboxPanel extends HTMLElement {
     const net = part(`net-${id}`, t.parts.net, `${this._setup(b, "wifi", "wlan")}${this._setup(b, "lan", "lan")}${this._setup(b, "cellular", "cellular")}${this._setup(b, "hotspot", "hotspot")}${this._setup(b, "eebus", "eebus")}`);
     const charge = part(`charge-${id}`, t.parts.charge, `${this._setup(b, "values")}${this._setupOwn(b, "price")}${this._setupOwn(b, "notify")}${this._setup(b, "load", "load_management")}${fact("authorization", t.rfid)}`);
     const device = part(`device-${id}`, t.parts.device, `${select(b, "language", t.language)}${select(b, "temperature_unit", t.unit)}${this._setupOwn(b, "password")}
-      ${r ? `<div class="row"><span>${t.reboot}<small>${t.rebootSub}</small></span><button class="btn ${this._sure === r ? "sure" : ""}" data-reboot="${r}" ${b.online ? "" : "disabled"}>${this._sure === r ? t.rebootSure : t.rebootDo}</button></div>` : ""}`);
+      ${r ? `<div class="row"><span>${t.reboot}<small>${t.rebootSub}</small></span><button class="btn ${this._sure === r ? "sure" : ""}" data-reboot="${r}" ${b.online ? "" : "disabled"}>${this._sure === r ? t.rebootSure : t.rebootDo}</button></div>` : ""}${this._setupOwn(b, "restart")}`);
     const about = part(`about-${id}`, t.parts.about, `${fact("firmware", t.firmware)}${fact("commboard_serial", t.commboard)}${fact("powerboard_serial", t.powerboard)}
       ${diag && b.entry ? `<div class="row"><span>${t.diag}<small>${t.diagSub}</small></span><button class="btn" data-diag="${esc(b.entry)}">${t.diagDo}</button></div>` : ""}
       <div class="links"><a class="link" href="/config/devices/device/${esc(id)}">${t.device}</a><a class="link" href="${CONFIG_URL}">${t.configure}</a></div>`);
-    const w = Math.min(this.clientWidth || 800, 1400) - 32, cols = w >= WIDE ? [[net, look], [charge, device], [about]] : w >= 700 ? [[net, about], [charge, device, look]] : [[charge, net, device, about, look]];
+    const check = this._checkup(b), w = Math.min(this.clientWidth || 800, 1400) - 32, cols = w >= WIDE ? [[net, look], [charge, device], [check, about]] : w >= 700 ? [[check, net, about], [charge, device, look]] : [[check, charge, net, device, about, look]];
     return `<div class="bar">${this._pick(boxes, box)}${add}</div>
       <div class="sets" data-key="sets-${cols.length}" data-box-id="${esc(id)}" style="--n:${cols.length}">${cols.map(c => `<div>${c.join("")}</div>`).join("")}</div>`;
   }

@@ -7,6 +7,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import async_fire_time_changed, async_mock_service
 
+from custom_components.openwallbox.api import ElliError
 from custom_components.openwallbox.const import DOMAIN
 from custom_components.openwallbox.watch import get_watch
 
@@ -462,4 +463,151 @@ async def test_diary_survives_a_restart_and_an_update(hass, house, poll, hass_st
 
 async def test_everybody_may_read_the_diary(house, ask, hass_admin_user):
     hass_admin_user.groups = []
-    assert await ask("diary") == {"since": house.data["diary"]["since"], "events": []}
+    assert await ask("diary") == {"since": house.data["diary"]["since"], "events": [], "auto_restart": "off"}
+    assert await ask("restart/save", on=False, own_meter=False) == "unauthorized"
+
+
+# ---------- the automatic restart ----------
+AUTO = {"charge_power": "sensor.p", "vehicle_connected": "binary_sensor.c", "auto_restart": "sensor.p"}
+
+
+@pytest.fixture
+async def restarts(hass, house, hems):
+    """The energy manager is gone, no car is there. Counts the restarts sent to the wallbox."""
+    sent = []
+
+    async def begin(**options):
+        await house.set(p=0, c="off")
+        await house.begin({**AUTO, **options})
+        await hems(EVCC, EVCC)
+        await house.wait(1)
+        await hems(EVCC, [])
+
+        async def post(path, *_):
+            sent.append(path)
+        hass.data[DOMAIN][house.entry_id].client.post = post
+        return sent
+    return begin
+
+
+async def run(house, minutes, **values):
+    """Time goes by while the sensors keep reporting."""
+    for _ in range(minutes):
+        await house.set(**{"p": 0, "c": "off", **values})
+        await house.wait(1)
+
+
+async def test_restarts_once_when_the_energy_manager_stays_away(hass, house, hems, restarts, freezer):
+    sent = await restarts()
+    await run(house, 28)
+    assert not sent
+    await run(house, 4)
+    assert sent == ["/sys-settings/reboot"]
+    [event] = [e for e in house.data["diary"]["events"] if e["kind"] == "reboot"]
+    assert event["auto"] is True
+    freezer.tick(timedelta(days=2))
+    await run(house, 40)
+    assert len(sent) == 1  # it did not help, so it is not tried again
+    await hems(EVCC, EVCC)
+    await house.wait(1)
+    await hems(EVCC, [])
+    await run(house, 32)
+    assert len(sent) == 2
+
+
+async def test_restarts_at_most_once_a_day(hass, house, hems, restarts, freezer):
+    sent = await restarts()
+    await run(house, 32)
+    await hems(EVCC, EVCC)
+    await house.wait(1)
+    await hems(EVCC, [])
+    await run(house, 60)
+    assert len(sent) == 1
+    freezer.tick(timedelta(days=1))
+    await run(house, 32)
+    assert len(sent) == 2
+
+
+@pytest.mark.parametrize(
+    "values", [{"p": 11}, {"p": -11}, {"p": 0.06}, {"p": "unavailable"}, {"p": "unknown"}, {"c": "on"}, {"c": "unavailable"}]
+)
+async def test_never_restarts_with_a_car_or_when_unclear(house, restarts, values):
+    sent = await restarts()
+    await run(house, 45, **values)
+    assert not sent
+    await run(house, 28)
+    assert not sent  # half an hour without a car first
+    await run(house, 4)
+    assert len(sent) == 1
+
+
+async def test_never_restarts_with_an_old_value(house, restarts):
+    sent = await restarts()
+    await house.wait(20)
+    await house.set(c="on")
+    await house.set(c="off")
+    await house.wait(90)  # the power sensor says nothing any more
+    assert not sent
+
+
+@pytest.mark.parametrize("options", [
+    {"auto_restart": None}, {"auto_restart": "sensor.other"}, {"charge_power": None, "auto_restart": None},
+])
+async def test_restarts_only_if_wanted_and_with_the_confirmed_meter(house, restarts, options):
+    sent = await restarts(**options)
+    await run(house, 45)
+    assert not sent
+
+
+async def test_no_restart_while_the_network_is_set_up_or_the_manager_is_unknown(hass, house, hems, restarts):
+    sent = await restarts()
+    hass.data[DOMAIN][house.entry_id].network_busy = True
+    await run(house, 45)
+    assert not sent
+    hass.data[DOMAIN][house.entry_id].network_busy = False
+    await hems([], [])  # unpaired on purpose
+    await run(house, 45)
+    assert not sent
+
+
+async def test_a_car_that_comes_in_the_last_moment(hass, house, restarts):
+    sent = await restarts()
+    await run(house, 45, p=11)
+    watch, coordinator = get_watch(hass, house.entry_id), hass.data[DOMAIN][house.entry_id]
+    await watch._async_restart(coordinator)
+    assert not sent
+
+
+async def test_the_button_counts_as_restart_and_a_failed_one_is_not_repeated(hass, house, hems, restarts):
+    sent = await restarts()
+    get_watch(hass, house.entry_id).restarted(stamp())
+    await run(house, 45)
+    assert not sent
+    house.data["restarted"] = 0
+
+    async def refuse(*_):
+        sent.append("refused")
+        raise ElliError("no")
+    hass.data[DOMAIN][house.entry_id].client.post = refuse
+    await run(house, 45)
+    assert sent == ["refused"] and not any(e.get("auto") for e in house.data["diary"]["events"])
+
+
+async def test_a_restart_of_home_assistant_does_not_repeat_it(hass, house, restarts, hass_storage):
+    sent = await restarts()
+    await run(house, 32)
+    assert len(sent) == 1
+    stored = hass_storage[f"openwallbox.log.{house.entry_id}"]["data"]
+    assert stored["tried"] is True and stored["restarted"]
+
+
+async def test_choose_the_automatic_restart(hass, house, ask):
+    async def state():
+        return (await ask("diary"))["auto_restart"]
+    assert await ask("restart/save", on=True, own_meter=True) == {"error": "no_meter"}  # nothing is linked
+    hass.config_entries.async_update_entry(house.entry, options={"charge_power": "sensor.p"})
+    assert await ask("restart/save", on=True, own_meter=False) == {"error": "no_meter"} and await state() == "off"
+    assert await ask("restart/save", on=True, own_meter=True) == {} and await state() == "on"
+    hass.config_entries.async_update_entry(house.entry, options={**house.entry.options, "charge_power": "sensor.q"})
+    assert await state() == "changed"
+    assert await ask("restart/save", on=False, own_meter=False) == {} and await state() == "off"

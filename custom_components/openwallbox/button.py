@@ -32,4 +32,4 @@ class ElliRebootButton(ElliEntity, ButtonEntity):
     async def async_press(self) -> None:
         await self.coordinator.async_send("post", "/sys-settings/reboot")
         if watch := get_watch(self.hass, self.coordinator.entry.entry_id):
-            watch.diary.add("reboot", dt_util.utcnow().timestamp())
+            watch.restarted(dt_util.utcnow().timestamp())

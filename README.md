@@ -37,6 +37,8 @@ Exploit.
   ein- und ausschalten, den Einrichtungs-Hotspot abschalten und einen Energiemanager wie EVCC per EEBUS koppeln
 - **Ladeprotokoll:** jeder Ladevorgang mit Datum, Dauer, kWh und Fahrzeug, dazu Monatssummen und auf Wunsch die Kosten
 - **Wallbox-Tagebuch:** wann die Wallbox nicht erreichbar war und was sich an ihr geändert hat, zum Beispiel Firmware, IP-Adresse oder DIP-Schalter. Geht auch ohne EVCC
+- **Wallbox-Check:** eine Ampel für bekannte Schwachstellen wie Ausfälle, WLAN-Abbrüche oder wechselnde IP-Adressen, mit kurzer Erklärung. Geht auch ohne EVCC
+- **Automatischer Neustart:** auf Wunsch, wenn der Energiemanager 30 Minuten lang nicht verbunden ist
 - **Benachrichtigungen:** Laden beendet, Wallbox nicht erreichbar, DIP-Schalter ungültig, Energiemanager nicht verbunden, einzeln einschaltbar, aufs Handy oder in Home Assistant
 - **Kartenfreigabe (RFID):** ansehen, ob die Wallbox nur nach Vorhalten einer Karte lädt
 - **Passwort der Wallbox ändern:** Home Assistant übernimmt das neue gleich mit
@@ -153,6 +155,15 @@ beginnt mit der Installation und behält die letzten 500 Einträge. Während Hom
 heißt nur, dass Home Assistant keine Antwort bekam: Der Grund kann auch dein Router oder das WLAN sein. In der Diagnosedatei fehlen Adressen und
 Namen aus dem Tagebuch.
 
+**Wallbox-Check:** Seite „Wallbox“ → **Einstellungen**. Er wertet das Tagebuch und die Werte der Wallbox aus und fragt sie nichts zusätzlich. Gelb heißt:
+funktioniert, ließe sich aber verbessern. Rot heißt: Hier stimmt gerade etwas nicht. Neustarts über Home Assistant zählen nicht als Ausfall.
+
+**Automatischer Neustart:** Seite „Wallbox“ → **Einstellungen** → **Automatischer Neustart**. Ab Werk ist er aus. Eingeschaltet startet Home Assistant
+die Wallbox neu, wenn ihr Energiemanager, zum Beispiel EVCC, 30 Minuten lang nicht verbunden ist. Das passiert frühestens einen Tag nach dem letzten Neustart über Home Assistant
+und erst wieder, wenn der Energiemanager danach verbunden war. Voraussetzung ist eine verknüpfte Ladeleistung, die ein **eigener Stromzähler** misst. Über die Wallbox
+selbst gemessene Werte reichen nicht, denn sie fehlen oft genau dann, wenn die Verbindung weg ist. Lädt ein Auto, ist eines angesteckt oder ist das unklar, startet
+nichts neu. Antwortet die Wallbox gar nicht mehr, hilft nur die Sicherung. Nach jedem Neustart ist ihr Einrichtungs-Hotspot wieder offen.
+
 **Benachrichtigungen:** Seite „Wallbox“ → **Einstellungen** → **Benachrichtigungen**. Handys stehen zur Wahl, sobald die Home-Assistant-App darauf
 angemeldet ist. „Energiemanager nicht verbunden“ kommt, wenn der gekoppelte Energiemanager, zum Beispiel EVCC, 5 Minuten lang nicht mit
 der Wallbox verbunden ist. Das heißt nicht, dass sie aufhört zu laden, nur dass er sie gerade nicht steuern kann.
@@ -244,6 +255,9 @@ EVBox G5). It talks to the wallbox's own API on your network. No flashing, no ro
   or its energy manager is not connected.
 - **Wallbox diary:** the page “Wallbox” → **History** also shows when the wallbox was not reachable and what changed on it (firmware, Wi-Fi, LAN,
   IP address, DIP switches, card authorization, energy manager). It needs no linked sensors and starts with the installation.
+- **Wallbox check:** the page “Wallbox” → **Settings** shows known weak points at a glance, such as outages, Wi-Fi interruptions or a changing IP address.
+- **Automatic restart:** off by default. Restarts the wallbox when its energy manager has not been connected for 30 minutes, at most once a day. It needs a linked
+  charging power from a separate meter and never happens while a car is charging or plugged in, or when that is unclear.
 - **Names from EVCC:** a wallbox linked to a charging point in EVCC takes over its name.
 - **Wallbox password:** can be changed on the page. Home Assistant takes the new one over right away.
 - **New IP address or password:** Settings → Devices & services → OpenWallbox → ⋮ → **Reconfigure**. Entities,

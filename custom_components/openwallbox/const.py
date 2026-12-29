@@ -37,6 +37,7 @@ LINKED = {
 # the sensors stay until the user decides.
 CONF_NOTIFY = "notify"  # options: done, offline, dip, hems, and to: the notify service, or empty for Home Assistant itself
 CONF_CT_COILS = "ct_coils"
+CONF_AUTO_RESTART = "auto_restart"  # options: the power sensor of which the user said it is a meter of its own
 PHASE_SENSORS = ("ct_l1", "ct_l2", "ct_l3")
 
 # Sprach-/Einheiten-Klartext (API liefert nur code/unit)

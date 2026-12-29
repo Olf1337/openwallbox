@@ -1,4 +1,5 @@
-"""Watches one wallbox while Home Assistant runs: keeps the charging log and the diary, and sends the chosen notifications.
+"""Watches one wallbox while Home Assistant runs: keeps the charging log and the diary, sends the chosen notifications,
+and restarts a wallbox that has lost its energy manager, if the user wants that.
 
 The wallbox has no local charging values, so the log is made from the linked sensors (e.g. from EVCC). It goes on while the
 wallbox itself does not answer.
@@ -7,7 +8,7 @@ from __future__ import annotations
 
 import logging
 from datetime import timedelta
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from homeassistant.components import persistent_notification
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
@@ -17,8 +18,11 @@ from homeassistant.helpers.event import async_track_state_change_event, async_tr
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from .const import CONF_NOTIFY, DOMAIN, fits, load_management
+from .const import CONF_AUTO_RESTART, CONF_NOTIFY, DOMAIN, fits, load_management
 from .diary import BLIP, Diary, new_book
+
+if TYPE_CHECKING:
+    from .coordinator import ElliCoordinator
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -29,6 +33,8 @@ PAUSE = 10 * 60  # seconds without charging until it counts as finished
 OFFLINE = 5 * 60  # seconds, so a restart of the wallbox or of EVCC, or a change of the network, is no alarm
 MIN_KWH = 0.05  # less is a plug that was only tried
 KEEP = 5000  # charging sessions
+LOST = 30 * 60  # seconds without the energy manager, and certainly without charging, until an automatic restart
+DAY = 24 * 60 * 60  # seconds between a restart and the next automatic one
 SOURCES = ("charge_power", "session_energy", "total_energy", "vehicle", "vehicle_connected", "vehicle_soc")
 KINDS = ("done", "offline", "dip", "hems")
 TEXT = {
@@ -72,6 +78,7 @@ class BoxWatch:
         self.hass, self.entry = hass, entry
         self._store = _store(hass, entry.entry_id)
         self.data: dict[str, Any] = {"sessions": [], "open": None, "energy": None, "price": None, "told": [], "diary": new_book()}
+        self.data |= {"restarted": 0, "tried": False}  # tried: the restart did not bring the energy manager back so far
         self.diary = Diary(self.data["diary"], self.changed)
         self._stop: CALLBACK_TYPE | None = None
         self._unlisten: CALLBACK_TYPE | None = None
@@ -81,6 +88,7 @@ class BoxWatch:
         self._saved = 0.0
         self._offline_since: float | None = None
         self._hems_since: float | None = None
+        self._idle_since: float | None = None
 
     async def async_start(self) -> None:
         self.data.update(await self._store.async_load() or {})
@@ -161,9 +169,10 @@ class BoxWatch:
     @callback
     def sample(self) -> None:
         """Look at the linked sensors. Runs with every change of them, and regularly."""
+        now = dt_util.utcnow().timestamp()
+        self._idle_since = (self._idle_since or now) if self._is_idle(now) else None
         if not self.entry.options.get("charge_power"):
             return
-        now = dt_util.utcnow().timestamp()
         watts, added = self._power(), self._added(now)
         charging = watts is not None and watts > CHARGING_W
         session = self.data["open"]
@@ -218,7 +227,7 @@ class BoxWatch:
         self.changed()
         return found
 
-    # ---------- notifications ----------
+    # ---------- the wallbox itself ----------
     @callback
     def _check_box(self) -> None:
         coordinator = self.hass.data.get(DOMAIN, {}).get(self.entry.entry_id)
@@ -245,6 +254,7 @@ class BoxWatch:
             if setting := load_management(coordinator.data.get("dip"), None):
                 self._tell_once("dip", setting["state"] == "invalid")
             self._check_hems(coordinator.data, now)
+            self._check_restart(coordinator, now)
             self.diary.compare(coordinator.data, now)
 
     @callback
@@ -256,7 +266,64 @@ class BoxWatch:
         self.diary.span("hems", connected is False, now, OFFLINE)
         if connected is not False or now - self._hems_since >= OFFLINE:
             self._tell_once("hems", connected is False)
+        if connected is not False and self.data["tried"]:
+            self.data["tried"] = False
+            self.changed()
 
+    # ---------- automatic restart ----------
+    def _is_idle(self, now: float) -> bool:
+        """Certainly no car is charging, and none is plugged in as far as known. Anything unclear counts as no."""
+        state = self._state("charge_power")
+        if state is None or (watts := self._power()) is None or abs(watts) > CHARGING_W:
+            return False
+        if now - state.last_reported.timestamp() > LOST:
+            return False  # an old value says nothing about now
+        if not self.entry.options.get("vehicle_connected"):
+            return True
+        plug = self._state("vehicle_connected")
+        return plug is not None and plug.state == "off"
+
+    @property
+    def auto_restart(self) -> str:
+        """on, off, or changed: another power sensor was linked since, and nobody said whether it is a meter of its own."""
+        meter = self.entry.options.get(CONF_AUTO_RESTART)
+        return "off" if not meter else "on" if meter == self.entry.options.get("charge_power") else "changed"
+
+    @callback
+    def set_auto_restart(self, on: bool) -> None:
+        self._idle_since = None  # the sensor may be another one than before
+        meter = self.entry.options.get("charge_power") if on else None
+        self.hass.config_entries.async_update_entry(self.entry, options={**self.entry.options, CONF_AUTO_RESTART: meter})
+
+    @callback
+    def restarted(self, now: float, **more: Any) -> None:
+        """The wallbox was told to restart, by the button or from here."""
+        self.data["restarted"] = int(now)
+        self.diary.add("reboot", now, **more)
+
+    @callback
+    def _check_restart(self, coordinator: ElliCoordinator, now: float) -> None:
+        """Once per lost connection and at most once a day: if a restart did not help, the next one will not either."""
+        long = all(since is not None and now - since >= LOST for since in (self._hems_since, self._idle_since))
+        if not long or self.data["tried"] or self.auto_restart != "on" or coordinator.network_busy:
+            return
+        if now - self.data["restarted"] >= DAY:
+            self.data |= {"tried": True, "restarted": int(now)}
+            self.hass.async_create_task(self._async_restart(coordinator))
+
+    async def _async_restart(self, coordinator: ElliCoordinator) -> None:
+        await self._store.async_save(self.data)  # first, so it can never happen again and again
+        if self._idle_since is None:
+            return  # a car came in this very moment
+        try:
+            await coordinator.async_send("post", "/sys-settings/reboot")
+        except HomeAssistantError as err:
+            _LOGGER.warning("The automatic restart of %s failed: %s", self.entry.title, err)
+            return
+        _LOGGER.info("Restarted %s, its energy manager was not connected for 30 minutes", self.entry.title)
+        self.restarted(dt_util.utcnow().timestamp(), auto=True)
+
+    # ---------- notifications ----------
     @callback
     def _tell_once(self, kind: str, wrong: bool) -> None:
         """Once per problem, also across restarts. Not marked as told while the user does not want to hear it."""
