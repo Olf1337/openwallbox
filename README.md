@@ -41,6 +41,7 @@ Exploit.
 - **Automatischer Neustart:** auf Wunsch, wenn der Energiemanager 30 Minuten lang nicht verbunden ist
 - **Einrichtungs-Hotspot automatisch abschalten:** auf Wunsch, wenn ihn ein Neustart der Wallbox wieder geöffnet hat
 - **Auslöser für Automationen:** Wallbox nicht erreichbar, wieder erreichbar, neu gestartet, neue Firmware, neue IP-Adresse
+- **Meldungen unter „Reparaturen“:** Wallbox oder Energiemanager lange nicht verbunden, DIP-Schalter ungültig, jeweils mit den nächsten Schritten. Geht auch ohne EVCC
 - **Benachrichtigungen:** Laden beendet, Wallbox nicht erreichbar, DIP-Schalter ungültig, Energiemanager nicht verbunden, einzeln einschaltbar, aufs Handy oder in Home Assistant
 - **Kartenfreigabe (RFID):** ansehen, ob die Wallbox nur nach Vorhalten einer Karte lädt
 - **Passwort der Wallbox ändern:** Home Assistant übernimmt das neue gleich mit
@@ -177,6 +178,10 @@ Heimnetz, bleibt er offen, und du kannst sie darüber neu einrichten. Lehnt die 
 abgeschaltete Einrichtungs-Hotspot wieder offen ist. Bei neuer Firmware und neuer IP-Adresse stehen der alte und der neue Wert in
 `trigger.event.data.old` und `trigger.event.data.new`.
 
+**Reparaturen:** Einstellungen → System → Reparaturen. Dort meldet sich Home Assistant von selbst, wenn die Wallbox oder ihr gekoppelter Energiemanager seit
+über einer Stunde nicht verbunden ist oder die DIP-Schalter ungültig stehen. Einzuschalten ist nichts. Ist das Problem behoben, verschwindet die Meldung.
+Stört sie dich, kannst du sie dort ignorieren. Tritt das Problem später neu auf, erscheint sie wieder.
+
 **Benachrichtigungen:** Seite „Wallbox“ → **Einstellungen** → **Benachrichtigungen**. Handys stehen zur Wahl, sobald die Home-Assistant-App darauf
 angemeldet ist. „Energiemanager nicht verbunden“ kommt, wenn der gekoppelte Energiemanager, zum Beispiel EVCC, 5 Minuten lang nicht mit
 der Wallbox verbunden ist. Das heißt nicht, dass sie aufhört zu laden, nur dass er sie gerade nicht steuern kann.
@@ -275,6 +280,8 @@ EVBox G5). It talks to the wallbox's own API on your network. No flashing, no ro
   home network for 5 minutes. If the wallbox does not find your network, the hotspot stays open.
 - **Triggers for automations:** choose the wallbox as the device: not reachable, reachable again, restarted, firmware changed, IP address changed. A restart that
   Home Assistant did not cause is only noticed if the setup hotspot was switched off before.
+- **Repairs:** Home Assistant shows under Settings → System → Repairs when the wallbox or its paired energy manager has not been connected for over an hour, or
+  when the DIP switches are invalid. The message disappears once the problem is solved.
 - **Names from EVCC:** a wallbox linked to a charging point in EVCC takes over its name.
 - **Wallbox password:** can be changed on the page. Home Assistant takes the new one over right away.
 - **New IP address or password:** Settings → Devices & services → OpenWallbox → ⋮ → **Reconfigure**. Entities,

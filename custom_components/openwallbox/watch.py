@@ -1,6 +1,6 @@
-"""Watches one wallbox while Home Assistant runs: keeps the charging log and the diary, sends the chosen notifications
-and the events for automations. If the user wants that, it also restarts a wallbox that has lost its energy manager, and switches
-off the setup hotspot, which every restart of the wallbox opens again.
+"""Watches one wallbox while Home Assistant runs: keeps the charging log and the diary, sends the chosen notifications and the
+events for automations, and shows under "Repairs" what the user has to look after. If the user wants that, it also restarts a
+wallbox that has lost its energy manager, and switches off the setup hotspot, which every restart of the wallbox opens again.
 
 The wallbox has no local charging values, so the log is made from the linked sensors (e.g. from EVCC). It goes on while the
 wallbox itself does not answer.
@@ -16,13 +16,13 @@ from homeassistant.components import persistent_notification
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.core import CALLBACK_TYPE, Event, HomeAssistant, State, callback
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import device_registry as dr, issue_registry as ir
 from homeassistant.helpers.event import async_track_state_change_event, async_track_time_interval
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .api import ElliConnectionError
-from .const import CONF_AUTO_RESTART, CONF_CLOSE_HOTSPOT, CONF_HOST, CONF_NOTIFY, DOMAIN, EVENT, HOTSPOT, fits, load_management
+from .const import CONF_AUTO_RESTART, CONF_CLOSE_HOTSPOT, CONF_HOST, CONF_NOTIFY, DOMAIN, EVENT, HOTSPOT, PANEL_PATH, fits, load_management
 from .diary import BLIP, Diary, _dict, new_book
 
 if TYPE_CHECKING:
@@ -42,6 +42,8 @@ DAY = 24 * 60 * 60  # seconds between a restart and the next automatic one
 HOTSPOT_OPEN = 5 * 60  # seconds the wallbox has to answer from the home network until its hotspot is switched off
 HOTSPOT_AGAIN = 60 * 60  # seconds until the next try, if the hotspot is still open
 BOOT = 30 * 60  # seconds in which an open hotspot belongs to the restart that Home Assistant asked for
+REPAIR = 60 * 60  # seconds a lost connection lasts until it is something to repair
+REPAIRS = {"offline": ir.IssueSeverity.WARNING, "hems": ir.IssueSeverity.WARNING, "dip": ir.IssueSeverity.ERROR}
 SOURCES = ("charge_power", "session_energy", "total_energy", "vehicle", "vehicle_connected", "vehicle_soc")
 KINDS = ("done", "offline", "dip", "hems")
 TEXT = {
@@ -95,6 +97,7 @@ class BoxWatch:
         self._saved = 0.0
         self._offline_since: float | None = None
         self._hems_since: float | None = None
+        self._dip_since: float | None = None
         self._idle_since: float | None = None
         self._hotspot_since: float | None = None
         self._hotspot_next = 0.0
@@ -124,6 +127,7 @@ class BoxWatch:
     @callback
     def _tick(self, *_: Any) -> None:
         if self.entry.disabled_by:
+            _clear_repairs(self.hass, self.entry)
             return
         ids = sorted({self.entry.options[key] for key in SOURCES if self.entry.options.get(key)})
         if ids != self._listening:
@@ -257,16 +261,24 @@ class BoxWatch:
         if not answers:
             self._hotspot_since = None
             self._hems_since = None  # after an outage the energy manager gets its time to come back
+            self._dip_since = None
         if offline and now - self._offline_since >= OFFLINE:
             self._tell_once("offline", True)
         elif answers:
             self._tell_once("offline", False)
             if setting := load_management(coordinator.data.get("dip"), None):
-                self._tell_once("dip", setting["state"] == "invalid")
+                invalid = setting["state"] == "invalid"
+                self._tell_once("dip", invalid)
+                self._dip_since = (self._dip_since or now) if invalid else None
+                if not invalid or now - self._dip_since >= OFFLINE:  # one that just started may report nonsense
+                    self._repair("dip", invalid)
             self._check_hems(coordinator.data, now)
             self._check_restart(coordinator, now)
             self._check_hotspot(coordinator, now)
             self.diary.compare(coordinator.data, now)
+        if offline or answers:
+            self._check_lost("offline", self._offline_since, now)
+            self._check_lost("hems", self._hems_since, now)
 
     @callback
     def _check_hems(self, data: dict[str, Any], now: float) -> None:
@@ -280,6 +292,29 @@ class BoxWatch:
         if connected is not False and self.data["tried"]:
             self.data["tried"] = False
             self.changed()
+
+    # ---------- repairs ----------
+    @callback
+    def _check_lost(self, kind: str, since: float | None, now: float) -> None:
+        """The diary knows how long it lasts, also across restarts of Home Assistant. `since` is what was seen since the last one:
+        right after it, the network or the energy manager may still be starting."""
+        if (at := self.diary.lasting(kind)) is None:
+            self._repair(kind, False)
+        elif now - at >= REPAIR and since is not None and now - since >= OFFLINE:
+            self._repair(kind, True)
+
+    @callback
+    def _repair(self, kind: str, wrong: bool) -> None:
+        """Home Assistant only reacts to a change, so this can be said again and again. What the user ignored stays ignored
+        until the problem is over."""
+        if not wrong:
+            ir.async_delete_issue(self.hass, DOMAIN, f"{kind}_{self.entry.entry_id}")
+            return
+        ir.async_create_issue(
+            self.hass, DOMAIN, f"{kind}_{self.entry.entry_id}", is_fixable=False, severity=REPAIRS[kind],
+            translation_key=kind, translation_placeholders={"name": self.entry.title},
+            learn_more_url=f"homeassistant://{PANEL_PATH}",
+        )
 
     # ---------- automatic restart ----------
     def _is_idle(self, now: float) -> bool:
@@ -443,6 +478,12 @@ class BoxWatch:
         return not to
 
 
+@callback
+def _clear_repairs(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    for kind in REPAIRS:
+        ir.async_delete_issue(hass, DOMAIN, f"{kind}_{entry.entry_id}")
+
+
 def get_watch(hass: HomeAssistant, entry_id: str) -> BoxWatch | None:
     return hass.data.get(WATCHES, {}).get(entry_id)
 
@@ -459,5 +500,7 @@ async def async_stop_watch(hass: HomeAssistant, entry: ConfigEntry, remove: bool
     """Stop with the entry. `remove` also deletes the log."""
     if watch := hass.data.get(WATCHES, {}).pop(entry.entry_id, None):
         await watch.async_stop(save=not remove)
+    if remove or entry.disabled_by:  # not with a reload: that would bring back what the user ignored
+        _clear_repairs(hass, entry)
     if remove:
         await _store(hass, entry.entry_id).async_remove()

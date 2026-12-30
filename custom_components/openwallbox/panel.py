@@ -14,9 +14,8 @@ from typing import Any
 from homeassistant.core import HomeAssistant
 from homeassistant.loader import async_get_integration
 
-from .const import CONF_CT_COILS, DOMAIN, LINKED
+from .const import CONF_CT_COILS, DOMAIN, LINKED, PANEL_PATH
 
-PANEL_PATH = "openwallbox"
 COMPONENT = "openwallbox-panel"
 CARD = "openwallbox-card"
 STATIC_URL = "/openwallbox_static"

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 DOMAIN = "openwallbox"
+PANEL_PATH = "openwallbox"  # address of the page
 MANUFACTURER = "Elli / VW (EVBox G5)"
 MODEL = "ID. Charger Connect (Gen 1)"
 

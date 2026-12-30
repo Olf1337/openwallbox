@@ -84,6 +84,20 @@
       "address": "IP-Adresse der Wallbox geändert"
     }
   },
+  "issues": {
+    "offline": {
+      "title": "{name} ist seit über einer Stunde nicht erreichbar",
+      "description": "Die Wallbox antwortet Home Assistant nicht.\n\n1. Prüfe, ob die Wallbox Strom hat, auch ihre Sicherung.\n2. Prüfe, ob dein Router die Wallbox als verbunden anzeigt.\n3. Hat sie eine neue IP-Adresse, die Home Assistant nicht bemerkt hat, trage sie bei OpenWallbox unter **Neu konfigurieren** ein.\n\nDie Meldung verschwindet von selbst, sobald die Wallbox wieder antwortet."
+    },
+    "hems": {
+      "title": "{name}: Energiemanager seit über einer Stunde nicht verbunden",
+      "description": "Die Wallbox ist mit einem Energiemanager gekoppelt, zum Beispiel EVCC, aber nicht mit ihm verbunden. Er kann sie gerade nicht steuern.\n\n1. Prüfe, ob der Energiemanager läuft und im selben Netzwerk ist.\n2. Starte die Wallbox neu, wenn gerade kein Auto lädt. Danach ist ihr Einrichtungs-Hotspot wieder offen.\n3. Nutzt du den Energiemanager nicht mehr, hebe die Kopplung auf der Seite **Wallbox** unter **Einstellungen** auf.\n\nDie Meldung verschwindet von selbst, sobald beide wieder verbunden sind oder die Kopplung aufgehoben ist."
+    },
+    "dip": {
+      "title": "{name}: DIP-Schalter ungültig",
+      "description": "Die DIP-Schalter in der Wallbox stehen auf einer Kombination, die es nicht gibt. Sie bestimmen den Ladestrom und das Lastmanagement.\n\nLass sie von einer Elektrofachkraft prüfen. Öffne die Wallbox nicht selbst.\n\nDie Meldung verschwindet von selbst, sobald die Wallbox eine gültige Kombination meldet."
+    }
+  },
   "entity": {
     "sensor": {
       "firmware": { "name": "Firmware" },

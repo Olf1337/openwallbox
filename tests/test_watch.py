@@ -6,8 +6,9 @@ from pathlib import Path
 import pytest
 from homeassistant.components import persistent_notification as pn
 from homeassistant.components.device_automation import DeviceAutomationType
+from homeassistant.config_entries import ConfigEntryDisabler
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import device_registry as dr, issue_registry as ir
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import (
@@ -16,7 +17,7 @@ from pytest_homeassistant_custom_component.common import (
 
 from custom_components.openwallbox.api import ElliError
 from custom_components.openwallbox.const import DOMAIN, HAPPENINGS
-from custom_components.openwallbox.watch import get_watch
+from custom_components.openwallbox.watch import REPAIRS, get_watch
 
 from .conftest import BASE, HOST, RESPONSES
 from .test_multiple import start
@@ -778,3 +779,109 @@ def test_every_trigger_has_a_name():
     folder = Path(__file__).parent.parent / "custom_components" / DOMAIN
     for name in ("strings.json", "translations/en.json", "translations/de.json"):
         assert set(json.loads((folder / name).read_text())["device_automation"]["trigger_type"]) == set(HAPPENINGS)
+
+
+# ---------- repairs ----------
+def repairs(hass, ignored=False):
+    """What is shown under "Repairs"."""
+    return sorted(i.translation_key for i in ir.async_get(hass).issues.values()
+                  if i.domain == DOMAIN and i.active and (i.dismissed_version is not None) is ignored)
+
+
+async def test_repair_offline_without_any_setting(hass, aioclient_mock, house, hems):
+    await house.begin({})
+    silence(aioclient_mock, house)
+    await house.wait(58)
+    assert repairs(hass) == []
+    await house.wait(5)
+    assert repairs(hass) == ["offline"] and not house.shown
+    [issue] = [i for i in ir.async_get(hass).issues.values() if i.domain == DOMAIN]
+    assert issue.translation_placeholders == {"name": "Garage"} and issue.learn_more_url == "homeassistant://openwallbox"
+    await hems([], [])
+    await house.wait(1)
+    assert repairs(hass) == []
+
+
+async def test_repair_ignored_stays_ignored_until_it_is_over(hass, aioclient_mock, house, hems):
+    await house.begin({})
+    silence(aioclient_mock, house)
+    await house.wait(63)
+    ir.async_ignore_issue(hass, DOMAIN, f"offline_{house.entry_id}", True)
+    await hass.config_entries.async_reload(house.entry_id)
+    await house.wait(10)
+    assert repairs(hass) == [] and repairs(hass, ignored=True) == ["offline"]
+    answers(aioclient_mock)
+    await house.wait(12)  # until the next try to set it up
+    assert repairs(hass, ignored=True) == []
+    silence(aioclient_mock, house)
+    await house.wait(63)
+    assert repairs(hass) == ["offline"]
+
+
+async def test_repair_energy_manager(hass, aioclient_mock, house, hems):
+    await house.begin({})
+    await hems(EVCC, [])
+    await house.wait(58)
+    assert repairs(hass) == []
+    await house.wait(4)
+    assert repairs(hass) == ["hems"]
+    await hems(EVCC, None)  # the wallbox did not say this time
+    await house.wait(2)
+    assert repairs(hass) == ["hems"]
+    silence(aioclient_mock, house)
+    await house.wait(5)
+    assert repairs(hass) == []  # nobody knows, and soon the wallbox itself is the problem
+    await hems([], [])
+    await house.wait(70)
+    assert repairs(hass) == []
+
+
+async def test_repair_waits_for_the_start_of_home_assistant(hass, house, hems, hass_storage):
+    """An old problem is not shown before it was seen again for a while."""
+    await house.begin({})
+    await hems(EVCC, [])
+    await house.wait(50)
+    await hass.config_entries.async_unload(house.entry_id)
+    house.freezer.tick(timedelta(hours=8))
+    await hass.config_entries.async_setup(house.entry_id)
+    await hems(EVCC, [])
+    await house.wait(4)
+    assert repairs(hass) == []
+    await house.wait(3)
+    assert repairs(hass) == ["hems"]
+
+
+async def test_repair_invalid_switches(hass, house, poll):
+    on, off = ({f"n{k}": value for k in range(1, 6)} for value in (True, False))
+    await house.begin({})
+    await poll(4, **{"/evse-settings/dip-switches": {"GroupA": on, "GroupB": on}})
+    assert repairs(hass) == []
+    await poll(2, **{"/evse-settings/dip-switches": {"GroupA": on, "GroupB": on}})
+    assert repairs(hass) == ["dip"]
+    await poll(1, **{"/evse-settings/dip-switches": {"GroupA": off, "GroupB": off}})
+    assert repairs(hass) == []
+
+
+@pytest.mark.parametrize("how", ["remove", "disable", "disable while loaded"])
+async def test_repairs_go_with_the_wallbox(hass, aioclient_mock, house, hems, how):
+    await house.begin({})
+    if how == "disable":
+        silence(aioclient_mock, house)
+        await hass.config_entries.async_reload(house.entry_id)  # keeps trying to set it up
+    else:
+        await hems(EVCC, [])
+    await house.wait(65)
+    assert len(repairs(hass)) == 1
+    if how == "remove":
+        await hass.config_entries.async_remove(house.entry_id)
+    else:
+        await hass.config_entries.async_set_disabled_by(house.entry_id, ConfigEntryDisabler.USER)
+        await house.wait(1)
+    assert repairs(hass) == []
+
+
+def test_repairs_have_texts():
+    folder = Path(__file__).parent.parent / "custom_components/openwallbox"
+    for name in ("strings.json", "translations/en.json", "translations/de.json"):
+        issues = json.loads((folder / name).read_text())["issues"]
+        assert set(issues) == set(REPAIRS) and all("{name}" in i["title"] and i["description"] for i in issues.values())

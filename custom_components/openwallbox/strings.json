@@ -84,6 +84,20 @@
       "address": "IP address of the wallbox changed"
     }
   },
+  "issues": {
+    "offline": {
+      "title": "{name} has not been reachable for over an hour",
+      "description": "The wallbox does not answer Home Assistant.\n\n1. Check whether the wallbox has power, including its circuit breaker.\n2. Check whether your router lists the wallbox as connected.\n3. If it has a new IP address that Home Assistant did not notice, enter it at OpenWallbox under **Reconfigure**.\n\nThis message disappears by itself as soon as the wallbox answers again."
+    },
+    "hems": {
+      "title": "{name}: energy manager not connected for over an hour",
+      "description": "The wallbox is paired with an energy manager, such as EVCC, but not connected to it. It cannot control the wallbox now.\n\n1. Check whether the energy manager is running and in the same network.\n2. Restart the wallbox if no car is charging. This opens its setup hotspot again.\n3. If you no longer use the energy manager, remove the pairing on the page **Wallbox** under **Settings**.\n\nThis message disappears by itself as soon as both are connected again or the pairing is removed."
+    },
+    "dip": {
+      "title": "{name}: invalid DIP switches",
+      "description": "The DIP switches in the wallbox are set to a combination that does not exist. They determine the charging current and the load management.\n\nHave them checked by an electrician. Do not open the wallbox yourself.\n\nThis message disappears by itself as soon as the wallbox reports a valid combination."
+    }
+  },
   "entity": {
     "sensor": {
       "firmware": { "name": "Firmware" },

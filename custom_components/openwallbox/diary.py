@@ -108,6 +108,10 @@ class Diary:
             self._changed()
             self._told(kind, event)
 
+    def lasting(self, kind: str) -> int | None:
+        """Since when it has been going on, or None."""
+        return next((e["at"] for e in reversed(self.book["events"]) if e["kind"] == kind and e.get("open")), None)
+
     @callback
     def compare(self, data: dict[str, Any], now: float) -> None:
         """Write down what is different from the last time. The very first values are only remembered."""
