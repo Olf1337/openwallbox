@@ -32,6 +32,7 @@ Exploit.
 - **Netzwerk und Gerät als Sensoren:** IP-Adresse, IP-Vergabe, Subnetzmaske, Gateway, DNS-Server, MAC-Adressen und
   Hostname, Artikelnummern der beiden Boards, Phasen am Anschluss, Erdschlussüberwachung und eingestellter Höchststrom des
   Gebäudes. Du findest sie beim Gerät unter „Diagnose“, jeweils sobald die Wallbox einen Wert dafür liefert
+- **Sensor „Erreichbar“:** zeigt, ob die Wallbox antwortet, für Dashboard, Verlauf und als Bedingung in Automationen
 - **Button:** Neustart
 - **Verbindungen einrichten:** direkt auf der Seite „Wallbox“ WLAN und LAN einstellen, auch mit fester IP-Adresse, Mobilfunk
   ein- und ausschalten, den Einrichtungs-Hotspot abschalten und einen Energiemanager wie EVCC per EEBUS koppeln
@@ -180,7 +181,11 @@ abgeschaltete Einrichtungs-Hotspot wieder offen ist. Bei neuer Firmware und neue
 
 **Reparaturen:** Einstellungen → System → Reparaturen. Dort meldet sich Home Assistant von selbst, wenn die Wallbox oder ihr gekoppelter Energiemanager seit
 über einer Stunde nicht verbunden ist oder die DIP-Schalter ungültig stehen. Einzuschalten ist nichts. Ist das Problem behoben, verschwindet die Meldung.
-Stört sie dich, kannst du sie dort ignorieren. Tritt das Problem später neu auf, erscheint sie wieder.
+Stört sie dich, kannst du sie dort ignorieren. Tritt das Problem später neu auf, erscheint sie wieder. Fehlt der Energiemanager, kannst du die Wallbox direkt
+aus der Meldung neu starten. Ein laufender Ladevorgang wird dabei unterbrochen, deshalb fragt Home Assistant vorher nach.
+
+**Sensor „Erreichbar“:** Du findest ihn beim Gerät unter „Diagnose“. Er wechselt nach etwa 2 Minuten ohne Antwort auf „Getrennt“, gleichzeitig mit dem Auslöser
+„Nicht erreichbar“. Antwortet die Wallbox schon beim Start von Home Assistant nicht, ist er wie alle anderen Werte nicht verfügbar, bis sie das erste Mal antwortet.
 
 **Benachrichtigungen:** Seite „Wallbox“ → **Einstellungen** → **Benachrichtigungen**. Handys stehen zur Wahl, sobald die Home-Assistant-App darauf
 angemeldet ist. „Energiemanager nicht verbunden“ kommt, wenn der gekoppelte Energiemanager, zum Beispiel EVCC, 5 Minuten lang nicht mit
@@ -281,7 +286,8 @@ EVBox G5). It talks to the wallbox's own API on your network. No flashing, no ro
 - **Triggers for automations:** choose the wallbox as the device: not reachable, reachable again, restarted, firmware changed, IP address changed. A restart that
   Home Assistant did not cause is only noticed if the setup hotspot was switched off before.
 - **Repairs:** Home Assistant shows under Settings → System → Repairs when the wallbox or its paired energy manager has not been connected for over an hour, or
-  when the DIP switches are invalid. The message disappears once the problem is solved.
+  when the DIP switches are invalid. The message disappears once the problem is solved. Without the energy manager, you can restart the wallbox right from the message.
+- **Sensor “Reachable”:** shows whether the wallbox answers, for dashboards, history and conditions. It turns off after about 2 minutes without an answer.
 - **Names from EVCC:** a wallbox linked to a charging point in EVCC takes over its name.
 - **Wallbox password:** can be changed on the page. Home Assistant takes the new one over right away.
 - **New IP address or password:** Settings → Devices & services → OpenWallbox → ⋮ → **Reconfigure**. Entities,

@@ -929,4 +929,72 @@ def test_repairs_have_texts():
     folder = Path(__file__).parent.parent / "custom_components/openwallbox"
     for name in ("strings.json", "translations/en.json", "translations/de.json"):
         issues = json.loads((folder / name).read_text())["issues"]
-        assert set(issues) == set(REPAIRS) and all("{name}" in i["title"] and i["description"] for i in issues.values())
+        assert set(issues) == set(REPAIRS) and all("{name}" in i["title"] and ("description" in i) is not ("fix_flow" in i) for i in issues.values())
+        assert "fix_flow" in issues["hems"]
+
+
+@pytest.fixture
+def fix(hass, house, hems):
+    """The message about the energy manager, opened by the user."""
+    async def run():
+        assert await async_setup_component(hass, "repairs", {})
+        await house.begin({})
+        await hems(EVCC, [])
+        await house.wait(62)
+        flows = hass.data["repairs"]["flow_manager"]
+        menu = await flows.async_init(DOMAIN, data={"issue_id": f"hems_{house.entry_id}"})
+        assert menu["type"] == "menu" and menu["description_placeholders"] == {"name": "Garage"}
+        return lambda **choice: flows.async_configure(menu["flow_id"], choice)
+    return run
+
+
+async def test_fix_restarts_after_a_question(hass, aioclient_mock, house, hems, fix):
+    answer = await fix()
+    aioclient_mock.post(f"{BASE}/sys-settings/reboot", json={})
+    sent = lambda: [c for c in aioclient_mock.mock_calls if "reboot" in str(c[1])]
+    assert (await answer(next_step_id="restart"))["type"] == "form" and not sent()
+    assert (await answer())["type"] == "create_entry" and len(sent()) == 1
+    assert repairs(hass) == [] and house.data["diary"]["events"][-1]["kind"] == "reboot"
+    await house.wait(4)
+    assert repairs(hass) == []  # the energy manager gets its time
+    await house.wait(2)
+    assert repairs(hass) == ["hems"]  # it did not help
+
+
+async def test_fix_that_fails_keeps_the_message(hass, aioclient_mock, house, fix):
+    answer = await fix()
+    await answer(next_step_id="restart")
+    aioclient_mock.post(f"{BASE}/sys-settings/reboot", status=500)
+    result = await answer()
+    assert result["type"] == "abort" and result["reason"] == "failed" and repairs(hass) == ["hems"]
+    assert all(e["kind"] != "reboot" for e in house.data["diary"]["events"])
+
+
+async def test_fix_not_while_the_network_is_changed(hass, house, fix):
+    answer = await fix()
+    await answer(next_step_id="restart")
+    hass.data[DOMAIN][house.entry_id].network_busy = True
+    assert (await answer())["reason"] == "busy" and repairs(hass) == ["hems"]
+
+
+async def test_fix_can_be_ignored(hass, house, fix):
+    answer = await fix()
+    assert (await answer(next_step_id="ignore"))["reason"] == "ignored"
+    await house.wait(5)
+    assert repairs(hass) == [] and repairs(hass, ignored=True) == ["hems"]
+
+
+async def test_sensor_reachable(hass, aioclient_mock, house, poll):
+    await house.begin({})
+    [name] = [e for e in hass.states.async_entity_ids("binary_sensor")]
+    now = lambda: hass.states.get(name).state
+    assert now() == "on"
+    await poll(1, gone=True)
+    assert now() == "on"  # a single missed answer
+    await house.wait(2)
+    assert now() == "off" and hass.states.get("button.wallbox_neustart").state == "unavailable"
+    await poll(0)
+    assert now() == "on"
+    hass.data[DOMAIN][house.entry_id].client._login_rejected = True
+    await poll(3, gone=True)
+    assert now() == "unknown"

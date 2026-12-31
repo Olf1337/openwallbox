@@ -321,8 +321,9 @@ class BoxWatch:
             ir.async_delete_issue(self.hass, DOMAIN, f"{kind}_{self.entry.entry_id}")
             return
         ir.async_create_issue(
-            self.hass, DOMAIN, f"{kind}_{self.entry.entry_id}", is_fixable=False, severity=REPAIRS[kind],
-            translation_key=kind, translation_placeholders={"name": self.entry.title},
+            self.hass, DOMAIN, f"{kind}_{self.entry.entry_id}", is_fixable=kind == "hems",
+            data={"entry_id": self.entry.entry_id}, severity=REPAIRS[kind], translation_key=kind,
+            translation_placeholders={"name": self.entry.title},
             learn_more_url=f"homeassistant://{PANEL_PATH}",
         )
 
@@ -355,6 +356,7 @@ class BoxWatch:
     def restarted(self, now: float, **more: Any) -> None:
         """The wallbox was told to restart, by the button or from here."""
         self.data["restarted"] = int(now)
+        self._hems_since = None  # the energy manager gets its time to come back
         self.diary.add("reboot", now, **more)
 
     @callback
@@ -427,6 +429,8 @@ class BoxWatch:
     @callback
     def _happened(self, kind: str, event: dict[str, Any]) -> None:
         """The diary has a new entry, or one that lasted has ended."""
+        if kind == "offline" and (coordinator := self.hass.data.get(DOMAIN, {}).get(self.entry.entry_id)):
+            coordinator.async_update_listeners()  # for the sensor "reachable"
         if kind == "offline":
             what = "offline" if event.get("open") else "online"
         elif kind == "reboot":
@@ -496,6 +500,13 @@ def _clear_repairs(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
 def get_watch(hass: HomeAssistant, entry_id: str) -> BoxWatch | None:
     return hass.data.get(WATCHES, {}).get(entry_id)
+
+
+async def async_reboot(hass: HomeAssistant, coordinator: ElliCoordinator) -> None:
+    """Restart the wallbox because the user wants it, and remember that. Raises HomeAssistantError."""
+    await coordinator.async_send("post", "/sys-settings/reboot")
+    if watch := get_watch(hass, coordinator.entry.entry_id):
+        watch.restarted(dt_util.utcnow().timestamp())
 
 
 async def async_start_watch(hass: HomeAssistant, entry: ConfigEntry) -> None:

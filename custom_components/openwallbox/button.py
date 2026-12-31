@@ -5,12 +5,11 @@ from homeassistant.components.button import ButtonDeviceClass, ButtonEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
 from .coordinator import ElliCoordinator
 from .entity import ElliEntity
-from .watch import get_watch
+from .watch import async_reboot
 
 
 async def async_setup_entry(
@@ -30,6 +29,4 @@ class ElliRebootButton(ElliEntity, ButtonEntity):
         super().__init__(coordinator, "reboot")
 
     async def async_press(self) -> None:
-        await self.coordinator.async_send("post", "/sys-settings/reboot")
-        if watch := get_watch(self.hass, self.coordinator.entry.entry_id):
-            watch.restarted(dt_util.utcnow().timestamp())
+        await async_reboot(self.hass, self.coordinator)

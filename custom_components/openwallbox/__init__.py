@@ -16,7 +16,7 @@ from .names import async_adopt_name
 from .panel import async_remove_panel, async_update_panel
 from .watch import async_start_watch, async_stop_watch
 
-PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BUTTON, Platform.SELECT]
+PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.SENSOR, Platform.BUTTON, Platform.SELECT]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 

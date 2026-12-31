@@ -91,7 +91,24 @@
     },
     "hems": {
       "title": "{name}: energy manager not connected for over an hour",
-      "description": "The wallbox is paired with an energy manager, such as EVCC, but not connected to it. It cannot control the wallbox now.\n\n1. Check whether the energy manager is running and in the same network.\n2. Restart the wallbox if no car is charging. This opens its setup hotspot again.\n3. If you no longer use the energy manager, remove the pairing on the page **Wallbox** under **Settings**.\n\nThis message disappears by itself as soon as both are connected again or the pairing is removed."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name}: energy manager not connected",
+            "description": "The wallbox is paired with an energy manager, such as EVCC, but has not been connected to it for over an hour. It cannot control the wallbox now.\n\n1. Check whether the energy manager is running and in the same network.\n2. If it is, restarting the wallbox may help.\n3. If you no longer use the energy manager, remove the pairing on the page **Wallbox** under **Settings**.\n\nThis message disappears by itself as soon as both are connected again or the pairing is removed.",
+            "menu_options": { "restart": "Restart the wallbox", "ignore": "Ignore this message" }
+          },
+          "restart": {
+            "title": "Restart {name}?",
+            "description": "**A car that is charging stops doing so.** The wallbox is not reachable for a few minutes, and its setup hotspot is open again afterwards.\n\nIf the energy manager does not come back after the restart, this message appears again."
+          }
+        },
+        "abort": {
+          "failed": "The wallbox could not be restarted. Check whether it is reachable and try again.",
+          "busy": "The network of the wallbox is being changed right now. Try again in a few minutes.",
+          "ignored": "The message stays hidden until the problem is over and occurs again."
+        }
+      }
     },
     "dip": {
       "title": "{name}: invalid DIP switches",
@@ -99,6 +116,9 @@
     }
   },
   "entity": {
+    "binary_sensor": {
+      "reachable": { "name": "Reachable" }
+    },
     "sensor": {
       "firmware": { "name": "Firmware" },
       "wlan": { "name": "Wi-Fi", "state": { "disabled": "Off", "disconnected": "Not connected" } },

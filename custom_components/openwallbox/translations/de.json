@@ -91,7 +91,24 @@
     },
     "hems": {
       "title": "{name}: Energiemanager seit über einer Stunde nicht verbunden",
-      "description": "Die Wallbox ist mit einem Energiemanager gekoppelt, zum Beispiel EVCC, aber nicht mit ihm verbunden. Er kann sie gerade nicht steuern.\n\n1. Prüfe, ob der Energiemanager läuft und im selben Netzwerk ist.\n2. Starte die Wallbox neu, wenn gerade kein Auto lädt. Danach ist ihr Einrichtungs-Hotspot wieder offen.\n3. Nutzt du den Energiemanager nicht mehr, hebe die Kopplung auf der Seite **Wallbox** unter **Einstellungen** auf.\n\nDie Meldung verschwindet von selbst, sobald beide wieder verbunden sind oder die Kopplung aufgehoben ist."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{name}: Energiemanager nicht verbunden",
+            "description": "Die Wallbox ist mit einem Energiemanager gekoppelt, zum Beispiel EVCC, aber seit über einer Stunde nicht mit ihm verbunden. Er kann sie gerade nicht steuern.\n\n1. Prüfe, ob der Energiemanager läuft und im selben Netzwerk ist.\n2. Läuft er, kann ein Neustart der Wallbox helfen.\n3. Nutzt du den Energiemanager nicht mehr, hebe die Kopplung auf der Seite **Wallbox** unter **Einstellungen** auf.\n\nDie Meldung verschwindet von selbst, sobald beide wieder verbunden sind oder die Kopplung aufgehoben ist.",
+            "menu_options": { "restart": "Wallbox neu starten", "ignore": "Meldung ignorieren" }
+          },
+          "restart": {
+            "title": "{name} neu starten?",
+            "description": "**Lädt gerade ein Auto, wird das Laden unterbrochen.** Die Wallbox ist einige Minuten nicht erreichbar, und ihr Einrichtungs-Hotspot ist danach wieder offen.\n\nKommt der Energiemanager nach dem Neustart nicht zurück, erscheint die Meldung wieder."
+          }
+        },
+        "abort": {
+          "failed": "Die Wallbox ließ sich nicht neu starten. Prüfe, ob sie erreichbar ist, und versuche es noch einmal.",
+          "busy": "Das Netzwerk der Wallbox wird gerade geändert. Versuche es in ein paar Minuten noch einmal.",
+          "ignored": "Die Meldung bleibt ausgeblendet, bis das Problem vorbei ist und neu auftritt."
+        }
+      }
     },
     "dip": {
       "title": "{name}: DIP-Schalter ungültig",
@@ -99,6 +116,9 @@
     }
   },
   "entity": {
+    "binary_sensor": {
+      "reachable": { "name": "Erreichbar" }
+    },
     "sensor": {
       "firmware": { "name": "Firmware" },
       "wlan": { "name": "WLAN", "state": { "disabled": "Aus", "disconnected": "Nicht verbunden" } },

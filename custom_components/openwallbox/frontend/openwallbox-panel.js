@@ -478,7 +478,7 @@ class OpenWallboxPanel extends HTMLElement {
     const states = this._hass.states, st = id => (id ? states[id] : undefined);
     const val = id => { const s = st(id); const v = s ? parseFloat(s.state) : NaN; return Number.isFinite(v) ? v : null; };
     b.st = key => st(b.ids[key]); b.val = key => val(b.ids[key]);
-    b.online = Object.values(b.ids).some(id => st(id) && st(id).state !== "unavailable");
+    b.online = Object.entries(b.ids).some(([key, id]) => key !== "reachable" && st(id) && st(id).state !== "unavailable");  // the sensor "reachable" always has a state, everything else tells whether the wallbox answers
     b.misfit = LINKS.filter(k => st(b.links[k]) && !this._fits(k, st(b.links[k])));  // e.g. a sensor in kWh linked as state of charge
     const link = k => b.misfit.includes(k) ? null : val(b.links[k]);
     const p = st(b.links.charge_power), unit = p && p.attributes.unit_of_measurement, w = link("charge_power");
