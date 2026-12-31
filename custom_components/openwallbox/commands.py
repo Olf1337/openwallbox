@@ -532,7 +532,9 @@ async def diary(hass: HomeAssistant, watch: BoxWatch, msg: dict[str, Any]) -> di
 @_watch_command("restart/save", {vol.Required("on"): bool, vol.Required("own_meter"): bool})
 async def restart_save(hass: HomeAssistant, watch: BoxWatch, msg: dict[str, Any]) -> dict[str, Any]:
     """Automatic restart on or off. On only with a power sensor that does not depend on the wallbox."""
-    if msg["on"] and not (msg["own_meter"] and watch.entry.options.get("charge_power")):
+    meter = watch.entry.options.get("charge_power")
+    known = er.async_get(hass).async_get(meter) if meter else None
+    if msg["on"] and not (msg["own_meter"] and meter and not (known and known.platform == "elli_cloud")):  # the wallbox reports to the cloud
         return {"error": "no_meter"}
     watch.set_auto_restart(msg["on"])
     return {}

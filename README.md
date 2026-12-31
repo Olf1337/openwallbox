@@ -65,7 +65,7 @@ Integrationen, zum Beispiel aus [EVCC](https://github.com/marq24/ha-evcc). Als A
 - **Ein Ladepunkt je Wallbox:** Sind zwei Wallboxen mit demselben verknüpft, weist die Seite darauf hin.
 - **Ohne EVCC:** Wähle jeden Wert einzeln. Zur Auswahl steht nur, was zum Wert passt, zum Beispiel für L1, L2 und L3 Sensoren in A.
 - **Ohne EVCC, über die Elli-Cloud:** Die Integration [ha-elli-cloud](https://github.com/TommyMann1234/ha-elli-cloud) liefert Ladeleistung, geladene
-  Energie und ob ein Auto angeschlossen ist. Sie ist ein inoffizielles Projekt eines anderen Entwicklers, braucht Internet und ein Elli-Konto und ist
+  Energie und ob ein Auto angeschlossen ist. OpenWallbox erkennt sie, ein Tipp auf die Wallbox übernimmt alle Werte auf einmal. Sie ist ein inoffizielles Projekt eines anderen Entwicklers, braucht Internet und ein Elli-Konto und ist
   von uns nicht getestet. OpenWallbox selbst bleibt rein lokal.
 - **Verknüpfung lösen** entfernt alle Ladewerte dieser Wallbox auf einmal. An EVCC und den Sensoren ändert sich nichts.
 
@@ -292,7 +292,7 @@ EVBox G5). It talks to the wallbox's own API on your network. No flashing, no ro
 - **Repairs:** Home Assistant shows under Settings → System → Repairs when the wallbox or its paired energy manager has not been connected for over an hour, or
   when the DIP switches are invalid. The message disappears once the problem is solved. Without the energy manager, you can restart the wallbox right from the message.
 - **Sensor “Reachable”:** shows whether the wallbox answers, for dashboards, history and conditions. It turns off after about 2 minutes without an answer.
-- **Charging values without EVCC:** [ha-elli-cloud](https://github.com/TommyMann1234/ha-elli-cloud) provides charging power and energy to link. It is an unofficial
+- **Charging values without EVCC:** [ha-elli-cloud](https://github.com/TommyMann1234/ha-elli-cloud) provides charging power and energy. OpenWallbox detects it, and one tap links them all. It is an unofficial
   third-party integration that needs the Elli cloud and an Elli account, and we have not tested it. OpenWallbox itself stays purely local.
 - **Names from EVCC:** a wallbox linked to a charging point in EVCC takes over its name.
 - **Wallbox password:** can be changed on the page. Home Assistant takes the new one over right away.

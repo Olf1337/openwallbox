@@ -8,7 +8,7 @@ from homeassistant.components import persistent_notification as pn
 from homeassistant.components.device_automation import DeviceAutomationType
 from homeassistant.config_entries import ConfigEntryDisabler
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import device_registry as dr, issue_registry as ir
+from homeassistant.helpers import device_registry as dr, entity_registry as er, issue_registry as ir
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import (
@@ -664,6 +664,13 @@ async def test_choose_the_automatic_restart(hass, house, ask):
     hass.config_entries.async_update_entry(house.entry, options={**house.entry.options, "charge_power": "sensor.q"})
     assert await state() == "changed"
     assert await ask("restart/save", on=False, own_meter=False) == {} and await state() == "off"
+
+
+async def test_no_automatic_restart_with_values_from_the_cloud(hass, house, ask):
+    """They come from the wallbox itself and are missing just when it has no connection."""
+    power = er.async_get(hass).async_get_or_create("sensor", "elli_cloud", "x_charge_power").entity_id
+    hass.config_entries.async_update_entry(house.entry, options={"charge_power": power})
+    assert await ask("restart/save", on=True, own_meter=True) == {"error": "no_meter"}
 
 
 # ---------- the setup hotspot ----------

@@ -24,7 +24,7 @@ const TEXT = {
     rebootDo: "Neu starten", rebootSure: "Wirklich?", rebooted: "Neustart gesendet", device: "Gerät öffnen", configure: "Konfigurieren",
     commboard: "Com-Board", powerboard: "Power-Board", failed: "Das hat nicht geklappt", diag: "Diagnose", diagSub: "Für Fehlermeldungen. Ohne Passwort, Adressen und Seriennummern.", diagDo: "Herunterladen", diagOffline: "Diagnose herunterladen", boxes: "Weitere Wallbox",
     values: "Ladewerte", valuesChange: "Ladewerte verknüpfen", valuesNone: "Nicht verknüpft", valuesDo: "Verknüpfen", save: "Speichern", saving: "Wird gespeichert …", saved: "Gespeichert",
-    evcc: "Ladepunkt aus EVCC übernehmen", evccNow: "jetzt", evccSensors: "Von EVCC", otherSensors: "Weitere Sensoren", nothing: "Nicht anzeigen", now: v => `Aktuell: ${v}`,
+    evccNow: "jetzt", otherSensors: "Weitere Sensoren", nothing: "Nicht anzeigen", now: v => `Aktuell: ${v}`,
     valuesHint: { charge_power: "Sensor in W oder kW.", vehicle_soc: "Sensor in %, vom Auto oder von EVCC.", session_energy: "Energie des aktuellen Ladevorgangs in kWh.", total_energy: "Zähler in kWh, der immer weiter läuft.",
       charge_current: "Sensor in A. EVCC meldet hier den vorgegebenen Strom.", current_l1: "Gemessener Strom in A.", current_l2: "Gemessener Strom in A.", current_l3: "Gemessener Strom in A.", active_phases: "Sensor mit 1, 2 oder 3.",
       vehicle: "Auswahl oder Sensor mit dem Namen.", vehicle_connected: "Sensor, der Ein meldet, wenn ein Auto angesteckt ist.", charge_mode: "Auswahl, z. B. Aus, Smart, Sofort. Lässt sich auf der Seite umschalten." },
@@ -33,7 +33,11 @@ const TEXT = {
     twin: name => `Die Ladeleistung ist auch mit „${name}“ verknüpft, beide zeigen deshalb dieselben Werte. Wähle für eine der beiden einen anderen Ladepunkt oder löse die Verknüpfung.`, taken: name => `schon mit ${name} verknüpft`,
     misfitIs: (name, value) => `Verknüpft ist „${name}“ (${value}).`, misfitAny: name => `Der verknüpfte Sensor passt nicht: ${name}.`, currents: "Strom je Phase", phasesOf: n => `${n}-phasig`, plugged: "angeschlossen", unplugged: "nicht angeschlossen", noCar: "Kein Fahrzeug", guest: "Gastfahrzeug", since: x => `Seit ${x} Uhr`, socUnknown: "Ladestand unbekannt",
     modes: { off: "Aus", smart: "Smart", pv: "PV", minpv: "Min+PV", now: "Sofort" },
-    evccFrom: n => `Aus EVCC: ${n}`, evccNot: "Nicht aus EVCC", evccNotText: "Diese Werte liefert EVCC gerade nicht, oder du hast einen eigenen Sensor gewählt.", free: "Einzeln anpassen", freePick: "Sensoren einzeln wählen",
+    sources: {
+      evcc_intg: { take: "Ladepunkt aus EVCC übernehmen", list: "Von EVCC", from: n => `Aus EVCC: ${n}`, not: "Nicht aus EVCC", notText: "Diese Werte liefert EVCC gerade nicht, oder du hast einen eigenen Sensor gewählt." },
+      elli_cloud: { take: "Wallbox aus der Elli-Cloud übernehmen", list: "Aus der Elli-Cloud", from: n => `Aus der Elli-Cloud: ${n}`, not: "Nicht aus der Elli-Cloud", notText: "Diese Werte liefert die Elli-Cloud gerade nicht, oder du hast einen eigenen Sensor gewählt. Den Ladestand bekommst du zum Beispiel aus der Integration deines Autos.", hint: "Die Werte kommen über das Internet, beim Laden etwa alle 2 Minuten." },
+    },
+    free: "Einzeln anpassen", freePick: "Sensoren einzeln wählen",
     yes: "Ja", no: "Nein", unlink: "Verknüpfung lösen", unlinkAsk: "Diese Wallbox zeigt dann keine Ladewerte mehr. An den Sensoren selbst ändert sich nichts.",
     evccOff: "EVCC hat die Sensoren für den Strom je Phase, sie sind dort aber ausgeschaltet.", evccOn: "Einschalten", evccWait: "Eingeschaltet. Nach dem Speichern dauert es etwa eine Minute, bis Werte kommen.",
     misfit: { charge_power: "Der verknüpfte Sensor misst keine Leistung.", vehicle_soc: "Der verknüpfte Sensor liefert keinen Ladestand in %.", session_energy: "Der verknüpfte Sensor misst keine Energie." },
@@ -78,6 +82,7 @@ const TEXT = {
     checkNames: { reach: "Erreichbarkeit", net: "Verbindung", address: "IP-Adresse", eebus: "Energiemanager", load: "Lastmanagement", hotspot: "Einrichtungs-Hotspot" },
     checkSay: { offline: "Die Wallbox antwortet gerade nicht.", noOut: x => `Keine Ausfälle ${x}`, outs: (n, long, x) => `${n === 1 ? "1 Ausfall" : `${n} Ausfälle`} ${x}, ${n === 1 ? "" : "zusammen "}${long}`, outMany: " Prüfe Stromversorgung, WLAN-Empfang und Router.", cable: "Per Kabel", wifi: "WLAN, ohne Abbrüche", wifiPlain: "WLAN", wifiBad: "Im WLAN gab es zuletzt Ausfälle oder Abbrüche. Ein Netzwerkkabel ist zuverlässiger.", fixed: "Fest eingestellt", router: "Vom Router, unverändert", routerPlain: "Vom Router", moved: "Die Adresse hat zuletzt gewechselt. Vergib der Wallbox im Router eine feste, sonst findet EVCC sie womöglich nicht mehr.", up: "Verbunden", paired: "Gekoppelt", down: "Gerade nicht verbunden. Er kann die Wallbox nicht steuern.", drops: (n, x) => `Die Verbindung fehlte ${n}-mal ${x}, jeweils länger als 5 Minuten.`, loadOk: "Keine Auffälligkeiten", apOn: "Offen. Nach dem Einrichten brauchst du ihn nicht mehr. Ein Neustart der Wallbox schaltet ihn wieder ein.", apAuto: "Offen. Home Assistant schaltet ihn ab, sobald die Wallbox 5 Minuten lang über dein Heimnetz erreichbar ist.", apOff: "Ausgeschaltet" },
     restart: "Automatischer Neustart", restartOn: "Eingeschaltet", restartOff: "Ausgeschaltet", restartChanged: "Angehalten: Die Ladeleistung ist jetzt mit einem anderen Sensor verknüpft. Bestätige ihn neu.", restartFlags: { on: ["Automatisch neu starten", "Wenn der Energiemanager 30 Minuten lang nicht verbunden ist. Höchstens einmal am Tag, und erst wieder, wenn er danach verbunden war."], own: ["Eigener Stromzähler", n => `„${n}“ misst mit einem eigenen Zähler, nicht über die Wallbox. Ohne ihn ist nicht sicher, ob gerade ein Auto lädt. Lass das im Zweifel aus.`] },
+    restartCloud: "Die verknüpfte Ladeleistung kommt aus der Elli-Cloud und damit von der Wallbox selbst. Ist die Wallbox nicht verbunden, fehlt auch dieser Wert, und niemand weiß sicher, ob gerade ein Auto lädt. Der automatische Neustart braucht deshalb einen eigenen Stromzähler.",
     restartFoot: "Die Wallbox startet nie neu, wenn ein Auto lädt oder angesteckt ist, oder wenn das unklar ist. Nach dem Neustart ist ihr Einrichtungs-Hotspot wieder offen.", restartNeeds: "Dafür musst du zuerst die Ladeleistung eines eigenen Stromzählers verknüpfen. Sonst ist nicht sicher, ob gerade ein Auto lädt.", diaryAuto: "Automatischer Neustart",
     diary: "Wallbox-Tagebuch", diaryNone: "Noch nichts passiert. Ausfälle und Änderungen an der Wallbox erscheinen hier von selbst.", diaryFail: "Das Tagebuch konnte nicht geladen werden.", diaryDays: "Letzte 30 Tage", diarySince: d => `Seit ${d}`, diaryOut: n => n === 1 ? "Ausfall" : "Ausfälle", diaryDown: "Nicht erreichbar", diaryMore: n => `${n} ältere anzeigen`, diaryLess: "Weniger anzeigen", diaryNow: "dauert an", diaryFrom: c => `Seit ${c}`, diaryOff: "aus", diaryAmps: "Je Phase",
     diaryKinds: { offline: "Nicht erreichbar", hems: "Energiemanager nicht verbunden", firmware: "Firmware geändert", wifi: "WLAN geändert", wifi_ip: "Neue IP-Adresse im WLAN", lan_ip: "Neue IP-Adresse im LAN", lan: ["LAN eingeschaltet", "LAN ausgeschaltet"], dip: "DIP-Schalter umgestellt", authorization: ["Kartenfreigabe eingeschaltet", "Kartenfreigabe ausgeschaltet"], eebus: ["Energiemanager gekoppelt", "Kopplung mit Energiemanager aufgehoben"], reboot: "Neustart über Home Assistant", hotspot: ["Einrichtungs-Hotspot wieder offen", "Einrichtungs-Hotspot abgeschaltet"] }, diaryClosed: "Einrichtungs-Hotspot automatisch abgeschaltet",
@@ -110,7 +115,7 @@ const TEXT = {
     rebootDo: "Reboot", rebootSure: "Really?", rebooted: "Reboot sent", device: "Open device", configure: "Configure",
     commboard: "Com board", powerboard: "Power board", failed: "That did not work", diag: "Diagnostics", diagSub: "For bug reports. Without password, addresses and serial numbers.", diagDo: "Download", diagOffline: "Download diagnostics", boxes: "Another wallbox",
     values: "Charging values", valuesChange: "Link charging values", valuesNone: "Not linked", valuesDo: "Link", save: "Save", saving: "Saving …", saved: "Saved",
-    evcc: "Use a charging point from EVCC", evccNow: "now", evccSensors: "From EVCC", otherSensors: "Other sensors", nothing: "Do not show", now: v => `Now: ${v}`,
+    evccNow: "now", otherSensors: "Other sensors", nothing: "Do not show", now: v => `Now: ${v}`,
     valuesHint: { charge_power: "A sensor in W or kW.", vehicle_soc: "A sensor in %, from the car or EVCC.", session_energy: "Energy of the current charging session in kWh.", total_energy: "A meter in kWh that keeps counting.",
       charge_current: "A sensor in A. From EVCC this is the current it asks for.", current_l1: "Measured current in A.", current_l2: "Measured current in A.", current_l3: "Measured current in A.", active_phases: "A sensor with 1, 2 or 3.",
       vehicle: "A select or sensor with the name.", vehicle_connected: "A sensor that is on while a car is plugged in.", charge_mode: "A select, e.g. off, smart, now. It can be switched on the page." },
@@ -119,7 +124,11 @@ const TEXT = {
     twin: name => `The charging power is also linked to “${name}”, so both show the same values. Choose another charging point for one of them, or remove the link.`, taken: name => `already linked to ${name}`,
     misfitIs: (name, value) => `Linked is “${name}” (${value}).`, misfitAny: name => `The linked sensor does not fit: ${name}.`, currents: "Current per phase", phasesOf: n => `${n}-phase`, plugged: "plugged in", unplugged: "not plugged in", noCar: "No vehicle", guest: "Guest vehicle", since: x => `Since ${x}`, socUnknown: "State of charge unknown",
     modes: { off: "Off", smart: "Smart", pv: "Solar", minpv: "Min+Solar", now: "Now" },
-    evccFrom: n => `From EVCC: ${n}`, evccNot: "Not from EVCC", evccNotText: "EVCC does not provide these values at the moment, or you chose a sensor of your own.", free: "Adjust individually", freePick: "Choose sensors individually",
+    sources: {
+      evcc_intg: { take: "Use a charging point from EVCC", list: "From EVCC", from: n => `From EVCC: ${n}`, not: "Not from EVCC", notText: "EVCC does not provide these values at the moment, or you chose a sensor of your own." },
+      elli_cloud: { take: "Use a wallbox from the Elli cloud", list: "From the Elli cloud", from: n => `From the Elli cloud: ${n}`, not: "Not from the Elli cloud", notText: "The Elli cloud does not provide these values at the moment, or you chose a sensor of your own. The state of charge is available from the integration of your car, for example.", hint: "The values come over the internet, about every 2 minutes while charging." },
+    },
+    free: "Adjust individually", freePick: "Choose sensors individually",
     yes: "Yes", no: "No", unlink: "Remove links", unlinkAsk: "This wallbox then shows no charging values any more. The sensors themselves stay as they are.",
     evccOff: "EVCC has sensors for the current per phase, but they are disabled there.", evccOn: "Enable", evccWait: "Enabled. After saving it takes about a minute until values arrive.",
     misfit: { charge_power: "The linked sensor does not measure power.", vehicle_soc: "The linked sensor has no state of charge in %.", session_energy: "The linked sensor does not measure energy." },
@@ -164,6 +173,7 @@ const TEXT = {
     checkNames: { reach: "Reachability", net: "Connection", address: "IP address", eebus: "Energy manager", load: "Load management", hotspot: "Setup hotspot" },
     checkSay: { offline: "The wallbox does not answer right now.", noOut: x => `No outages ${x}`, outs: (n, long, x) => `${n === 1 ? "1 outage" : `${n} outages`} ${x}, ${long}${n === 1 ? "" : " in total"}`, outMany: " Check the power supply, the Wi-Fi reception and the router.", cable: "By cable", wifi: "Wi-Fi, without interruptions", wifiPlain: "Wi-Fi", wifiBad: "There were outages or interruptions on Wi-Fi lately. A network cable is more reliable.", fixed: "Set to a fixed one", router: "From the router, unchanged", routerPlain: "From the router", moved: "The address changed lately. Assign the wallbox a fixed one in the router, or EVCC may no longer find it.", up: "Connected", paired: "Paired", down: "Not connected right now. It cannot control the wallbox.", drops: (n, x) => `The connection was missing ${n} times ${x}, each time for more than 5 minutes.`, loadOk: "Nothing unusual", apOn: "Open. Once the wallbox is set up you no longer need it. A restart of the wallbox switches it on again.", apAuto: "Open. Home Assistant switches it off once the wallbox has been reachable through your home network for 5 minutes.", apOff: "Switched off" },
     restart: "Automatic restart", restartOn: "Switched on", restartOff: "Switched off", restartChanged: "Paused: the charging power is now linked to another sensor. Confirm it again.", restartFlags: { on: ["Restart automatically", "When the energy manager has not been connected for 30 minutes. At most once a day, and not again until it was connected in between."], own: ["Separate power meter", n => `“${n}” is measured by a separate meter, not by the wallbox. Without one it is not certain whether a car is charging. If in doubt, leave this off.`] },
+    restartCloud: "The linked charging power comes from the Elli cloud, and so from the wallbox itself. If the wallbox is not connected, this value is missing, too, and nobody knows for certain whether a car is charging. The automatic restart therefore needs a separate power meter.",
     restartFoot: "The wallbox never restarts while a car is charging or plugged in, or when that is unclear. After the restart its setup hotspot is open again.", restartNeeds: "Link the charging power of a separate power meter first. Without it, it is not certain whether a car is charging.", diaryAuto: "Automatic restart",
     diary: "Wallbox diary", diaryNone: "Nothing has happened yet. Outages and changes to the wallbox show up here by themselves.", diaryFail: "The diary could not be loaded.", diaryDays: "Last 30 days", diarySince: d => `Since ${d}`, diaryOut: n => n === 1 ? "Outage" : "Outages", diaryDown: "Not reachable", diaryMore: n => `Show ${n} older`, diaryLess: "Show less", diaryNow: "ongoing", diaryFrom: c => `Since ${c}`, diaryOff: "off", diaryAmps: "Per phase",
     diaryKinds: { offline: "Not reachable", hems: "Energy manager not connected", firmware: "Firmware changed", wifi: "Wi-Fi changed", wifi_ip: "New IP address on Wi-Fi", lan_ip: "New IP address on LAN", lan: ["LAN switched on", "LAN switched off"], dip: "DIP switches changed", authorization: ["Card authorization switched on", "Card authorization switched off"], eebus: ["Energy manager paired", "Energy manager unpaired"], reboot: "Restart from Home Assistant", hotspot: ["Setup hotspot open again", "Setup hotspot switched off"] }, diaryClosed: "Setup hotspot switched off automatically",
@@ -184,17 +194,19 @@ const RANGES = { h6: 6, h24: 24, d7: 168 };
 const PHASES = ["ct_l1", "ct_l2", "ct_l3"];
 const CHARGING_W = 50, FLOW_A = 1;  // below that a charger only idles, and a phase is not used
 const IP_FIELDS = ["ip_address", "subnet_mask", "gateway", "dns_server"];
-// What can be linked: which domains and units it may have (as in const.py; no units: it must not have one), and what EVCC's integration calls it.
-const amps = n => ({ dom: ["sensor"], units: ["A"], evcc: [`chargecurrents_${n}`] }), kwh = (...evcc) => ({ dom: ["sensor"], units: ["Wh", "kWh", "MWh"], evcc });
+// What can be linked: which domains and units it may have (as in const.py; no units: it must not have one), and what the integrations of EVCC and
+// of the Elli cloud (TommyMann1234/ha-elli-cloud) call it.
+const amps = n => ({ dom: ["sensor"], units: ["A"], evcc: [`chargecurrents_${n}`] }), kwh = (elli, ...evcc) => ({ dom: ["sensor"], units: ["Wh", "kWh", "MWh"], evcc, elli: [elli] });
 const KINDS = {
-  charge_power: { dom: ["sensor"], units: ["W", "kW", "MW"], evcc: ["chargepower"] }, vehicle_soc: { dom: ["sensor"], units: ["%"], evcc: ["vehiclesoc"] },
-  session_energy: kwh("sessionenergy", "chargedenergy"), total_energy: kwh("chargetotalimport"),
+  charge_power: { dom: ["sensor"], units: ["W", "kW", "MW"], evcc: ["chargepower"], elli: ["charge_power"] }, vehicle_soc: { dom: ["sensor"], units: ["%"], evcc: ["vehiclesoc"] },
+  session_energy: kwh("session_energy", "sessionenergy", "chargedenergy"), total_energy: kwh("total_energy", "chargetotalimport"),
   charge_current: { dom: ["sensor"], units: ["A"], evcc: ["chargecurrent"] }, current_l1: amps(0), current_l2: amps(1), current_l3: amps(2),
   active_phases: { dom: ["sensor"], units: [], evcc: ["phasesactive", "phasesenabled"] },
-  vehicle: { dom: ["select", "input_select", "sensor"], units: [], evcc: ["vehiclename"] }, vehicle_connected: { dom: ["binary_sensor"], units: [], evcc: ["connected"] },
+  vehicle: { dom: ["select", "input_select", "sensor"], units: [], evcc: ["vehiclename"] }, vehicle_connected: { dom: ["binary_sensor"], units: [], evcc: ["connected"], elli: ["vehicle_connected"] },
   charge_mode: { dom: ["select", "input_select"], units: [], evcc: ["mode", "mode_alt"] },
 };
-const LINKS = Object.keys(KINDS), CURRENTS = ["current_l1", "current_l2", "current_l3"], EVCC = "evcc_intg", EVCC_TOTAL = "chargetotalimport";
+const LINKS = Object.keys(KINDS), CURRENTS = ["current_l1", "current_l2", "current_l3"], EVCC = "evcc_intg", ELLI = "elli_cloud";
+const SOURCES = [EVCC, ELLI], gives = (source, k) => (source === EVCC ? KINDS[k].evcc : KINDS[k].elli) || [];
 const GROUPS = { charge: ["charge_power", "vehicle_soc", "session_energy", "total_energy"], current: ["charge_current", ...CURRENTS, "active_phases"], car: ["vehicle", "vehicle_connected", "charge_mode"] };
 const PLUGS = [undefined, null, "plug", "connectivity", "occupancy", "presence"];
 const SESSION_MAX = 300;  // kWh; no car takes that much at once, so it is a counter of everything ever charged
@@ -507,18 +519,18 @@ class OpenWallboxPanel extends HTMLElement {
     const unit = s.attributes.unit_of_measurement, v = parseFloat(s.state);
     return (!unit || KINDS[key].units.includes(unit)) && !(key === "vehicle_soc" && (v < 0 || v > 100)) && !(key === "active_phases" && ![0, 1, 2, 3].includes(v) && !Number.isNaN(v));
   }
-  // whether to offer it in the form; where a unit cannot tell, only what looks right, and of EVCC's many only the one meant
+  // whether to offer it in the form; where a unit cannot tell, only what looks right, and of a source's many only the one meant
   _offers(key, id) {
-    const s = this._hass.states[id], a = s.attributes, r = (this._hass.entities || {})[id] || {}, { dom, units, evcc } = KINDS[key], kind = id.split(".")[0];
+    const s = this._hass.states[id], a = s.attributes, r = (this._hass.entities || {})[id] || {}, { dom, units } = KINDS[key], kind = id.split(".")[0];
     if (!dom.includes(kind) || !(this._fits(key, s) || DEAD.has(s.state))) return false;
     if (units.length) return units.includes(a.unit_of_measurement);
-    if (r.platform === EVCC) return evcc.includes(r.translation_key);
+    if (SOURCES.includes(r.platform)) return gives(r.platform, key).includes(r.translation_key);
     return key === "active_phases" ? /^[0-3](\.0+)?$/.test(s.state) : key === "vehicle_connected" ? PLUGS.includes(a.device_class) : kind !== "sensor" || (!a.device_class && !a.unit_of_measurement && !DEAD.has(s.state) && Number.isNaN(parseFloat(s.state)));
   }
   // counts everything ever charged instead of one session
   _counter(id) {
     const s = this._hass.states[id], e = (this._hass.entities || {})[id], v = s ? parseFloat(s.state) * ({ Wh: 0.001, MWh: 1000 }[s.attributes.unit_of_measurement] || 1) : NaN;
-    return (!!e && e.platform === EVCC && e.translation_key === EVCC_TOTAL) || v > SESSION_MAX;
+    return (!!e && SOURCES.includes(e.platform) && gives(e.platform, "total_energy").includes(e.translation_key)) || v > SESSION_MAX;
   }
   _text(s) { return !s || DEAD.has(s.state) ? "–" : this._hass.formatEntityState ? this._hass.formatEntityState(s) : s.state; }
   _energy(s) { const v = parseFloat(s.state) * ({ Wh: 0.001, MWh: 1000 }[s.attributes.unit_of_measurement] || 1); return `${this.num(v, v >= 100 ? 0 : 1)} kWh`; }
@@ -630,7 +642,7 @@ class OpenWallboxPanel extends HTMLElement {
   // The sensors to choose from are read once: a house may have hundreds, and the page is drawn again with every change.
   _values(box) {
     const e = this._edit, h = this._hass, reg = h.entities || {}, name = id => h.states[id].attributes.friendly_name || id;
-    const evcc = id => (reg[id] || {}).platform === EVCC, own = id => (reg[id] || {}).platform === DOMAIN;
+    const from = id => { const p = (reg[id] || {}).platform; return SOURCES.includes(p) ? p : ""; }, own = id => (reg[id] || {}).platform === DOMAIN;
     const all = Object.keys(h.states).filter(id => /^(sensor|binary_sensor|select|input_select)\./.test(id) && !own(id)), seen = {};
     e.lists = {};
     for (const k of LINKS) {
@@ -639,17 +651,18 @@ class OpenWallboxPanel extends HTMLElement {
       const label = id => h.states[id] ? name(id) : id; for (const id of fit) seen[label(id)] = (seen[label(id)] || new Set()).add(id);
       fit.sort((a, b) => label(a).localeCompare(label(b), h.language, { numeric: true }));
       const option = id => `<option value="${esc(id)}">${esc(label(id))}${seen[label(id)].size > 1 ? ` (${esc(id)})` : ""}</option>`, group = (title, ids) => ids.length ? `<optgroup label="${esc(title)}">${ids.map(option).join("")}</optgroup>` : "";
-      e.lists[k] = `<option value="">${this.t.nothing}</option>${group(this.t.evccSensors, fit.filter(evcc))}${group(this.t.otherSensors, fit.filter(id => !evcc(id)))}`;
+      e.lists[k] = `<option value="">${this.t.nothing}</option>${SOURCES.map(s => group(this.t.sources[s].list, fit.filter(id => from(id) === s))).join("")}${group(this.t.otherSensors, fit.filter(id => !from(id)))}`;
     }
-    const points = {};  // a charging point of EVCC is a device with these sensors
-    for (const id of all) { const r = reg[id]; if (evcc(id) && r.device_id) for (const k of LINKS) { const rank = KINDS[k].evcc.indexOf(r.translation_key); if (rank < 0 || !this._fits(k, h.states[id])) continue; const p = points[r.device_id] = points[r.device_id] || { rank: {} }; if (!(p.rank[k] <= rank)) { p[k] = id; p.rank[k] = rank; } } }
-    e.points = Object.entries(points).filter(([, p]) => p.charge_power).map(([dev, p]) => { const d = (h.devices || {})[dev] || {}; return { dev, name: d.name_by_user || d.name || "EVCC", ...Object.fromEntries(LINKS.map(k => [k, p[k] || ""])) }; }).sort((a, b) => a.name.localeCompare(b.name, h.language, { numeric: true }));
+    const points = {};  // a charging point of EVCC, or a wallbox in the Elli cloud, is a device with these sensors
+    for (const id of all) { const r = reg[id]; if (from(id) && r.device_id) for (const k of LINKS) { const rank = gives(from(id), k).indexOf(r.translation_key); if (rank < 0 || !this._fits(k, h.states[id])) continue; const p = points[r.device_id] = points[r.device_id] || { src: from(id), rank: {} }; if (!(p.rank[k] <= rank)) { p[k] = id; p.rank[k] = rank; } } }
+    e.points = Object.entries(points).filter(([, p]) => p.charge_power).map(([dev, p]) => { const d = (h.devices || {})[dev] || {}; return { dev, src: p.src, name: d.name_by_user || d.name || (p.src === EVCC ? "EVCC" : "Elli"), ...Object.fromEntries(LINKS.map(k => [k, p[k] || ""])) }; }).sort((a, b) => SOURCES.indexOf(a.src) - SOURCES.indexOf(b.src) || a.name.localeCompare(b.name, h.language, { numeric: true }));
     e.sel = Object.fromEntries(LINKS.map(k => [k, box.misfit.includes(k) ? "" : box.links[k] || ""])); e.wrong = box.misfit; e.old = box.links;
     // Which charging point it is: the only one, or the only one that has the name of the wallbox. It is saved only by a tap.
+    // The Elli cloud is only suggested without EVCC, which knows more and does not need the internet.
     const low = x => x.toLowerCase(), others = this._boxes().filter(b => b.id !== box.id);
     for (const p of e.points) p.taken = (others.find(b => b.links.charge_power === p.charge_power) || {}).name;
-    const named = e.points.filter(p => !p.taken && low(p.name).includes(low(box.name)));
-    const sure = e.points.length === 1 && this._boxes().length === 1 ? e.points[0] : named.length === 1 ? named[0] : null;
+    const some = e.points.filter(p => p.src === e.points[0].src), named = some.filter(p => !p.taken && low(p.name).includes(low(box.name)));
+    const sure = some.length === 1 && this._boxes().length === 1 ? some[0] : named.length === 1 ? named[0] : null;
     if (!box.linked && sure) this._take(sure);
     e.linked = box.linked; e.free = !e.points.length || (box.linked && !this._point());  // each value on its own, instead of what the charging point has
     e.open = new Set(e.points.length ? ["charge"] : ["charge", "current"]);
@@ -682,12 +695,12 @@ class OpenWallboxPanel extends HTMLElement {
     } catch (err) { e.fail = this._why(err); }
     e.busy = ""; this._render();
   }
-  // Whether EVCC has this value now. One just enabled has no state yet, and while EVCC is not reachable nothing is missing.
+  // Whether the source has this value now. One just enabled has no state yet, and while the source is not reachable nothing is missing.
   _live(p, k) { const st = id => (this._hass.states[id] || {}).state; return !!p[k] && (!DEAD.has(st(p[k])) || DEAD.has(st(p.charge_power))); }
   // the charging point the choice comes from: its power, and no value left out that it has
   _point() { const { sel, points } = this._edit; return points.find(p => p.charge_power === sel.charge_power && LINKS.every(k => sel[k] || !this._live(p, k))); }
   _take(point) {  // a sensor of your own stays where the charging point has nothing
-    const e = this._edit, own = id => id && ((this._hass.entities || {})[id] || {}).platform !== EVCC;
+    const e = this._edit, own = id => id && !SOURCES.includes(((this._hass.entities || {})[id] || {}).platform);
     for (const k of LINKS) if (!own(e.sel[k]) || this._live(point, k)) e.sel[k] = point[k];
     e.wrong = []; e.errors = {}; e.waits = false; e.free = false; e.sure = false; if (e.open) e.open.delete("rest");
   }
@@ -1149,6 +1162,7 @@ class OpenWallboxPanel extends HTMLElement {
     const t = this.t, i = e.info, dis = e.busy ? "disabled" : "", id = b.links.charge_power, s = this._hass.states[id], name = (s && s.attributes.friendly_name) || id;
     const flag = (k, text) => `<div class="flag" data-key="${k}"><span><b id="f-${k}">${t.restartFlags[k][0]}</b><small>${text}</small></span><button class="sw" role="switch" data-flag="${k}" aria-checked="${i[k]}" aria-labelledby="f-${k}" ${dis}><i></i></button></div>`;
     const end = x => `<div class="acts" data-key="acts"><button class="btn" data-do="close" ${dis}>${t.cancel}</button>${x}</div>`;
+    if (((this._hass.entities || {})[id] || {}).platform === ELLI && !i.on) return `<p data-key="cloud">${t.restartCloud}</p>${end("")}`;
     if (!id && !i.on) return `<p data-key="needs">${t.restartNeeds}</p>${end(`<button class="btn go" data-set="values" data-go>${t.valuesDo}</button>`)}`;
     return `${flag("on", t.restartFlags.on[1])}${i.on ? flag("own", t.restartFlags.own[1](esc(name))) : ""}<p class="hint" data-key="foot">${t.restartFoot}</p>
       ${e.fail ? `<p class="bad" role="alert" data-key="fail">${esc(e.fail)}</p>` : ""}${end(`<button class="btn go" data-do="restart" ${dis || (i.on && !i.own ? "disabled" : "")}>${t.save}</button>`)}`;
@@ -1248,9 +1262,10 @@ class OpenWallboxPanel extends HTMLElement {
         return `<section class="kinds" data-key="g-${g}"><button class="fold" data-group="${g}" aria-expanded="${open}"><span><b>${t.groups[g]}</b><small>${t.linkedOf(keys.filter(k => e.sel[k]).length, keys.length)}</small></span>${I.more}</button>${open ? keys.map(field).join("") : ""}</section>`; }).join("");
     // What the charging point has is only shown; the rest can be chosen.
     const fixed = () => { const rest = LINKS.filter(k => e.sel[k] !== point[k] || !this._live(point, k)), open = e.open.has("rest");
-      return `<section class="kinds" data-key="fixed"><span class="label">${esc(t.evccFrom(point.name))}</span><div>${LINKS.filter(k => !rest.includes(k)).map(k => `<div class="line" data-key="${k}"><span>${label[k]}</span><span><b class="num">${esc(this._value(k, e.sel[k]))}</b></span></div>`).join("")}</div></section>
-        ${rest.length ? `<section class="kinds" data-key="rest"><button class="fold" data-group="rest" aria-expanded="${open}"><span><b>${t.evccNot}</b><small>${rest.map(k => label[k]).join(", ")}</small></span>${I.more}</button>${open ? `<p>${t.evccNotText}</p>${rest.map(field).join("")}` : ""}</section>` : ""}`; };
-    return `${e.points.length ? `<div class="f" data-key="points"><span>${t.evcc}</span><div class="picks">${e.points.map(p => `<button class="pick" data-key="${esc(p.dev)}" data-point="${esc(p.dev)}" aria-pressed="${p === point}" ${e.busy ? "disabled" : ""}><b>${esc(p.name)}</b><small class="num">${t.evccNow} ${esc(now(p.charge_power))}${p.taken ? `, ${esc(t.taken(p.taken))}` : ""}</small></button>`).join("")}</div></div>` : ""}
+      return `<section class="kinds" data-key="fixed"><span class="label">${esc(t.sources[point.src].from(point.name))}</span><div>${LINKS.filter(k => !rest.includes(k)).map(k => `<div class="line" data-key="${k}"><span>${label[k]}</span><span><b class="num">${esc(this._value(k, e.sel[k]))}</b></span></div>`).join("")}</div></section>
+        ${rest.length ? `<section class="kinds" data-key="rest"><button class="fold" data-group="rest" aria-expanded="${open}"><span><b>${t.sources[point.src].not}</b><small>${rest.map(k => label[k]).join(", ")}</small></span>${I.more}</button>${open ? `<p>${t.sources[point.src].notText}</p>${rest.map(field).join("")}` : ""}</section>` : ""}`; };
+    const picks = src => { const list = e.points.filter(p => p.src === src), s = t.sources[src]; return list.length ? `<div class="f" data-key="points-${src}"><span>${s.take}</span><div class="picks">${list.map(p => `<button class="pick" data-key="${esc(p.dev)}" data-point="${esc(p.dev)}" aria-pressed="${p === point}" ${e.busy ? "disabled" : ""}><b>${esc(p.name)}</b><small class="num">${t.evccNow} ${esc(now(p.charge_power))}${p.taken ? `, ${esc(t.taken(p.taken))}` : ""}</small></button>`).join("")}</div>${s.hint ? `<small>${s.hint}</small>` : ""}</div>` : ""; };
+    return `${SOURCES.map(picks).join("")}
       ${off}${e.free ? all() : point ? fixed() : ""}
       ${e.sure ? `<div class="ask" data-key="ask" role="alert">${I.alert}<p>${t.unlinkAsk}</p></div>` : ""}
       <p class="bad" data-key="fail" role="alert" ${e.fail ? "" : "hidden"}>${esc(e.fail || "")}</p>
