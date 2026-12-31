@@ -64,6 +64,9 @@ Integrationen, zum Beispiel aus [EVCC](https://github.com/marq24/ha-evcc). Als A
   OpenWallbox stehen. Die Entitäts-IDs ändern sich nicht.
 - **Ein Ladepunkt je Wallbox:** Sind zwei Wallboxen mit demselben verknüpft, weist die Seite darauf hin.
 - **Ohne EVCC:** Wähle jeden Wert einzeln. Zur Auswahl steht nur, was zum Wert passt, zum Beispiel für L1, L2 und L3 Sensoren in A.
+- **Ohne EVCC, über die Elli-Cloud:** Die Integration [ha-elli-cloud](https://github.com/TommyMann1234/ha-elli-cloud) liefert Ladeleistung, geladene
+  Energie und ob ein Auto angeschlossen ist. Sie ist ein inoffizielles Projekt eines anderen Entwicklers, braucht Internet und ein Elli-Konto und ist
+  von uns nicht getestet. OpenWallbox selbst bleibt rein lokal.
 - **Verknüpfung lösen** entfernt alle Ladewerte dieser Wallbox auf einmal. An EVCC und den Sensoren ändert sich nichts.
 
 | Bereich | Werte |
@@ -77,6 +80,7 @@ EVCC Ströme je Phase kennt, hängt vom Zähler am Ladepunkt ab.
 
 ## Voraussetzungen
 
+- Elli / VW ID. Charger Connect (Gen 1). Ein Nutzer berichtet, dass OpenWallbox auch mit dem Elli Charger Pro (Gen 1) läuft
 - Home Assistant 2024.12 oder neuer (das Icon der Integration erscheint ab 2026.3)
 - IP-Adresse der Wallbox
 - Konfigurationspasswort vom Aufkleber
@@ -288,11 +292,13 @@ EVBox G5). It talks to the wallbox's own API on your network. No flashing, no ro
 - **Repairs:** Home Assistant shows under Settings → System → Repairs when the wallbox or its paired energy manager has not been connected for over an hour, or
   when the DIP switches are invalid. The message disappears once the problem is solved. Without the energy manager, you can restart the wallbox right from the message.
 - **Sensor “Reachable”:** shows whether the wallbox answers, for dashboards, history and conditions. It turns off after about 2 minutes without an answer.
+- **Charging values without EVCC:** [ha-elli-cloud](https://github.com/TommyMann1234/ha-elli-cloud) provides charging power and energy to link. It is an unofficial
+  third-party integration that needs the Elli cloud and an Elli account, and we have not tested it. OpenWallbox itself stays purely local.
 - **Names from EVCC:** a wallbox linked to a charging point in EVCC takes over its name.
 - **Wallbox password:** can be changed on the page. Home Assistant takes the new one over right away.
 - **New IP address or password:** Settings → Devices & services → OpenWallbox → ⋮ → **Reconfigure**. Entities,
   history and linked sensors are kept.
-- **You need:** Home Assistant 2024.12 or newer, the wallbox's IP address and the configuration
+- **You need:** an Elli / VW ID. Charger Connect (Gen 1; a user reports that the Elli Charger Pro Gen 1 works, too), Home Assistant 2024.12 or newer, the wallbox's IP address and the configuration
   password from the sticker.
 - **Install:** search for **OpenWallbox** in HACS, download it and restart Home Assistant. Then go to Settings → Devices &
   services → **Add integration** → **OpenWallbox**. If HACS does not find it, add `https://github.com/Olf1337/openwallbox` as a
