@@ -37,6 +37,7 @@ Exploit.
 - **Verbindungen einrichten:** direkt auf der Seite „Wallbox“ WLAN und LAN einstellen, auch mit fester IP-Adresse, Mobilfunk
   ein- und ausschalten, den Einrichtungs-Hotspot abschalten und einen Energiemanager wie EVCC per EEBUS koppeln
 - **Ladeprotokoll:** jeder Ladevorgang mit Datum, Dauer, kWh und Fahrzeug, dazu Monatssummen und auf Wunsch die Kosten
+- **Ladebericht:** die Ladevorgänge eines Monats zum Drucken, auch als PDF, oder als CSV-Datei für die Tabellenkalkulation
 - **Wallbox-Tagebuch:** wann die Wallbox nicht erreichbar war und was sich an ihr geändert hat, zum Beispiel Firmware, IP-Adresse oder DIP-Schalter. Geht auch ohne EVCC
 - **Wallbox-Check:** eine Ampel für bekannte Schwachstellen wie Ausfälle, WLAN-Abbrüche oder wechselnde IP-Adressen, mit kurzer Erklärung. Geht auch ohne EVCC
 - **Automatischer Neustart:** auf Wunsch, wenn der Energiemanager 30 Minuten lang nicht verbunden ist
@@ -157,6 +158,11 @@ oder Messspulen und Energiemanager gleichzeitig eingerichtet sind. Die Schalter 
 und „Fahrzeug angeschlossen“, zum Beispiel aus EVCC. Es beginnt mit der Installation, ältere Ladevorgänge fehlen. Mit „Fahrzeug angeschlossen“
 zählt ein Ladevorgang bis zum Abstecken, sonst endet er nach 10 Minuten ohne Laden. Den Strompreis trägst du unter **Einstellungen** →
 **Strompreis** ein. Löschst du die Wallbox aus Home Assistant, wird auch ihr Protokoll gelöscht.
+
+**Ladebericht:** Wähle im Ladeprotokoll den Monat und dann **Bericht drucken** oder **Als CSV-Datei speichern**. Für eine PDF-Datei wählst du im
+Druckfenster „Als PDF sichern“. Am zuverlässigsten geht beides im Browser am Computer, in der Home-Assistant-App ist es nicht getestet. Ein
+laufender Ladevorgang ist nicht enthalten. Der Bericht ist kein eichrechtlicher Nachweis. Frag vor einer Abrechnung nach, ob er genügt,
+zum Beispiel beim Arbeitgeber.
 
 **Wallbox-Tagebuch:** Seite „Wallbox“ → **Verlauf**. Es braucht keine verknüpften Sensoren und fragt die Wallbox nichts zusätzlich. Oben stehen
 Zahl und Dauer der Ausfälle in den letzten 30 Tagen, darunter Ausfälle ab etwa 2 Minuten, Neustarts über Home Assistant und Änderungen an Firmware,
@@ -280,6 +286,8 @@ EVBox G5). It talks to the wallbox's own API on your network. No flashing, no ro
 - **Charging log and notifications:** the page records every charging session (date, duration, kWh, vehicle, monthly sums, optional costs) from
   the linked sensors, and can notify you when charging has finished, the wallbox is not reachable, its DIP switches are invalid
   or its energy manager is not connected.
+- **Charging report:** print the sessions of a month (or save them as PDF), or save them as a CSV file, from the charging log. It works most
+  reliably in a browser on a computer and is no proof under calibration law.
 - **Wallbox diary:** the page “Wallbox” → **History** also shows when the wallbox was not reachable and what changed on it (firmware, Wi-Fi, LAN,
   IP address, DIP switches, card authorization, energy manager). It needs no linked sensors and starts with the installation.
 - **Wallbox check:** the page “Wallbox” → **Settings** shows known weak points at a glance, such as outages, Wi-Fi interruptions or a changing IP address.

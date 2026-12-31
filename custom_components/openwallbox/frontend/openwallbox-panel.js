@@ -87,6 +87,7 @@ const TEXT = {
     diary: "Wallbox-Tagebuch", diaryNone: "Noch nichts passiert. Ausfälle und Änderungen an der Wallbox erscheinen hier von selbst.", diaryFail: "Das Tagebuch konnte nicht geladen werden.", diaryDays: "Letzte 30 Tage", diarySince: d => `Seit ${d}`, diaryOut: n => n === 1 ? "Ausfall" : "Ausfälle", diaryDown: "Nicht erreichbar", diaryMore: n => `${n} ältere anzeigen`, diaryLess: "Weniger anzeigen", diaryNow: "dauert an", diaryFrom: c => `Seit ${c}`, diaryOff: "aus", diaryAmps: "Je Phase",
     diaryKinds: { offline: "Nicht erreichbar", hems: "Energiemanager nicht verbunden", firmware: "Firmware geändert", wifi: "WLAN geändert", wifi_ip: "Neue IP-Adresse im WLAN", lan_ip: "Neue IP-Adresse im LAN", lan: ["LAN eingeschaltet", "LAN ausgeschaltet"], dip: "DIP-Schalter umgestellt", authorization: ["Kartenfreigabe eingeschaltet", "Kartenfreigabe ausgeschaltet"], eebus: ["Energiemanager gekoppelt", "Kopplung mit Energiemanager aufgehoben"], reboot: "Neustart über Home Assistant", hotspot: ["Einrichtungs-Hotspot wieder offen", "Einrichtungs-Hotspot abgeschaltet"] }, diaryClosed: "Einrichtungs-Hotspot automatisch abgeschaltet",
     logLast: "Letzte Ladevorgänge", logAll: "Alle anzeigen", log: "Ladeprotokoll", logNone: "Noch kein Ladevorgang aufgezeichnet. Neue Ladevorgänge erscheinen hier von selbst.", logLink: "Für das Ladeprotokoll braucht OpenWallbox die Ladeleistung, zum Beispiel aus EVCC.", logMonth: "Monat", logSum: "Geladen", logCount: "Ladevorgänge", logCost: "Kosten", logNow: c => `Läuft seit ${c}`, logFail: "Das Ladeprotokoll konnte nicht geladen werden.", logDelete: "Löschen", logSure: "Wirklich?", logDeleteOf: d => `Ladevorgang vom ${d} löschen`, minutes: (h, m) => h ? `${h} h ${m} min` : `${m} min`, days: n => `${n} Tage`, logPartly: n => n === 1 ? "Ein Ladevorgang hat keinen Preis und fehlt in den Kosten." : `${n} Ladevorgänge haben keinen Preis und fehlen in den Kosten.`,
+    report: "Ladebericht", reportOne: "Ladevorgang", reportPrint: "Bericht drucken", reportCsv: "Als CSV-Datei speichern", reportMade: d => `Erstellt am ${d}`, reportNote: "Die Werte stammen aus den in Home Assistant verknüpften Sensoren. Der Bericht ist kein eichrechtlicher Nachweis.", reportOpen: "Ein laufender Ladevorgang ist nicht enthalten.", reportCols: { box: "Wallbox", start: "Beginn", end: "Ende", time: "Dauer", minutes: "Dauer (min)", vehicle: "Fahrzeug", kwh: "Energie (kWh)", price: "Preis je kWh", cost: "Kosten", sum: "Summe" },
     price: "Strompreis", priceChange: "Strompreis ändern", priceNone: "Nicht angegeben", priceLabel: c => `Preis je kWh in ${c}`, priceHint: "Zum Beispiel 0,32. Gilt ab jetzt und für bisherige Ladevorgänge ohne Preis. Leer lassen, um keine Kosten zu zeigen.",
     skiDevice: "Kennung (SKI) des Energiemanagers", skiOwn: "Kennung (SKI) dieser Wallbox", eebusLoad: "Kopplung wird abgefragt …", eebusUp: "Gekoppelt und verbunden", eebusDown: "Gekoppelt, gerade nicht verbunden", hemsUp: "verbunden", hemsDown: "nicht verbunden",
     unpair: "Kopplung aufheben", unpairAsk: n => `„${n}“ kann diese Wallbox dann nicht mehr steuern, zum Beispiel für das Laden mit Solarstrom, und bekommt keine Werte mehr von ihr. Um ihn wieder zu nutzen, musst du beide neu koppeln.`, unpaired: "Die Kopplung ist aufgehoben.",
@@ -178,6 +179,7 @@ const TEXT = {
     diary: "Wallbox diary", diaryNone: "Nothing has happened yet. Outages and changes to the wallbox show up here by themselves.", diaryFail: "The diary could not be loaded.", diaryDays: "Last 30 days", diarySince: d => `Since ${d}`, diaryOut: n => n === 1 ? "Outage" : "Outages", diaryDown: "Not reachable", diaryMore: n => `Show ${n} older`, diaryLess: "Show less", diaryNow: "ongoing", diaryFrom: c => `Since ${c}`, diaryOff: "off", diaryAmps: "Per phase",
     diaryKinds: { offline: "Not reachable", hems: "Energy manager not connected", firmware: "Firmware changed", wifi: "Wi-Fi changed", wifi_ip: "New IP address on Wi-Fi", lan_ip: "New IP address on LAN", lan: ["LAN switched on", "LAN switched off"], dip: "DIP switches changed", authorization: ["Card authorization switched on", "Card authorization switched off"], eebus: ["Energy manager paired", "Energy manager unpaired"], reboot: "Restart from Home Assistant", hotspot: ["Setup hotspot open again", "Setup hotspot switched off"] }, diaryClosed: "Setup hotspot switched off automatically",
     logLast: "Latest sessions", logAll: "Show all", log: "Charging log", logNone: "No charging session recorded yet. New ones show up here by themselves.", logLink: "For the charging log OpenWallbox needs the charging power, for example from EVCC.", logMonth: "Month", logSum: "Charged", logCount: "Sessions", logCost: "Costs", logNow: c => `In progress since ${c}`, logFail: "The charging log could not be loaded.", logDelete: "Delete", logSure: "Really?", logDeleteOf: d => `Delete the session of ${d}`, minutes: (h, m) => h ? `${h} h ${m} min` : `${m} min`, days: n => `${n} days`, logPartly: n => n === 1 ? "One session has no price and is missing in the costs." : `${n} sessions have no price and are missing in the costs.`,
+    report: "Charging report", reportOne: "session", reportPrint: "Print report", reportCsv: "Save as CSV file", reportMade: d => `Created on ${d}`, reportNote: "The values come from the sensors linked in Home Assistant. This report is no proof under calibration law.", reportOpen: "A session in progress is not included.", reportCols: { box: "Wallbox", start: "Start", end: "End", time: "Duration", minutes: "Duration (min)", vehicle: "Vehicle", kwh: "Energy (kWh)", price: "Price per kWh", cost: "Cost", sum: "Total" },
     price: "Electricity price", priceChange: "Change the electricity price", priceNone: "Not set", priceLabel: c => `Price per kWh in ${c}`, priceHint: "For example 0.32. Applies from now on and to past sessions without a price. Leave it empty to show no costs.",
     skiDevice: "ID (SKI) of the energy manager", skiOwn: "ID (SKI) of this wallbox", eebusLoad: "Reading the pairing …", eebusUp: "Paired and connected", eebusDown: "Paired, not connected at the moment", hemsUp: "connected", hemsDown: "not connected",
     unpair: "Remove pairing", unpairAsk: n => `“${n}” can then no longer control this wallbox, for example for solar charging, and gets no more values from it. To use it again, you have to pair both anew.`, unpaired: "The pairing was removed.",
@@ -371,7 +373,7 @@ button.chip, a.chip { cursor: pointer; min-height: 40px; font-weight: 600; } .ch
 .edit dl { display: grid; gap: 10px; margin: 0; } .edit dt { color: var(--fg-2); } .edit dd { margin: 2px 0 0; font-weight: 600; overflow-wrap: anywhere; user-select: text; } .ski { font: 600 var(--fs-m)/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .flag { display: flex; align-items: center; justify-content: space-between; gap: 16px; } .flag b { display: block; font-weight: 600; } .flag small { font-size: var(--fs-xs); color: var(--fg-3); }
 .sw { flex: none; width: 52px; height: 32px; padding: 4px; border: 0; border-radius: 10px; background: var(--well); box-shadow: var(--pressed); cursor: pointer; } .sw i { display: block; width: 22px; height: 24px; border-radius: 7px; background: var(--cap); box-shadow: var(--lift); transition: transform 180ms ease; } .sw[aria-checked="true"] { background: var(--accent); } .sw[aria-checked="true"] i { transform: translateX(22px); } .sw:disabled { opacity: .5; }
-.log p { margin: 0; color: var(--fg-2); font-size: var(--fs-m); } .log > .link { margin-top: 10px; } .row.bare { min-height: 0; padding: 0; border: 0; box-shadow: none; } .row.bare select { max-width: 100%; } .sums { display: flex; flex-wrap: wrap; gap: 14px 40px; padding: 10px 0 16px; } .sums b { display: block; font: 700 var(--fs-2xl)/1.2 var(--font-display); } .sums span { font-size: var(--fs-s); color: var(--fg-2); }
+.log p { margin: 0; color: var(--fg-2); font-size: var(--fs-m); } .log > .link { margin-top: 10px; } .row.bare { min-height: 0; padding: 0; border: 0; box-shadow: none; } .row.bare select { max-width: 100%; } .sums { display: flex; flex-wrap: wrap; gap: 14px 40px; padding: 10px 0 16px; } .sums b { display: block; font: 700 var(--fs-2xl)/1.2 var(--font-display); } .sums span { font-size: var(--fs-s); color: var(--fg-2); } .reports { display: flex; flex-wrap: wrap; gap: 0 20px; margin: -6px 0 8px; }
 .trips { list-style: none; margin: 0; padding: 0; font-size: var(--fs-m); } .trips li { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 84px 62px; align-items: center; gap: 4px 14px; min-height: 54px; padding: 7px 0; border-top: 1px solid var(--cut-d); box-shadow: inset 0 1px 0 var(--cut-l); } .trips.brief li { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 84px; } .trips li:first-child { border-top: 0; box-shadow: none; } .trips small { display: block; font-size: var(--fs-xs); color: var(--fg-3); } .trips b { font-weight: 600; } .trips .who { overflow-wrap: anywhere; } .trips .much { text-align: right; } .trips .link { min-width: 64px; text-align: right; } .trips .link.sure { color: var(--danger); }
 .diary .trips li { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); } .diary .trips small { overflow-wrap: anywhere; } .diary .trips .bad { color: var(--danger); }
 .hist { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
@@ -465,7 +467,7 @@ class OpenWallboxPanel extends HTMLElement {
     this._size.observe(this);
     this._timer = setInterval(() => { if (this._tab === "history") this._load(true); }, 300000);
   }
-  disconnectedCallback() { this._size.disconnect(); clearInterval(this._timer); clearTimeout(this._sureTimer); }
+  disconnectedCallback() { if (this._sheet) { this._sheet.remove(); this._sheet = null; } this._size.disconnect(); clearInterval(this._timer); clearTimeout(this._sureTimer); }
 
   get t() { return TEXT[(this._hass.language || "en").startsWith("de") ? "de" : "en"]; }
   num(v, d = 1) { return Number(v).toLocaleString(this._hass.language, { minimumFractionDigits: d, maximumFractionDigits: d }); }
@@ -581,7 +583,7 @@ class OpenWallboxPanel extends HTMLElement {
   async _click(e) {
     const a = e.target.closest("a[href^='/']");
     if (a) { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); this._go(a.getAttribute("href")); return; }
-    const b = e.target.closest("[data-tab],[data-box],[data-more],[data-range],[data-color],[data-reboot],[data-diag],[data-conn],[data-menu],[data-set],[data-mode],[data-pick],[data-point],[data-group],[data-option],[data-do],[data-flag],[data-drop],[data-older],[data-reload]"); if (!b) return;
+    const b = e.target.closest("[data-tab],[data-box],[data-more],[data-range],[data-color],[data-reboot],[data-diag],[data-conn],[data-menu],[data-set],[data-mode],[data-pick],[data-point],[data-group],[data-option],[data-do],[data-flag],[data-drop],[data-report],[data-older],[data-reload]"); if (!b) return;
     const d = b.dataset;
     if ("menu" in d) this.dispatchEvent(new CustomEvent("hass-toggle-menu", { bubbles: true, composed: true }));
     else if ("reload" in d) this._reload();
@@ -602,6 +604,7 @@ class OpenWallboxPanel extends HTMLElement {
     else if (d.flag) { const i = this._edit.info; i[d.flag] = !i[d.flag]; this._render(); }
     else if ("older" in d) { this._older = !this._older; this._render(); }
     else if (d.drop) this._drop(+d.drop);
+    else if (d.report) this._report(d.report);
     else if (d.reboot) {  // asks once, inline: a second tap within 4 s does it
       clearTimeout(this._sureTimer);
       if (this._sure !== d.reboot) { this._sure = d.reboot; this._sureTimer = setTimeout(() => { this._sure = null; this._render(); }, 4000); this._render(); return; }
@@ -1052,6 +1055,56 @@ class OpenWallboxPanel extends HTMLElement {
       <div>${all.length ? `<ul class="trips" aria-label="${t.diary}">${list.map(e => `<li data-key="${e.at}${e.kind}"><span><b>${esc(day(e.at))}</b><small class="num">${esc(when(e))}</small></span><span><b class="${e.open ? "bad" : ""}">${say(e)}</b><small class="num">${esc(more(e))}</small></span></li>`).join("")}</ul>` : `<p>${t.diaryNone}</p>`}
       ${all.length > 8 ? `<button class="link" data-older>${this._older ? t.diaryLess : t.diaryMore(all.length - 8)}</button>` : ""}</div></div>`);
   }
+  // Money of the charging log. Each session is rounded, so that the rows add up to the sum.
+  _money(currency) {
+    const f = new Intl.NumberFormat(this._hass.language, { style: "currency", currency: currency || "EUR" }), n = 10 ** f.resolvedOptions().maximumFractionDigits;
+    return { digits: Math.log10(n), say: v => f.format(v), cost: s => Math.round((s.kwh * s.price + Number.EPSILON) * n) / n };
+  }
+  // The finished sessions of the chosen month, for the printed report and the CSV file.
+  _monthly(b) {
+    const l = this._logs[b.id], tz = this._hass.config && this._hass.config.time_zone, ym = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", ...(tz ? { timeZone: tz } : {}) });
+    const of = s => { const p = Object.fromEntries(ym.formatToParts(s.start * 1000).map(x => [x.type, x.value])); return `${p.year}-${p.month}`; };
+    return { month: this._month, currency: l.currency || "EUR", list: l.sessions.filter(s => of(s) === this._month), open: !!l.open && of(l.open) === this._month, zone: tz ? { timeZone: tz } : {} };
+  }
+  _report(kind) {
+    const b = this._box; if (!b || !(this._logs[b.id] || {}).sessions) return;
+    const m = this._monthly(b); if (!m.list.length) return;
+    if (kind === "csv") this._save(`${this.t.report} ${b.name} ${m.month}.csv`.replace(/[\\/:*?"<>|]/g, "-"), this._csv(b, m)); else this._print(this._paper(b, m));
+  }
+  // German spreadsheets expect a semicolon and a decimal comma, others the opposite.
+  _csv(b, { list, currency, zone }) {
+    const c = this.t.reportCols, de = (this._hass.language || "").startsWith("de"), sep = de ? ";" : ",", money = this._money(currency), n = (v, d) => { const x = v.toFixed(d); return de ? x.replace(".", ",") : x; };
+    const text = v => { const x = String(v); return `"${(/^[=+\-@\t\r]/.test(x) ? `'${x}` : x).replace(/"/g, '""')}"`; };  // a name must not run as a formula
+    const at = x => { const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23", ...zone }).formatToParts(x * 1000).map(y => [y.type, y.value])); return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`; };
+    const head = [c.box, c.start, c.end, c.minutes, c.vehicle, c.kwh, `${c.price} (${currency})`, `${c.cost} (${currency})`].map(text);
+    const rows = list.map(s => [text(b.name), at(s.start), at(s.end), Math.max(1, Math.round((s.end - s.start) / 60)), text(s.vehicle || ""), n(s.kwh, 3), s.price === undefined ? "" : n(s.price, 5).replace(/0{1,3}$/, ""), s.price === undefined ? "" : n(money.cost(s), money.digits)]);
+    return `\ufeff${[head, ...rows].map(r => r.join(sep)).join("\r\n")}\r\n`;
+  }
+  _paper(b, { month, list, currency, open, zone }) {
+    const t = this.t, c = t.reportCols, lang = this._hass.language, money = this._money(currency), paid = list.filter(s => s.price !== undefined), none = list.length - paid.length, cars = list.some(s => s.vehicle);
+    const name = new Date(`${month}-15T12:00:00Z`).toLocaleDateString(lang, { month: "long", year: "numeric" }), at = x => new Date(x * 1000).toLocaleString(lang, { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", ...zone });
+    const day = x => new Date(x * 1000).toLocaleDateString(lang, zone), until = s => day(s.start) === day(s.end) ? new Date(s.end * 1000).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit", ...zone }) : at(s.end);
+    const price = s => s.price === undefined ? "–" : new Intl.NumberFormat(lang, { style: "currency", currency, maximumFractionDigits: 5 }).format(s.price), last = s => { const x = Math.max(1, Math.round((s.end - s.start) / 60)); return t.minutes(Math.floor(x / 60), x % 60); };
+    const row = (x, tag) => `<tr>${x.map(([v, num, span]) => `<${tag}${num ? ' class="n"' : ""}${span ? ` colspan="${span}"` : ""}>${esc(v)}</${tag}>`).join("")}</tr>`, cells = (...x) => x.filter(Boolean), kwh = list.reduce((x, s) => x + Math.round(s.kwh * 100), 0) / 100;
+    return `<!doctype html><html lang="${esc(lang)}"><head><meta charset="utf-8"><title>${esc(`${t.report} ${b.name} ${month}`)}</title><style>
+      @page { size: A4; margin: 18mm 15mm; } body { margin: 0; color: #111; background: #fff; font: 10pt/1.4 system-ui, sans-serif; } h1 { margin: 0; font-size: 18pt; } p { margin: 2pt 0 0; } table { width: 100%; margin: 16pt 0; border-collapse: collapse; }
+      th, td { padding: 5pt 6pt; border-bottom: .5pt solid #bbb; text-align: left; vertical-align: top; overflow-wrap: anywhere; } th:first-child, td:first-child { padding-left: 0; } td:nth-child(-n+2) { white-space: nowrap; } .n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; } tr { break-inside: avoid; } thead th { border-bottom: 1pt solid #111; } tbody.sum td { border: 0; border-top: 1pt solid #111; font-weight: 700; } small { color: #555; font-size: 8.5pt; }</style></head><body>
+      <h1>${esc(`${t.report} ${name}`)}</h1><p>${esc(b.name)}</p><p><small>${esc(t.reportMade(new Date().toLocaleDateString(lang, { day: "2-digit", month: "2-digit", year: "numeric", ...zone })))}</small></p>
+      <table><thead>${row(cells([c.start], [c.end], [c.time, 1], cars && [c.vehicle], [c.kwh, 1], paid.length && [c.price, 1], paid.length && [c.cost, 1]), "th")}</thead>
+      <tbody>${list.map(s => row(cells([at(s.start)], [until(s)], [last(s), 1], cars && [s.vehicle || "–"], [this.num(s.kwh, 2), 1], paid.length && [price(s), 1], paid.length && [s.price === undefined ? "–" : money.say(money.cost(s)), 1]), "td")).join("")}</tbody>
+      <tbody class="sum">${row(cells([`${c.sum}: ${list.length} ${list.length === 1 ? t.reportOne : t.logCount}`, 0, cars ? 4 : 3], [this.num(kwh, 2), 1], paid.length && [""], paid.length && [money.say(paid.reduce((x, s) => x + money.cost(s), 0)), 1]), "td")}</tbody></table>
+      ${paid.length && none ? `<p>${esc(t.logPartly(none))}</p>` : ""}${open ? `<p>${esc(t.reportOpen)}</p>` : ""}<p><small>${esc(t.reportNote)}</small></p></body></html>`;
+  }
+  _save(name, text) {
+    const a = document.createElement("a"), url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" })); a.href = url; a.download = name;
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+  // Prints from a hidden frame, so that only the report is on the paper.
+  _print(html) {
+    if (this._sheet) this._sheet.remove();
+    const f = this._sheet = document.createElement("iframe"); f.setAttribute("aria-hidden", "true"); f.tabIndex = -1; f.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden";
+    f.onload = () => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (_) { this._toast(this.t.failed); } }; f.srcdoc = html; document.body.append(f);
+  }
   // The charging sessions of one month with their sum. A session counts to the month it began in.
   _log(b, brief) {  // brief: only the latest ones, below the wallbox
     const t = this.t, h = this._hass, lang = h.language, l = this._logs[b.id], zone = h.config && h.config.time_zone ? { timeZone: h.config.time_zone } : {}, frame = x => `<section class="card log" data-key="log"><div class="c-head"><h2>${brief ? t.logLast : t.log}</h2>${x}</section>`;
@@ -1061,13 +1114,13 @@ class OpenWallboxPanel extends HTMLElement {
     const all = [...l.sessions, ...(l.open ? [{ ...l.open, now: true, ...(l.price === null ? {} : { price: l.price }) }] : [])].reverse(); if (!all.length) return frame(`</div><p>${t.logNone}</p>`);
     const ym = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", ...zone }), of = s => { const p = Object.fromEntries(ym.formatToParts(s.start * 1000).map(x => [x.type, x.value])); return `${p.year}-${p.month}`; };
     const months = [...new Set(all.map(of))]; if (!months.includes(this._month)) this._month = months[0]; const month = brief ? months[0] : this._month;
-    const list = all.filter(s => of(s) === month), done = list.filter(s => !s.now), kwh = list.reduce((x, s) => x + s.kwh, 0), paid = list.filter(s => s.price !== undefined), money = v => new Intl.NumberFormat(lang, { style: "currency", currency: l.currency || "EUR" }).format(v);
+    const list = all.filter(s => of(s) === month), done = list.filter(s => !s.now), kwh = list.reduce((x, s) => x + s.kwh, 0), paid = list.filter(s => s.price !== undefined), money = this._money(l.currency);
     const name = m => new Date(`${m}-15T12:00:00Z`).toLocaleDateString(lang, { month: "long", year: "numeric" }), day = s => new Date(s.start * 1000).toLocaleDateString(lang, { weekday: "short", day: "numeric", month: "numeric", ...zone }), clock = x => new Date(x * 1000).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit", ...zone });
     const last = s => { const m = Math.max(1, Math.round((s.end - s.start) / 60)); return t.minutes(Math.floor(m / 60), m % 60); }, none = done.filter(s => s.price === undefined).length;
     return frame(`${brief ? `<button class="link" data-tab="history">${t.logAll}</button>` : `<label class="row bare"><select data-month aria-label="${t.logMonth}">${months.map(m => `<option value="${m}">${esc(name(m))}</option>`).join("")}</select></label>`}</div>
-      <div class="split"><div>${brief ? `<span class="label">${esc(name(month))}</span>` : ""}<div class="sums ${brief ? "list" : ""}"><div><b class="num">${this.num(kwh, 1)} kWh</b><span>${t.logSum}</span></div><div><b class="num">${list.length}</b><span>${t.logCount}</span></div>${paid.length ? `<div><b class="num">${esc(money(paid.reduce((x, s) => x + s.kwh * s.price, 0)))}</b><span>${t.logCost}</span></div>` : ""}</div>
-      ${paid.length && none ? `<p class="hint">${t.logPartly(none)}</p>` : ""}</div>
-      <ul class="trips ${brief ? "brief" : ""}" ${brief ? "" : 'tabindex="0"'} aria-label="${t.log}">${(brief ? all.slice(0, 3) : list).map(s => `<li data-key="${s.start}"><span><b>${esc(day(s))}</b><small class="num">${s.now ? `${t.logNow(esc(clock(s.start)))}` : `${esc(clock(s.start))}–${esc(clock(s.end))}`}, ${last(s)}</small></span><span class="who">${esc(s.vehicle || "")}${s.soc !== undefined ? `<small class="num">${t.soc} ${this.num(s.soc, 0)} %</small>` : ""}</span><span class="much"><b class="num">${this.num(s.kwh, 1)} kWh</b>${s.price !== undefined ? `<small class="num">${esc(money(s.kwh * s.price))}</small>` : ""}</span>${this._admin() && !brief ? s.now ? "<i></i>" : `<button class="link ${this._sure === `log${s.start}` ? "sure" : ""}" data-drop="${s.start}" aria-label="${esc(t.logDeleteOf(day(s)))}">${this._sure === `log${s.start}` ? t.logSure : t.logDelete}</button>` : ""}</li>`).join("")}</ul></div>`);
+      <div class="split"><div>${brief ? `<span class="label">${esc(name(month))}</span>` : ""}<div class="sums ${brief ? "list" : ""}"><div><b class="num">${this.num(kwh, 1)} kWh</b><span>${t.logSum}</span></div><div><b class="num">${list.length}</b><span>${t.logCount}</span></div>${paid.length ? `<div><b class="num">${esc(money.say(paid.reduce((x, s) => x + money.cost(s), 0)))}</b><span>${t.logCost}</span></div>` : ""}</div>
+      ${paid.length && none ? `<p class="hint">${t.logPartly(none)}</p>` : ""}${!brief && done.length ? `<div class="reports"><button class="link" data-report="print">${t.reportPrint}</button><button class="link" data-report="csv">${t.reportCsv}</button></div>` : ""}</div>
+      <ul class="trips ${brief ? "brief" : ""}" ${brief ? "" : 'tabindex="0"'} aria-label="${t.log}">${(brief ? all.slice(0, 3) : list).map(s => `<li data-key="${s.start}"><span><b>${esc(day(s))}</b><small class="num">${s.now ? `${t.logNow(esc(clock(s.start)))}` : `${esc(clock(s.start))}–${esc(clock(s.end))}`}, ${last(s)}</small></span><span class="who">${esc(s.vehicle || "")}${s.soc !== undefined ? `<small class="num">${t.soc} ${this.num(s.soc, 0)} %</small>` : ""}</span><span class="much"><b class="num">${this.num(s.kwh, 1)} kWh</b>${s.price !== undefined ? `<small class="num">${esc(money.say(money.cost(s)))}</small>` : ""}</span>${this._admin() && !brief ? s.now ? "<i></i>" : `<button class="link ${this._sure === `log${s.start}` ? "sure" : ""}" data-drop="${s.start}" aria-label="${esc(t.logDeleteOf(day(s)))}">${this._sure === `log${s.start}` ? t.logSure : t.logDelete}</button>` : ""}</li>`).join("")}</ul></div>`);
   }
   // the highest value per slot; a value holds until the next one, an unavailable wallbox leaves a gap
   _slots(rows, n) {
