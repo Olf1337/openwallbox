@@ -49,7 +49,7 @@ function wallboxes(hass) {
     b.meters = own ? [1, 2, 3].map(n => b.links[`current_l${n}`] || "") : PHASES.map(k => b.ids[k] || "");
     b.phases = own ? cur : b.meters.map(num); b.measured = own || (!!b.links.ct_coils && b.meters.some(Boolean)); b.max = num(b.ids.max_current_3p) ?? num(b.ids.max_current_1p);
     const s = states[b.links.session_energy], e = (hass.entities || {})[b.links.session_energy], kwh = link(b, "session_energy"), all = link(b, "total_energy"), big = x => ({ Wh: 0.001, MWh: 1000 }[x.attributes.unit_of_measurement] || 1);
-    b.total = kwh !== null && ((!!e && e.platform === "evcc_intg" && e.translation_key === "chargetotalimport") || kwh * big(s) > SESSION_MAX);
+    b.total = kwh !== null && (TOTALS.includes(e && `${e.platform}.${e.translation_key}`) || kwh * big(s) > SESSION_MAX);
     b.energy = kwh !== null ? kwh * big(s) : all !== null ? all * big(states[b.links.total_energy]) : null; b.energyId = kwh !== null ? b.links.session_energy : b.links.total_energy; b.total = b.total || kwh === null;
     return b;
   }).sort((a, b) => a.name.localeCompare(b.name, hass.language, { numeric: true }));
@@ -58,6 +58,7 @@ function wallboxes(hass) {
 // which wallbox a card shows ("auto": the one charging, else the last one shown, else one with linked sensors) and what of it
 const pick = (boxes, id, last) => id !== "auto" ? boxes.find(b => b.id === id)
   : boxes.find(b => b.charging) || boxes.find(b => b.id === last) || boxes.find(b => b.power !== null || b.soc !== null) || boxes[0];
+const TOTALS = ["evcc_intg.chargetotalimport", "elli_cloud.total_energy"];  // count everything ever charged
 const usual = b => b && (b.links.charge_power || b.links.vehicle_soc) ? ["soc", "energy", "max"] : b && b.measured ? ["phases", "max"] : ["max"];  // without linked sensors the phases are the live part, if they are measured
 
 // the colour chosen on the page: kept in the browser, asked from Home Assistant once
