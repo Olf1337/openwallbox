@@ -35,6 +35,8 @@ TICK = timedelta(seconds=30)
 CHARGING_W = 50  # like on the page: below that a charger only idles
 PAUSE = 10 * 60  # seconds without charging until it counts as finished
 OFFLINE = 5 * 60  # seconds, so a restart of the wallbox or of EVCC, or a change of the network, is no alarm
+DROP = 20 * 60  # seconds a meter may show less than before until it counts as started again
+MAX_STEP = 150  # kWh, more at once is no charging but a meter that comes back
 MIN_KWH = 0.05  # less is a plug that was only tried
 KEEP = 5000  # charging sessions
 LOST = 30 * 60  # seconds without the energy manager, and certainly without charging, until an automatic restart
@@ -165,12 +167,20 @@ class BoxWatch:
         if (value := _number(state)) is None:
             return 0.0  # the next value holds what is missing now
         value *= {"Wh": 1e-3, "MWh": 1e3}.get(state.attributes.get("unit_of_measurement"), 1)
-        before, self.data["energy"] = self.data["energy"], {"id": state.entity_id, "kwh": value}
+        before, self.data["energy"] = self.data["energy"], {"id": state.entity_id, "kwh": value}  # and low, since: while it is less
         if not before or before["id"] != state.entity_id:
             return 0.0
-        if value >= before["kwh"]:
-            return value - before["kwh"]
-        return value if key == "session_energy" else 0.0  # starts again at 0 with every session; a meter does not
+        added = value - before["kwh"]
+        if key == "session_energy":
+            return added if added >= 0 else value  # starts again at 0 with every session; a meter does not
+        if added >= 0:
+            return added if added <= MAX_STEP else 0.0
+        # A meter that is made of single sessions may drop until the last one is in it. Only one that stays low has started again.
+        low, since = before.get("low", value), before.get("since", now)
+        if now - since < DROP:
+            self.data["energy"] = {**before, "low": low, "since": since}
+            return 0.0
+        return value - low if 0 <= value - low <= MAX_STEP else 0.0
 
     def _vehicle(self) -> str | None:
         if (state := self._state("vehicle")) is None or state.state.lower() in ("null", "none", ""):

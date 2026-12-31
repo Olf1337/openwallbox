@@ -156,6 +156,51 @@ async def test_the_log_survives_a_restart(hass, house):
     assert session["kwh"] == 4
 
 
+@pytest.fixture
+def metered(house):
+    """5000 kWh on the meter, and 4 kWh charged so far."""
+    async def run():
+        await house.set(p=11, m=5_000_000)
+        await house.begin({"charge_power": "sensor.p", "total_energy": "sensor.m"})
+        await house.set(m=5_004_000)
+        assert house.data["open"]["kwh"] == 4
+    return run
+
+
+@pytest.mark.parametrize("low", [0, 5_000_000])
+async def test_a_meter_that_drops_for_a_while_counts_nothing_twice(house, metered, low):
+    await metered()
+    await house.set(m=low)
+    await house.wait(15)
+    await house.set(m=5_005_000)
+    assert house.data["open"]["kwh"] == 5 and set(house.data["energy"]) == {"id", "kwh"}
+    await house.set(m=low)  # the time starts anew
+    await house.wait(15)
+    await house.set(m=5_006_000)
+    assert house.data["open"]["kwh"] == 6
+
+
+async def test_a_meter_that_starts_again(house, metered):
+    await metered()
+    await house.set(m=0)
+    await house.wait(10)
+    await house.set(m=2_000)
+    await house.wait(11)
+    assert house.data["open"]["kwh"] == 6
+    await house.set(m=3_000)
+    assert house.data["open"]["kwh"] == 7
+
+
+async def test_a_meter_that_comes_back_late(house, metered):
+    await metered()
+    await house.set(m=0)
+    await house.wait(30)
+    await house.set(m=5_005_000)
+    assert house.data["open"]["kwh"] == 4
+    await house.set(m=5_006_000)
+    assert house.data["open"]["kwh"] == 5
+
+
 async def test_nothing_linked(house):
     await house.begin({})
     await house.wait(2)
