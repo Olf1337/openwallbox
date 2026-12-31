@@ -655,15 +655,14 @@ class OpenWallboxPanel extends HTMLElement {
     }
     const points = {};  // a charging point of EVCC, or a wallbox in the Elli cloud, is a device with these sensors
     for (const id of all) { const r = reg[id]; if (from(id) && r.device_id) for (const k of LINKS) { const rank = gives(from(id), k).indexOf(r.translation_key); if (rank < 0 || !this._fits(k, h.states[id])) continue; const p = points[r.device_id] = points[r.device_id] || { src: from(id), rank: {} }; if (!(p.rank[k] <= rank)) { p[k] = id; p.rank[k] = rank; } } }
-    e.points = Object.entries(points).filter(([, p]) => p.charge_power).map(([dev, p]) => { const d = (h.devices || {})[dev] || {}; return { dev, src: p.src, serial: d.serial_number, name: d.name_by_user || d.name || (p.src === EVCC ? "EVCC" : "Elli"), ...Object.fromEntries(LINKS.map(k => [k, p[k] || ""])) }; }).sort((a, b) => SOURCES.indexOf(a.src) - SOURCES.indexOf(b.src) || a.name.localeCompare(b.name, h.language, { numeric: true }));
+    e.points = Object.entries(points).filter(([, p]) => p.charge_power).map(([dev, p]) => { const d = (h.devices || {})[dev] || {}; return { dev, src: p.src, name: d.name_by_user || d.name || (p.src === EVCC ? "EVCC" : "Elli"), ...Object.fromEntries(LINKS.map(k => [k, p[k] || ""])) }; }).sort((a, b) => SOURCES.indexOf(a.src) - SOURCES.indexOf(b.src) || a.name.localeCompare(b.name, h.language, { numeric: true }));
     e.sel = Object.fromEntries(LINKS.map(k => [k, box.misfit.includes(k) ? "" : box.links[k] || ""])); e.wrong = box.misfit; e.old = box.links;
-    // Which charging point it is: the only one, or the only one that has the name or the serial number of the wallbox. It is saved only by a tap.
+    // Which charging point it is: the only one, or the only one that has the name of the wallbox. It is saved only by a tap.
     // The Elli cloud is only suggested without EVCC, which knows more and does not need the internet.
     const low = x => x.toLowerCase(), others = this._boxes().filter(b => b.id !== box.id);
     for (const p of e.points) p.taken = (others.find(b => b.links.charge_power === p.charge_power) || {}).name;
     const some = e.points.filter(p => p.src === e.points[0].src), named = some.filter(p => !p.taken && low(p.name).includes(low(box.name)));
-    const serials = ["commboard_serial", "powerboard_serial"].map(k => box.st(k)).filter(s => s && !DEAD.has(s.state)).map(s => low(s.state)), same_box = some.filter(p => p.src === ELLI && p.serial && serials.includes(low(p.serial)));
-    const sure = same_box.length === 1 ? same_box[0] : some.length === 1 && this._boxes().length === 1 ? some[0] : named.length === 1 ? named[0] : null;
+    const sure = some.length === 1 && this._boxes().length === 1 ? some[0] : named.length === 1 ? named[0] : null;
     if (!box.linked && sure) this._take(sure);
     e.linked = box.linked; e.free = !e.points.length || (box.linked && !this._point());  // each value on its own, instead of what the charging point has
     e.open = new Set(e.points.length ? ["charge"] : ["charge", "current"]);
