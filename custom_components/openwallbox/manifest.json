@@ -18,7 +18,7 @@
   "requirements": [
     "elli-eebus==0.1.7"
   ],
-  "version": "1.0.0b0",
+  "version": "1.0.0",
   "zeroconf": [
     {
       "type": "_ship._tcp.local.",
