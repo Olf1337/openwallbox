@@ -93,6 +93,17 @@ const TEXT = {
     unpair: "Kopplung aufheben", unpairAsk: n => `„${n}“ kann diese Wallbox dann nicht mehr steuern, zum Beispiel für das Laden mit Solarstrom, und bekommt keine Werte mehr von ihr. Um ihn wieder zu nutzen, musst du beide neu koppeln.`, unpaired: "Die Kopplung ist aufgehoben.",
     searching: "Die Wallbox sucht nach Energiemanagern …", foundNone: "Kein Energiemanager gefunden. Er muss eingeschaltet und im selben Netzwerk wie die Wallbox sein.", found: "Gefundene Geräte", compare: "Stimmt diese Kennung mit der überein, die dein Energiemanager anzeigt?", pair: "Koppeln",
     pairing: "Wird gekoppelt …", unpairing: "Kopplung wird aufgehoben …", pairedNow: "Gekoppelt. Verbindet sich der Energiemanager nicht, erlaube dort die Wallbox mit ihrer Kennung.",
+    own: "OpenWallbox steuert selbst", ownText: "OpenWallbox kann die Wallbox ohne EVCC steuern: Laden stoppen und fortsetzen, Ladestrom einstellen, Ladeplan. Dafür koppelt es sich selbst als Energiemanager.", ownDo: "OpenWallbox koppeln", ownAsk: "Die Kopplung dauert bis zu 3 Minuten. Danach kann sich kein anderer Energiemanager mit dieser Wallbox verbinden, bis du die Steuerung wieder beendest.", ownBusy: "OpenWallbox koppelt sich mit der Wallbox. Das dauert bis zu 3 Minuten …",
+    ownTaken: "OpenWallbox kann die Wallbox auch selbst steuern. Dafür musst du zuerst diese Kopplung aufheben, denn die Wallbox erlaubt nur einen Energiemanager.", ownCoils: "OpenWallbox kann diese Wallbox nicht selbst steuern. Mit Messspulen am Hausanschluss folgt sie keinem Energiemanager.", ownOn: "OpenWallbox steuert diese Wallbox.", ownStop: "Steuerung beenden", ownStopAsk: "OpenWallbox hebt seine Kopplung auf. Ein laufender Ladeplan endet, und die Wallbox lädt wieder ohne Vorgabe.", ownStopBusy: "Die Steuerung wird beendet …",
+    ownErr: { running: "OpenWallbox steuert diese Wallbox schon.", taken: "An der Wallbox ist schon ein Energiemanager gekoppelt.", coils: "Mit Messspulen am Hausanschluss folgt die Wallbox keinem Energiemanager.", no_ski: "Die Wallbox nennt ihre Kennung nicht. Prüfe, ob EEBUS in ihrer Weboberfläche eingeschaltet ist.", not_found: "Die Wallbox hat OpenWallbox im Netzwerk nicht gefunden. Beide müssen im selben Netzwerk sein. Läuft Home Assistant in Docker, braucht es das Host-Netzwerk.", not_connected: "Die Verbindung zur Wallbox kam nicht zustande. Die Kopplung ist wieder aufgehoben.", not_running: "OpenWallbox steuert diese Wallbox nicht." },
+    ownDown: "OpenWallbox ist gerade nicht mit der Wallbox verbunden. Es versucht es weiter.", ownCtl: "Steuerung", ownGo: "Laden", ownHold: "Stopp", ownAmps: "Ladestrom je Phase", ownFree: "Ohne Grenze", ownMeter: "Diese Wallbox misst nicht, wie viel das Auto lädt. Leistung und Ladeprotokoll gibt es nur mit einem eigenen Stromzähler.", ownMeterDo: "Stromzähler verknüpfen", ownLimit: "Vorgabe je Phase", ownHeld: "gestoppt", ownMay: "darf laden",
+    plan: "Ladeplan", planKwh: "Energie in kWh", planUntil: "Fertig bis", planKw: "Ladeleistung in kW", planDo: "Plan starten", planStop: "Plan beenden", planHint: { tariff: "Lädt in den günstigsten Stunden bis dahin.", none: "Lädt sofort und stoppt bei der gewünschten Energie. Mit einem dynamischen Stromtarif wählt der Plan die günstigsten Stunden." }, planErr: { kwh: "Gib 1 bis 200 kWh ein.", kw: "Gib 1 bis 22 kW ein.", until: "Gib eine Uhrzeit ein." },
+    planState: { ready: "Fertig geladen", stuck: "Wallbox reagiert nicht", charging: "Lädt", car: "Wartet auf das Auto", may: "Auto darf laden", cheap: "Wartet auf günstigen Strom", start: "Startet" }, planTimed: "Die Wallbox misst nicht mit, deshalb rechnet der Plan nach Zeit: Energie geteilt durch Ladeleistung. Trag möglichst genau ein, mit wie viel kW dein Auto lädt.", planGuess: "Geladen, nach Zeit gerechnet", planOf: (a, b) => `${a} von ${b} kWh`, planDone: "Geladen", planCost: "Kosten, ungefähr", planShort: (time, kwh) => `Bis ${time} Uhr schafft die Wallbox nur etwa ${kwh} kWh. Sie lädt danach weiter, bis alles geladen ist.`, planStuck: "Die Wallbox lässt sich gerade nicht umschalten. OpenWallbox versucht es weiter.", planTimes: x => `Geladen wird ${x} Uhr.`, planReady: "Das Laden bleibt gestoppt, bis du das Auto absteckst oder den Plan beendest.",
+    tariff: "Dynamischer Tarif", tariffNone: "Keiner, fester Preis", tariffHint: "Der Ladeplan nutzt diese Preise, und das Ladeprotokoll rechnet damit. Der Sensor muss den Endpreis mit Steuern und Netzentgelt liefern, sonst stimmen die Kosten nicht.", tariffMissing: "Hast du einen dynamischen Tarif? Richte zuerst dessen Integration ein, zum Beispiel Tibber, EPEX Spot oder Nord Pool. Dann kannst du die Preise hier auswählen.", tariffFix: "Zum Beispiel 0,32. Gilt für Ladevorgänge, zu denen der Tarif keinen Preis geliefert hat.",
+    est: "berechnet", estNote: "Mit ≈ markierte Energie ist aus dem Ladestrom berechnet, nicht gemessen.", estCol: "Berechnet",
+    bill: "Dienstwagen-Beleg", billText: "Für die steuerfreie Erstattung durch den Arbeitgeber, für den gewählten Monat.", billCar: "Fahrzeug", billAll: "Alle Ladevorgänge", billNoCar: "Ohne Fahrzeugnamen", billRate: "Abrechnung", billRates: { flat: "Strompreispauschale", own: "Eigener Strompreis" }, billFlat: (year, price) => `${year}: ${price} je kWh. Damit sind alle Stromkosten abgegolten.`, billFlatAsk: year => `Strompreispauschale ${year} in EUR je kWh`, billFlatHint: year => `Für ${year} ist noch kein Wert hinterlegt. Es ist der Strompreis für Haushalte mit 5.000 bis unter 15.000 kWh im 1. Halbjahr ${year - 1}, auf volle Cent abgerundet (Destatis, Tabelle 61243-0001).`, billOwn: "Dein Strompreis in EUR je kWh", billOwnHint: "Aus deinem Vertrag, mit anteiligem Grundpreis. Bei einem dynamischen Tarif der Durchschnitt des Monats. Den Vertrag oder die Rechnung musst du beilegen.",
+    billName: "Name", billPlate: "Kennzeichen", billMeter: "Stromzähler", billMeterHint: "Bezeichnung oder Nummer. Alle drei Angaben sind freiwillig.", billNote: "Das Finanzamt verlangt die Strommenge aus einem eigenen Zähler, fest oder mobil, auch in Wallbox oder Auto. Der Elli Charger Connect hat keinen. Pauschale oder eigener Preis gilt immer für ein ganzes Kalenderjahr. Das ist keine Steuerberatung, kläre die Abrechnung mit deinem Arbeitgeber.", billEst: n => `${n === 1 ? "Ein Ladevorgang ist" : `${n} Ladevorgänge sind`} nur berechnet, nicht gemessen. Als Nachweis genügt das voraussichtlich nicht.`, billPrint: "Beleg drucken", billEmpty: "Für dieses Fahrzeug gibt es in diesem Monat keinen Ladevorgang.",
+    billTitle: "Beleg über Ladestrom für einen Dienstwagen", billSpot: "Ladepunkt", billMonth: "Zeitraum", billKwh: "Geladene Energie", billPrice: "Preis je kWh", billSum: "Erstattungsbetrag", billBy: { flat: year => `Strompreispauschale ${year} nach Rn. 30 des BMF-Schreibens vom 11. November 2025 (IV C 5 - S 2334/00087/014/013)`, own: () => "Eigener Strompreis mit anteiligem Grundpreis nach Rn. 28 des BMF-Schreibens vom 11. November 2025 (IV C 5 - S 2334/00087/014/013). Nachweis des Stromanbieters liegt bei." }, billSource: "Die Strommengen stammen aus den in Home Assistant verknüpften Sensoren.", billSign: ["Datum", "Unterschrift"],
   },
   en: {
     home: "Wallboxes", history: "History", settings: "Settings", menu: "Menu", updated: "OpenWallbox has been updated. Reload the page to see the new version.", reload: "Reload",
@@ -185,11 +196,24 @@ const TEXT = {
     unpair: "Remove pairing", unpairAsk: n => `“${n}” can then no longer control this wallbox, for example for solar charging, and gets no more values from it. To use it again, you have to pair both anew.`, unpaired: "The pairing was removed.",
     searching: "The wallbox is looking for energy managers …", foundNone: "No energy manager found. It has to be switched on and in the same network as the wallbox.", found: "Devices found", compare: "Does this ID match the one your energy manager shows?", pair: "Pair",
     pairing: "Pairing …", unpairing: "Removing the pairing …", pairedNow: "Paired. If the energy manager does not connect, allow the wallbox there with its ID.",
+    own: "OpenWallbox takes control", ownText: "OpenWallbox can control the wallbox without EVCC: stop and resume charging, set the charge current, charging plan. For this it pairs itself as the energy manager.", ownDo: "Pair OpenWallbox", ownAsk: "Pairing takes up to 3 minutes. After that no other energy manager can connect to this wallbox until you end the control again.", ownBusy: "OpenWallbox is pairing with the wallbox. This takes up to 3 minutes …",
+    ownTaken: "OpenWallbox can also control the wallbox itself. For that you have to remove this pairing first, because the wallbox allows only one energy manager.", ownCoils: "OpenWallbox cannot control this wallbox itself. With measuring coils at the house connection it follows no energy manager.", ownOn: "OpenWallbox controls this wallbox.", ownStop: "End control", ownStopAsk: "OpenWallbox removes its pairing. A running charging plan ends, and the wallbox charges without a limit again.", ownStopBusy: "Ending the control …",
+    ownErr: { running: "OpenWallbox already controls this wallbox.", taken: "An energy manager is already paired with the wallbox.", coils: "With measuring coils at the house connection the wallbox follows no energy manager.", no_ski: "The wallbox does not tell its ID. Check that EEBUS is switched on in its web interface.", not_found: "The wallbox did not find OpenWallbox in the network. Both have to be in the same network. If Home Assistant runs in Docker, it needs the host network.", not_connected: "The connection to the wallbox could not be made. The pairing was removed again.", not_running: "OpenWallbox does not control this wallbox." },
+    ownDown: "OpenWallbox is not connected to the wallbox at the moment. It keeps trying.", ownCtl: "Control", ownGo: "Charge", ownHold: "Stop", ownAmps: "Charge current per phase", ownFree: "No limit", ownMeter: "This wallbox does not measure how much the car charges. Power and charging log need a separate electricity meter.", ownMeterDo: "Link a meter", ownLimit: "Limit per phase", ownHeld: "stopped", ownMay: "may charge",
+    plan: "Charging plan", planKwh: "Energy in kWh", planUntil: "Ready by", planKw: "Charging power in kW", planDo: "Start plan", planStop: "End plan", planHint: { tariff: "Charges in the cheapest hours until then.", none: "Charges at once and stops at the energy you want. With a dynamic electricity tariff the plan picks the cheapest hours." }, planErr: { kwh: "Enter 1 to 200 kWh.", kw: "Enter 1 to 22 kW.", until: "Enter a time." },
+    planState: { ready: "Finished", stuck: "Wallbox does not react", charging: "Charging", car: "Waiting for the car", may: "Car may charge", cheap: "Waiting for cheap electricity", start: "Starting" }, planTimed: "The wallbox does not measure, so the plan goes by time: energy divided by charging power. Enter as exactly as you can how many kW your car charges with.", planGuess: "Charged, going by time", planOf: (a, b) => `${a} of ${b} kWh`, planDone: "Charged", planCost: "Costs, roughly", planShort: (time, kwh) => `By ${time} the wallbox only manages about ${kwh} kWh. It keeps charging after that until everything is charged.`, planStuck: "The wallbox cannot be switched at the moment. OpenWallbox keeps trying.", planTimes: x => `Charging ${x}.`, planReady: "Charging stays stopped until you unplug the car or end the plan.",
+    tariff: "Dynamic tariff", tariffNone: "None, fixed price", tariffHint: "The charging plan uses these prices, and the charging log calculates with them. The sensor has to give the final price with taxes and grid fees, otherwise the costs are wrong.", tariffMissing: "Do you have a dynamic tariff? Set up its integration first, for example Tibber, EPEX Spot or Nord Pool. Then you can choose the prices here.", tariffFix: "For example 0.32. Applies to sessions for which the tariff gave no price.",
+    est: "calculated", estNote: "Energy marked with ≈ is calculated from the charge current, not measured.", estCol: "Calculated",
+    bill: "Company car receipt", billText: "For the tax-free refund by an employer in Germany, for the chosen month.", billCar: "Vehicle", billAll: "All sessions", billNoCar: "Without a vehicle name", billRate: "Settlement", billRates: { flat: "Flat electricity rate", own: "Own electricity price" }, billFlat: (year, price) => `${year}: ${price} per kWh. This covers all electricity costs.`, billFlatAsk: year => `Flat electricity rate ${year} in EUR per kWh`, billFlatHint: year => `There is no value for ${year} yet. It is the price for households with 5,000 to under 15,000 kWh in the first half of ${year - 1}, rounded down to full cents (Destatis, table 61243-0001).`, billOwn: "Your electricity price in EUR per kWh", billOwnHint: "From your contract, with the base fee pro rata. With a dynamic tariff the average of the month. You have to enclose the contract or the bill.",
+    billName: "Name", billPlate: "Licence plate", billMeter: "Electricity meter", billMeterHint: "Name or number. All three are optional.", billNote: "The German tax office requires the energy from a separate meter, fixed or mobile, also one in the wallbox or the car. The Elli Charger Connect has none. Flat rate or own price always applies to a whole calendar year. This is no tax advice, settle the refund with your employer.", billEst: n => `${n === 1 ? "One session is" : `${n} sessions are`} only calculated, not measured. This will probably not be accepted as proof.`, billPrint: "Print receipt", billEmpty: "There is no session of this vehicle in this month.",
+    billTitle: "Receipt for charging a company car", billSpot: "Charging point", billMonth: "Period", billKwh: "Charged energy", billPrice: "Price per kWh", billSum: "Refund", billBy: { flat: year => `Flat electricity rate (Strompreispauschale) ${year} under no. 30 of the BMF letter of 11 November 2025 (IV C 5 - S 2334/00087/014/013)`, own: () => "Own electricity price with the base fee pro rata under no. 28 of the BMF letter of 11 November 2025 (IV C 5 - S 2334/00087/014/013). Proof of the electricity supplier is enclosed." }, billSource: "The energy values come from the sensors linked in Home Assistant.", billSign: ["Date", "Signature"],
   },
 };
 
 const DOMAIN = "openwallbox";
 const LOOK_KEY = "openwallbox_look";  // saved per Home Assistant user (frontend/set_user_data)
+const BILL_KEY = "openwallbox_receipt";  // what was typed into the receipt for a company car, for this user only
+const FLAT = { 2026: 0.34, 2027: 0.32 };  // EUR per kWh, Destatis 61243-0001: 34.36 and 32.14 ct in the first half of the year before, rounded down
 const COLORS = ["green", "blue", "amber", "rose"];
 const CONFIG_URL = `/config/integrations/integration/${DOMAIN}`;
 const RANGES = { h6: 6, h24: 24, d7: 168 };
@@ -339,7 +363,7 @@ button.chip, a.chip { cursor: pointer; min-height: 40px; font-weight: 600; } .ch
 .soc small { font-size: var(--fs-s); color: var(--fg-2); }
 .cells { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 3px; height: 58px; padding: 8px; border-radius: 10px; background: var(--line); }
 .cells i { border-radius: 3px; background: color-mix(in srgb, var(--fg-3) 16%, transparent); box-shadow: inset 1px 1px 2px var(--cut-d); transition: background-color 400ms ease; } .cells i.full { background: linear-gradient(145deg, color-mix(in srgb, var(--live) 86%, #fff), var(--live) 45%, color-mix(in srgb, var(--live) 88%, #000)); box-shadow: inset 1px 1px 0 #ffffff59, 1px 1px 2px #0003; } .cells.low i.full { background: var(--warm); } .cells i.next { background: var(--live); animation: cell 1.6s ease-in-out infinite alternate; } @keyframes cell { from { opacity: .2; } to { opacity: .85; } }
-.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; } .nb { white-space: nowrap; } .fact { border: 0; background: none; padding: 0; text-align: left; cursor: pointer; } .fact .huge { display: block; font: 700 var(--fs-2xl)/1.2 var(--font-display); letter-spacing: -.02em; } .fact span { font-size: var(--fs-s); color: var(--fg-2); }
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; } .nb { white-space: nowrap; } .fact { border: 0; background: none; padding: 0; text-align: left; cursor: pointer; } .fact .huge { display: block; font: 700 var(--fs-2xl)/1.2 var(--font-display); letter-spacing: -.02em; } .fact span { font-size: var(--fs-s); color: var(--fg-2); } .fact:disabled, .meter:disabled { cursor: default; }
 .limits { display: grid; gap: 10px; } .limits.low { margin-top: auto; border-top: 1px solid var(--cut-d); box-shadow: inset 0 1px 0 var(--cut-l); padding-top: 14px; } .limits > div { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: var(--fs-s); color: var(--fg-2); } .limits b { color: var(--fg); font-size: var(--fs-l); }
 .note { margin-top: auto; display: grid; gap: 4px; justify-items: start; border-top: 1px solid var(--cut-d); box-shadow: inset 0 1px 0 var(--cut-l); padding-top: 14px; } .note p { margin: 0; font-size: var(--fs-s); color: var(--fg-2); }
 .note.wrong { margin-top: 0; } .note.wrong p, .row small.bad { color: var(--danger); font-weight: 600; }
@@ -351,6 +375,12 @@ button.chip, a.chip { cursor: pointer; min-height: 40px; font-weight: 600; } .ch
 .seg button[aria-pressed="true"] { background: var(--surface-solid); color: var(--fg); font-weight: 600; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 12px 0 4px; font-size: var(--fs-s); color: var(--fg-2); min-height: 22px; } .legend i { display: inline-block; width: 14px; height: 4px; border-radius: 2px; margin-right: 6px; vertical-align: middle; } .legend b { color: var(--fg); }
 .plot { position: relative; min-height: 264px; display: grid; } .plot svg { display: block; width: 100%; touch-action: pan-y; } .plot text { font-size: 12px; fill: var(--fg-3); } .plot .grid { stroke: var(--line); } .plot .cur { stroke: var(--fg-3); stroke-dasharray: 3 3; } .plot p { align-self: center; justify-self: center; color: var(--fg-2); }
+/* charging plan */
+.plan { display: grid; gap: 14px; } .plan p { margin: 0; font-size: var(--fs-s); color: var(--fg-2); } .plan p.bad { color: var(--danger); font-weight: 600; } .plan form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 14px; align-items: start; font-size: var(--fs-s); } .plan form .btn { min-height: 44px; margin-top: 26px; } .plan .sums { padding: 0; } .plan .foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; } .plan .foot .btn { margin-left: auto; }
+.hours { display: flex; align-items: flex-end; gap: 3px; height: 96px; padding: 10px 10px 0; border-radius: 12px; background: var(--well); box-shadow: var(--pressed); } .hours i { flex: 1 1 0; min-width: 0; height: var(--h); border-radius: 3px 3px 0 0; background: color-mix(in srgb, var(--fg-3) 34%, transparent); } .hours i.use { background: var(--accent); } .hours i.guess:not(.use) { opacity: .45; }
+.ticks { display: flex; gap: 3px; margin: -8px 0 0; padding: 0 10px; font-size: var(--fs-xs); color: var(--fg-3); } .ticks span { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: visible; }
+.bill { margin: 0 0 16px; padding: 14px 0 0; border-top: 1px solid var(--cut-d); box-shadow: inset 0 1px 0 var(--cut-l); }
+@container page (max-width: 700px) { .plan form { grid-template-columns: repeat(2, minmax(0, 1fr)); } .plan form .btn { justify-self: end; } }
 /* settings */
 .sets { display: grid; grid-template-columns: repeat(var(--n, 1), minmax(0, 1fr)); gap: 20px; align-items: start; } .sets > div { display: grid; gap: 20px; min-width: 0; }
 .group { padding: 16px 20px 8px; } .group h2 { margin: 0 0 4px; font: 650 var(--fs-l)/1.3 var(--font-display); } .group h2 + .row { border-top: 0; box-shadow: none; } .group .hint { padding: 0 0 12px; } .seg .lamp { display: inline-block; margin-left: 8px; }
@@ -359,12 +389,12 @@ button.chip, a.chip { cursor: pointer; min-height: 40px; font-weight: 600; } .ch
 .checkup li.ok > span { display: flex; flex: 1; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 12px; }
 .row.set { width: 100%; border-width: 1px 0 0; border-style: solid; border-color: var(--cut-d); background: none; text-align: left; cursor: pointer; flex-wrap: wrap; } .row.set > b { flex: 1; font-weight: 400; color: var(--fg-2); } .row.set > svg { flex: none; width: 16px; height: 16px; color: var(--fg-3); transition: transform 160ms ease; } .row.set[aria-expanded="true"] > svg { transform: rotate(180deg); } .row.set[aria-expanded="true"] > span { font-weight: 650; } .row.set > small { flex-basis: 100%; } .row.set:disabled { cursor: default; } .row.set:disabled > span { color: var(--fg-2); } .group h2 + .row.set { border-top: 0; }
 .row { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; min-height: 50px; padding: 5px 0; border-top: 1px solid var(--cut-d); box-shadow: inset 0 1px 0 var(--cut-l); font-size: var(--fs-m); } .row:first-child { border-top: 0; box-shadow: none; } .row small { display: block; font-size: var(--fs-xs); color: var(--fg-3); } .row > span { min-width: 0; } .row > b { font-weight: 600; overflow-wrap: anywhere; text-align: right; } .row > .btn { flex: none; } .row.wrap { flex-wrap: wrap; }
-.row select { appearance: none; -webkit-appearance: none; min-height: 40px; max-width: 60%; padding: 6px 34px 6px 14px; border-radius: 12px; font-size: var(--fs-s); font-weight: 600; text-overflow: ellipsis; border: 1px solid var(--line); background: var(--surface-solid); cursor: pointer; }
+.row.bare2 { border: 0; box-shadow: none; } .row select { appearance: none; -webkit-appearance: none; min-height: 40px; max-width: 60%; padding: 6px 34px 6px 14px; border-radius: 12px; font-size: var(--fs-s); font-weight: 600; text-overflow: ellipsis; border: 1px solid var(--line); background: var(--surface-solid); cursor: pointer; }
 .btn { min-height: 40px; padding: 8px 16px; border-radius: 12px; border: 0; background: var(--line); font-size: var(--fs-s); font-weight: 600; cursor: pointer; transition: box-shadow 160ms ease, transform 160ms ease; } .btn.sure { background: var(--danger) !important; color: #fff !important; } :host([dark]) .btn.sure { background: #b93c3c !important; } .btn:disabled, .row select:disabled { opacity: .45; cursor: default; }
 /* setting up Wi-Fi and the energy manager, inside the settings card */
 .edit { display: grid; gap: 14px; padding: 2px 0 18px; font-size: var(--fs-s); } .edit form, .edit fieldset { display: grid; gap: 14px; min-width: 0; margin: 0; padding: 0; border: 0; } .edit p { margin: 0; color: var(--fg-2); overflow-wrap: anywhere; } .edit fieldset:disabled { opacity: .55; }
 .f { display: grid; gap: 6px; min-width: 0; } .f > span { font-weight: 600; } .f small { font-size: var(--fs-xs); color: var(--fg-3); } .f small.bad, .edit p.bad { color: var(--danger); font-weight: 600; } .f small:empty { display: none; }
-.f input, .f select { width: 100%; min-width: 0; min-height: 44px; padding: 8px 14px; border: 0; border-radius: 12px; font: 500 16px/1.3 var(--font); color: var(--fg); } .f input { background: var(--well); box-shadow: var(--pressed); } .f input[aria-invalid="true"] { outline: 2px solid var(--danger); outline-offset: 1px; }
+.f input, .f select { width: 100%; min-width: 0; min-height: 44px; padding: 8px 14px; border: 0; border-radius: 12px; font: 500 16px/1.3 var(--font); color: var(--fg); } .f input { -webkit-appearance: none; appearance: none; background: var(--well); box-shadow: var(--pressed); } .f input[aria-invalid="true"] { outline: 2px solid var(--danger); outline-offset: 1px; }
 .f .seg { justify-self: start; } .pw { display: flex; gap: 10px; } .pw input { flex: 1; } .four { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 14px; }
 .acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; } .acts .first { margin-right: auto; }
 :host .btn.go { background: var(--accent); color: var(--on-accent); }
@@ -385,7 +415,7 @@ button.chip, a.chip { cursor: pointer; min-height: 40px; font-weight: 600; } .ch
 /* alone in the row, the log has its sums beside the sessions; beside the chart it is as high as the chart and scrolls */
 @container page (min-width: 900px) { .view > .log .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 20px 40px; } .view > .log .sums.list { display: grid; gap: 0; padding: 4px 0 0; } .sums.list > div { display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: center; min-height: 46px; border-top: 1px solid var(--cut-d); box-shadow: inset 0 1px 0 var(--cut-l); } .sums.list > div:first-child { border-top: 0; box-shadow: none; } }
 @container page (min-width: 900px) { .view > .diary .split { display: block; } .diary .trips { columns: 2; column-gap: 40px; } .diary .trips li { break-inside: avoid; } .diary .trips li:first-child { border-top: 1px solid var(--cut-d); box-shadow: inset 0 1px 0 var(--cut-l); } }
-@container page (min-width: 1092px) { .hist { grid-template-columns: minmax(0, 58fr) minmax(0, 42fr); } .hist > .log { display: flex; flex-direction: column; height: 0; min-height: 100%; } .hist .split { flex: 1; min-height: 0; display: flex; flex-direction: column; } .hist .trips { flex: 1; min-height: 0; overflow-y: auto; margin-right: -10px; padding-right: 10px; scrollbar-width: thin; } }
+@container page (min-width: 1092px) { .hist { grid-template-columns: minmax(0, 58fr) minmax(0, 42fr); } .hist > .log { display: flex; flex-direction: column; height: 0; min-height: 100%; } .hist > .log.tall { height: auto; } .hist .split { flex: 1; min-height: 0; display: flex; flex-direction: column; } .hist .trips { flex: 1; min-height: 0; overflow-y: auto; margin-right: -10px; padding-right: 10px; scrollbar-width: thin; } }
 @media (max-width: 560px) { .sums { justify-content: space-between; gap: 14px 12px; } .trips li, .trips.brief li { grid-template-columns: minmax(0, 1fr) auto; } .trips .who:empty { display: none; } .trips .who { grid-column: 1; } .trips .much { grid-column: 2; grid-row: 1; } .trips .link, .trips li > i { grid-column: 2; } .diary .trips li { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } .diary .trips li > span { grid-column: auto; } }
 .say { font-size: var(--fs-xs); color: var(--fg-3); } .part { margin: 22px 0 4px; font-size: var(--fs-s); font-weight: 650; color: var(--fg-2); } .part:first-child { margin-top: 14px; } .part + .row { border-top: 0; box-shadow: none; }
 .dips { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 16px; } .dip { margin: 0; display: grid; gap: 8px; align-content: space-between; } .dip b { display: block; font-weight: 650; } .dip small { font-size: var(--fs-xs); color: var(--fg-3); }
@@ -446,7 +476,7 @@ class OpenWallboxPanel extends HTMLElement {
     const root = this.attachShadow({ mode: "open" });
     root.innerHTML = `<style>${STYLE}</style><div class="page"></div><div class="toast" role="status" hidden></div>`;
     this._page = root.querySelector(".page"); this._toastEl = root.querySelector(".toast");
-    this._logs = {}; this._diaries = {}; this._notes = {}; this._asked = new Set(); this._month = "";
+    this._ctrl = {}; this._logs = {}; this._diaries = {}; this._notes = {}; this._asked = new Set(); this._month = "";
     root.addEventListener("click", e => this._click(e));
     root.addEventListener("change", e => this._change(e));
     root.addEventListener("submit", e => { e.preventDefault(); this._submit(e.target); });
@@ -466,8 +496,9 @@ class OpenWallboxPanel extends HTMLElement {
     this._size = new ResizeObserver(() => { const w = this.clientWidth; if (w !== this._w) { this._w = w; this._render(); } });
     this._size.observe(this);
     this._timer = setInterval(() => { if (this._tab === "history") this._load(true); }, 300000);
+    this._pulse = setInterval(() => { const b = this._box, c = b && this._ctrl[b.id]; if (!document.hidden && this._tab === "home" && b && (b.own || (c && c.plan && c.plan.plan))) this._loadCtrl(b, true); }, 10000);
   }
-  disconnectedCallback() { if (this._sheet) { this._sheet.remove(); this._sheet = null; } this._size.disconnect(); clearInterval(this._timer); clearTimeout(this._sureTimer); }
+  disconnectedCallback() { if (this._sheet) { this._sheet.remove(); this._sheet = null; } this._size.disconnect(); clearInterval(this._timer); clearInterval(this._pulse); clearTimeout(this._sureTimer); }
 
   get t() { return TEXT[(this._hass.language || "en").startsWith("de") ? "de" : "en"]; }
   num(v, d = 1) { return Number(v).toLocaleString(this._hass.language, { minimumFractionDigits: d, maximumFractionDigits: d }); }
@@ -492,11 +523,15 @@ class OpenWallboxPanel extends HTMLElement {
     const states = this._hass.states, st = id => (id ? states[id] : undefined);
     const val = id => { const s = st(id); const v = s ? parseFloat(s.state) : NaN; return Number.isFinite(v) ? v : null; };
     b.st = key => st(b.ids[key]); b.val = key => val(b.ids[key]);
+    // OpenWallbox's own connection: EVCC does not know this wallbox any more. A meter of its own knows better than the wallbox.
+    b.saved = b.links; b.own = !!b.links.own_manager; if (b.own) b.links = Object.fromEntries(Object.entries(b.links).filter(([k, id]) => !LINKS.includes(k) || !this._isEvcc(id)));
+    const ctl = b.own && (this._ctrl[b.id] || {}).manager, live = b.own && !b.links.charge_power ? (ctl && ctl.on && ctl.connected ? ctl : {}) : null;
     b.online = Object.entries(b.ids).some(([key, id]) => key !== "reachable" && st(id) && st(id).state !== "unavailable");  // the sensor "reachable" always has a state, everything else tells whether the wallbox answers
     b.misfit = LINKS.filter(k => st(b.links[k]) && !this._fits(k, st(b.links[k])));  // e.g. a sensor in kWh linked as state of charge
     const link = k => b.misfit.includes(k) ? null : val(b.links[k]);
     const p = st(b.links.charge_power), unit = p && p.attributes.unit_of_measurement, w = link("charge_power");
     b.power = w === null ? null : w * ({ kW: 1000, MW: 1e6 }[unit] || 1);
+    b.blind = !!live && !live.measured; if (live) b.power = b.blind ? null : live.power ?? (live.plugged === false || live.charging === false ? 0 : null);  // without a meter the wallbox only repeats the limit
     b.soc = link("vehicle_soc") || (this._isEvcc(b.links.vehicle_soc) ? null : link("vehicle_soc"));  // EVCC says 0 if it does not know
     b.energy = link("session_energy") === null ? null : st(b.links.session_energy);
     b.total = !!b.energy && this._counter(b.links.session_energy);
@@ -505,12 +540,14 @@ class OpenWallboxPanel extends HTMLElement {
     const cur = CURRENTS.map(k => b.misfit.includes(k) ? "" : b.links[k] || ""); if (cur.some(id => val(id) !== null)) this._had.add(cur.join());
     b.byLink = this._had.has(cur.join());
     b.meters = b.byLink ? cur : b.links.ct_coils && PHASES.some(k => b.ids[k]) ? PHASES.map(k => b.ids[k] || "") : null;
+    b.vals = live && !b.blind && !b.byLink ? [0, 1, 2].map(i => (live.currents || [])[i] ?? null) : null;
     b.sum = link("total_energy") === null ? null : st(b.links.total_energy);
     b.amps = link("charge_current"); b.active = link("active_phases") || null;
     b.charging = b.power !== null && b.power > CHARGING_W;
     // A car EVCC does not know. Its state of charge is then unknown too, and reported as 0.
     const plug = st(b.links.vehicle_connected), car = st(b.links.vehicle), nobody = !!car && !b.misfit.includes("vehicle") && NOBODY.has(car.state.toLowerCase());
-    b.plugged = plug && !DEAD.has(plug.state) ? plug.state === "on" : b.charging; b.guest = nobody && b.plugged; if (nobody && !b.soc) b.soc = null; b.away = nobody && b.soc === null;
+    b.plugged = plug && !DEAD.has(plug.state) ? plug.state === "on" : live && typeof live.plugged === "boolean" ? live.plugged : b.charging; b.guest = nobody && b.plugged; if (nobody && !b.soc) b.soc = null; b.away = nobody && b.soc === null;
+    b.say = b.blind && live.connected ? (live.plugged === false ? "unplugged" : !live.plugged ? "" : live.stopped ? "ownHeld" : "ownMay") : "";
     b.max = b.val("max_current_3p") ?? b.val("max_current_1p");
     const load = b.st("load_management"), la = (load && load.attributes) || {}, hems = b.st("eebus");
     b.alerts = !load || DEAD.has(load.state) ? [] : load.state === "invalid" ? ["invalid"] : [/1/.test((la.dip_group_a || "").slice(0, 4)) && hems && !DEAD.has(hems.state) && hems.state !== "not_paired" && "both", la.rated_current < la.building_limit && "rated"].filter(Boolean);
@@ -583,7 +620,7 @@ class OpenWallboxPanel extends HTMLElement {
   async _click(e) {
     const a = e.target.closest("a[href^='/']");
     if (a) { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); this._go(a.getAttribute("href")); return; }
-    const b = e.target.closest("[data-tab],[data-box],[data-more],[data-range],[data-color],[data-reboot],[data-diag],[data-conn],[data-menu],[data-set],[data-mode],[data-pick],[data-point],[data-group],[data-option],[data-do],[data-flag],[data-drop],[data-report],[data-older],[data-reload]"); if (!b) return;
+    const b = e.target.closest("[data-tab],[data-box],[data-more],[data-range],[data-color],[data-reboot],[data-diag],[data-conn],[data-menu],[data-set],[data-mode],[data-pick],[data-point],[data-group],[data-option],[data-do],[data-flag],[data-drop],[data-report],[data-older],[data-reload],[data-act]"); if (!b) return;
     const d = b.dataset;
     if ("menu" in d) this.dispatchEvent(new CustomEvent("hass-toggle-menu", { bubbles: true, composed: true }));
     else if ("reload" in d) this._reload();
@@ -595,6 +632,7 @@ class OpenWallboxPanel extends HTMLElement {
     else if ("conn" in d) { this._conn = !this._conn; this._render(); }
     else if (d.diag) this._diagnostics(d.diag);
     else if (d.set) this._open(d.set, b.closest("[data-box-id]").dataset.boxId, "go" in d);
+    else if (d.act) this._act(d.act, b);
     else if (d.mode) this._glide(b, () => { this._edit.mode = d.mode; this._render(); });
     else if (d.point) { this._take(this._edit.points.find(p => p.dev === d.point)); this._render(); }
     else if (d.group) { const o = this._edit.open; if (!o.delete(d.group)) o.add(d.group); this._render(); }
@@ -624,6 +662,8 @@ class OpenWallboxPanel extends HTMLElement {
   async _change(e) {
     if (e.target.matches("select[data-net]")) { this._edit.ssid = e.target.value; this._render(); return; }
     if (e.target.matches("select[data-to]")) { this._edit.info.to = e.target.value; this._edit.said = ""; this._render(); return; }
+    if (e.target.matches("select[data-amps]")) { this._send("manager/limit", { amps: e.target.value === "" ? null : +e.target.value }); return; }
+    if (e.target.matches("select[data-car]")) { this._bill.vehicle = e.target.value; this._render(); return; }
     if (e.target.matches("select[data-month]")) { this._month = e.target.value; this._render(); return; }
     if (e.target.matches("select[data-link]")) { const k = e.target.dataset.link, x = this._edit; x.sel[k] = e.target.value; x.wrong = x.wrong.filter(w => w !== k); if (x.errors) delete x.errors[k]; this._render(); return; }
     const s = e.target.closest("select[data-entity]"); if (!s) return;
@@ -639,7 +679,7 @@ class OpenWallboxPanel extends HTMLElement {
     if (e && e.kind === kind && e.id === id && !go) { this._edit = null; this._render(); return; }
     this._edit = { kind, id, entry: box.entry };
     this._sel = id; if (go) { this._tab = "settings"; this._reveal(); }
-    if (kind === "values") this._values(box); else if (kind === "wifi") this._scan(); else if (kind === "eebus") this._pairing(); else if (kind === "notify") this._fetch("notify"); else if (kind === "price") this._fetch("log"); else if (kind === "password") this._render(); else if (kind === "restart") { const on = (this._diaries[id] || {}).auto_restart === "on"; this._edit.info = { on, own: on }; this._render(); }
+    if (kind === "values") this._values(box); else if (kind === "wifi") this._scan(); else if (kind === "eebus") this._pairing(); else if (kind === "notify") this._fetch("notify"); else if (kind === "price") this._fetch("tariff"); else if (kind === "password") this._render(); else if (kind === "restart") { const on = (this._diaries[id] || {}).auto_restart === "on"; this._edit.info = { on, own: on }; this._render(); }
     else { const e = this._edit, a = (box.st("lan") || { attributes: {} }).attributes; e.host = box.url.replace(/^https?:\/\//, "").replace(/\/.*$/, ""); if (kind === "lan") { e.mode = a.ipv4_mode === "static" ? "static" : "dhcp"; e.ip = { subnet_mask: "255.255.255.0", ...Object.fromEntries(IP_FIELDS.filter(k => a[k]).map(k => [k, a[k]])) }; } this._render(); }
   }
   // The sensors to choose from are read once: a house may have hundreds, and the page is drawn again with every change.
@@ -650,7 +690,7 @@ class OpenWallboxPanel extends HTMLElement {
     e.lists = {};
     for (const k of LINKS) {
       const fit = all.filter(id => this._offers(k, id));
-      const link = box.links[k], good = link && !box.misfit.includes(k); if (good && !fit.includes(link)) fit.push(link);  // e.g. one without a unit, or gone for the moment
+      const link = box.saved[k], good = link && !box.misfit.includes(k); if (good && !fit.includes(link)) fit.push(link);  // e.g. one without a unit, or gone for the moment
       const label = id => h.states[id] ? name(id) : id; for (const id of fit) seen[label(id)] = (seen[label(id)] || new Set()).add(id);
       fit.sort((a, b) => label(a).localeCompare(label(b), h.language, { numeric: true }));
       const option = id => `<option value="${esc(id)}">${esc(label(id))}${seen[label(id)].size > 1 ? ` (${esc(id)})` : ""}</option>`, group = (title, ids) => ids.length ? `<optgroup label="${esc(title)}">${ids.map(option).join("")}</optgroup>` : "";
@@ -659,19 +699,19 @@ class OpenWallboxPanel extends HTMLElement {
     const points = {};  // a charging point of EVCC, or a wallbox in the Elli cloud, is a device with these sensors
     for (const id of all) { const r = reg[id]; if (from(id) && r.device_id) for (const k of LINKS) { const rank = gives(from(id), k).indexOf(r.translation_key); if (rank < 0 || !this._fits(k, h.states[id])) continue; const p = points[r.device_id] = points[r.device_id] || { src: from(id), rank: {} }; if (!(p.rank[k] <= rank)) { p[k] = id; p.rank[k] = rank; } } }
     e.points = Object.entries(points).filter(([, p]) => p.charge_power).map(([dev, p]) => { const d = (h.devices || {})[dev] || {}; return { dev, src: p.src, name: d.name_by_user || d.name || (p.src === EVCC ? "EVCC" : "Elli"), ...Object.fromEntries(LINKS.map(k => [k, p[k] || ""])) }; }).sort((a, b) => SOURCES.indexOf(a.src) - SOURCES.indexOf(b.src) || a.name.localeCompare(b.name, h.language, { numeric: true }));
-    e.sel = Object.fromEntries(LINKS.map(k => [k, box.misfit.includes(k) ? "" : box.links[k] || ""])); e.wrong = box.misfit; e.old = box.links;
+    e.sel = Object.fromEntries(LINKS.map(k => [k, box.misfit.includes(k) ? "" : box.saved[k] || ""])); e.wrong = box.misfit; e.old = box.saved;
     // Which charging point it is: the only one, or the only one that has the name of the wallbox. It is saved only by a tap.
     // The Elli cloud is only suggested without EVCC, which knows more and does not need the internet.
     const low = x => x.toLowerCase(), others = this._boxes().filter(b => b.id !== box.id);
     for (const p of e.points) p.taken = (others.find(b => b.links.charge_power === p.charge_power) || {}).name;
     const some = e.points.filter(p => p.src === e.points[0].src), named = some.filter(p => !p.taken && low(p.name).includes(low(box.name)));
     const sure = some.length === 1 && this._boxes().length === 1 ? some[0] : named.length === 1 ? named[0] : null;
-    if (!box.linked && sure) this._take(sure);
-    e.linked = box.linked; e.free = !e.points.length || (box.linked && !this._point());  // each value on its own, instead of what the charging point has
+    const linked = LINKS.some(k => box.saved[k]); if (!linked && sure) this._take(sure);
+    e.linked = linked; e.free = !e.points.length || (linked && !this._point());  // each value on its own, instead of what the charging point has
     e.open = new Set(e.points.length ? ["charge"] : ["charge", "current"]);
     for (const [g, keys] of Object.entries(GROUPS)) if (keys.some(k => e.wrong.includes(k))) e.open.add(g).add("rest");
     // A link that does not fit is replaced by what the same charging point has for it, saved only by a tap.
-    const same = e.points.find(p => p.charge_power === box.links.charge_power) || sure;
+    const same = e.points.find(p => p.charge_power === box.saved.charge_power) || sure;
     if (same) { for (const k of e.wrong) e.sel[k] = same[k]; e.wrong = e.wrong.filter(k => !e.sel[k]); e.free = !this._point(); }
     this._render(); if (e.points.length) this._disabled(e);
   }
@@ -720,7 +760,7 @@ class OpenWallboxPanel extends HTMLElement {
     const e = this._edit; e.busy = busy; e.fail = ""; this._render();
     let r = null;
     try { r = await this._hass.callWS({ type: `${DOMAIN}/${command}`, entry_id: e.entry, ...data }); }
-    catch (err) { e.fail = this.t.err[err && err.code] || this._why(err); }
+    catch (err) { e.fail = (command.startsWith("manager/") && this.t.ownErr[err && err.code]) || this.t.err[err && err.code] || this._why(err); }
     e.busy = ""; if (this._edit !== e) return null;
     this._render(); return r;
   }
@@ -731,7 +771,7 @@ class OpenWallboxPanel extends HTMLElement {
     e.nets = list; if (e.ssid && !names.includes(e.ssid)) e.ssid = names[0] || "";
     this._render();
   }
-  _submit(form) { const e = this._edit; if (e && !e.busy) ({ wifi: () => this._wifiSubmit(form), lan: () => this._lanSubmit(form), load: () => this._coilsSubmit(form), password: () => this._passwordSubmit(form), price: () => this._priceSubmit(form) })[e.kind](); }
+  _submit(form) { if (form.dataset.form) { this[form.dataset.form](form); return; } const e = this._edit; if (e && !e.busy) ({ wifi: () => this._wifiSubmit(form), lan: () => this._lanSubmit(form), load: () => this._coilsSubmit(form), password: () => this._passwordSubmit(form), price: () => this._priceSubmit(form) })[e.kind](); }
   // First the check, which sends nothing to the wallbox, then the question, then the change.
   async _twoSteps(command, busy, data) {
     const e = this._edit, sure = e.sure; if (sure) e.sent = true;
@@ -752,7 +792,9 @@ class OpenWallboxPanel extends HTMLElement {
   async _priceSubmit(form) {
     const e = this._edit, raw = form.elements.price.value.trim(), v = raw === "" ? null : /^\d{1,3}([.,]\d{1,5})?$/.test(raw) ? +raw.replace(",", ".") : NaN;
     e.errors = v !== null && !(v <= 100) ? { price: "bad_price" } : {}; if (e.errors.price) { this._render(); return; }
-    if (await this._ask("log/price", this.t.saving, { price: v })) { this._edit = null; this._logs = {}; this._toast(this.t.saved); this._render(); }
+    const pick = form.elements.tariff, r = pick && pick.value !== e.info.tariff ? await this._ask("tariff/save", this.t.saving, { tariff: pick.value }) : {}; if (!r || this._edit !== e) return;
+    if (r.error) { e.fail = this.t.err[r.error]; this._render(); return; }
+    if (await this._ask("log/price", this.t.saving, { price: v })) { this._ctrl = {}; this._edit = null; this._logs = {}; this._toast(this.t.saved); this._render(); }
   }
   async _fetch(command) { const e = this._edit, r = await this._ask(command, this.t.notifyLoad); if (r) { e.info = r; this._render(); } }
   _lanSubmit(form) {
@@ -775,6 +817,37 @@ class OpenWallboxPanel extends HTMLElement {
     const e = this._edit; e.pick = ""; const r = await this._ask("eebus/devices", this.t.searching); if (!r) return;
     e.found = r.devices; if (e.found.length === 1) e.pick = e.found[0].ski; this._render();
   }
+  // ---------- control and plan ----------
+  // what OpenWallbox's own connection reports, and the plan; anyone in the household may see and use both
+  async _loadCtrl(b, again) {
+    const had = this._ctrl[b.id], key = `ctrl${b.id}`; if (!b.entry || this._asked.has(key) || (had && !again && Date.now() - had.at < 60000)) return;
+    const ask = x => this._hass.callWS({ type: `${DOMAIN}/${x}`, entry_id: b.entry }); this._asked.add(key);
+    let got; try { const [manager, plan] = await Promise.all([ask("manager"), ask("plan")]); got = { manager, plan }; } catch (_) { got = {}; }
+    this._asked.delete(key); if (this._ctrl[b.id] !== had) return;  // something was changed meanwhile
+    this._ctrl[b.id] = { ...got, at: Date.now() }; this._render();
+  }
+  async _send(command, data = {}) {
+    const b = this._box; if (this._acting || !b) return null; this._acting = true; this._render();
+    let r = null; try { r = await this._hass.callWS({ type: `${DOMAIN}/${command}`, entry_id: b.entry, ...data }); } catch (err) { this._toast(this._why(err)); }
+    this._acting = false; if (r && r.error) { this._toast(this.t.ownErr[r.error] || this.t.failed); r = null; }
+    this._ctrl[b.id] = { ...this._ctrl[b.id] }; this._loadCtrl(b, true); this._render(); return r;
+  }
+  _act(what) {
+    const c = (this._ctrl[(this._box || {}).id] || {}).manager || {};
+    if (what === "hold") this._send("manager/limit", { amps: 0 });
+    else if (what === "go") this._send("manager/limit", { amps: c.amps ?? null });
+    else if (what === "planstop") this._send("plan/stop");
+    else if (what === "bill") this._billOpen();
+    else if (what === "billclose") { this._bill = null; this._render(); }
+    else if (what === "flat" || what === "own") { this._bill.rate = what; this._bill.errors = {}; this._render(); }
+  }
+  _decimal(text, lo, hi) { const x = text.trim(), v = /^\d{1,3}([.,]\d{1,5})?$/.test(x) ? +x.replace(",", ".") : NaN; return v >= lo && v <= hi ? v : null; }
+  async _planSubmit(form) {
+    const f = form.elements, kwh = this._decimal(f.kwh.value, 1, 200), kw = this._decimal(f.kw.value, 1, 22), until = f.until.value.slice(0, 5);
+    this._planBad = { ...(kwh === null ? { kwh: 1 } : {}), ...(kw === null ? { kw: 1 } : {}), ...(/^\d\d:\d\d$/.test(until) ? {} : { until: 1 }) };
+    if (Object.keys(this._planBad).length) { this._render(); const at = this.shadowRoot.querySelector('.plan [aria-invalid="true"]'); if (at) at.focus(); return; }
+    this._send("plan/save", { kwh, kw, until });
+  }
   async _do(what) {
     const e = this._edit, t = this.t; if (!e || e.busy) return;
     if (what === "close") { this._edit = null; this._render(); }
@@ -796,6 +869,12 @@ class OpenWallboxPanel extends HTMLElement {
     else if (what === "hotspotauto") {
       if (!await this._ask("hotspot/auto", t.saving, { on: e.info.auto }) || this._edit !== e) return;
       this._edit = null; this._toast(t.saved); this._render(); this._loadDiary({ id: e.id, entry: e.entry }, true);
+    }
+    else if (what === "askown") { e.sure = "own"; this._render(); }
+    else if (what === "ownstart" || what === "ownstop") {  // Home Assistant starts the page anew with the changed setting, even before the answer
+      const on = what === "ownstart"; resume = { id: e.id, at: Date.now() + 240000 }; e.sure = false;
+      const r = await this._ask(on ? "manager/start" : "manager/stop", on ? t.ownBusy : t.ownStopBusy); resume = r ? { id: e.id, at: Date.now() } : null;
+      delete this._ctrl[e.id]; if (r && this._edit === e) { this._edit = null; this._tab = "home"; this._toast(t.saved); } this._render();
     }
     else if (what === "test") { const r = await this._ask("notify/test", t.saving, { to: e.info.to }); if (r) { e.said = r.sent ? t.notifySent : t.notifyFailed; this._render(); } }
     else if (what === "form") { e.form = true; e.out = null; this._render(); }
@@ -835,6 +914,7 @@ class OpenWallboxPanel extends HTMLElement {
     if (this.getAttribute("color") !== this._look.color) this.setAttribute("color", this._look.color);
     let box = boxes.find(b => b.id === this._sel) || boxes.find(b => b.charging) || boxes[0]; if (box) this._sel = box.id;  // stays, also when another one starts charging
     if (box && this._tab !== "history") { const open = (this._logs[box.id] || {}).open; this._loadLog(box, false, (box.charging && !open) || (open && !box.plugged) ? 30000 : 300000); if (this._tab === "settings") { this._loadNotes(box); this._loadDiary(box); } }
+    if (box && this._tab !== "history") this._loadCtrl(box);
     const measured = boxes.filter(b => b.entry || b.meters);  // the phases, the charging log, and the diary
     if (this._tab === "history" && !measured.length) this._tab = "home";
     if (this._tab === "history" && !measured.includes(box)) box = measured[0];
@@ -849,6 +929,8 @@ class OpenWallboxPanel extends HTMLElement {
     if (this._saved) { this._saved = false; this._toast(t.saved); }
     const net = this.shadowRoot.querySelector("select[data-net]"); if (net && net.value !== this._edit.ssid) net.value = this._edit.ssid;
     const to = this.shadowRoot.querySelector("select[data-to]"); if (to && this._edit.info) to.value = this._edit.info.to;
+    const at = this.shadowRoot.querySelector("select[data-amps]"); if (at && this.shadowRoot.activeElement !== at) at.value = at.dataset.value;
+    const car = this.shadowRoot.querySelector("select[data-car]"); if (car && this._bill) car.value = this._bill.vehicle;
     const month = this.shadowRoot.querySelector("select[data-month]"); if (month && month.value !== this._month) month.value = this._month;
     this.shadowRoot.querySelectorAll("select[data-link]").forEach(s => { const v = this._edit.sel[s.dataset.link]; if (s.value !== v) s.value = v; });
     this.shadowRoot.querySelectorAll("select[data-entity]").forEach(s => { if (s.value !== s.dataset.value && this.shadowRoot.activeElement !== s) s.value = s.dataset.value; });
@@ -861,7 +943,7 @@ class OpenWallboxPanel extends HTMLElement {
     if (boxes.length < 2) return "";
     const t = this.t;
     return `<section class="tiles" aria-label="${t.home}">${boxes.map(b => {
-      const say = !b.online ? t.offline : b.charging ? `${t.charging}${b.soc !== null ? `, ${this.num(b.soc, 0)} %` : ""}` : b.power !== null ? t.idle : t.ready;
+      const say = !b.online ? t.offline : b.charging ? `${t.charging}${b.soc !== null ? `, ${this.num(b.soc, 0)} %` : ""}` : b.power !== null ? t.idle : t[b.say || "ready"];
       const val = !b.online ? "" : b.power !== null ? `<span class="big num"><span data-roll>${this.num(b.power / 1000, 1)}</span><small>kW</small></span>` : b.max !== null ? `<span class="cap num">${t.max} ${this.num(b.max, 0)} A</span>` : "";
       return `<button class="card tile ${b.online && b.charging ? "lit" : ""}" data-key="${b.id}" data-box="${b.id}" aria-pressed="${b === box}"><span class="nm">${esc(b.name)}</span><span class="st"><i class="lamp ${!b.online ? "bad" : b.charging ? "on" : ""}"></i>${say}</span>${val}</button>`;
     }).join("")}</section>`;
@@ -877,16 +959,16 @@ class OpenWallboxPanel extends HTMLElement {
   _home(boxes, box) {
     const t = this.t, conn = this._conn ? this._connections(box) : "", wide = this.clientWidth > 900;  // the details get a card of their own where the two others stand side by side
     return `${this._tiles(boxes, box)}
-      <div class="top ${box.meters ? "" : "slim"}" data-key="${box.id}"><section class="card main"><div class="c-head"><h2>${esc(box.name)}</h2><span class="state"><i class="lamp ${!box.online ? "bad" : box.charging ? "on" : ""}"></i>${!box.online ? t.offline : box.charging ? t.charging : box.power !== null ? t.idle : t.ready}</span></div>
+      <div class="top ${box.meters || box.vals ? "" : "slim"}" data-key="${box.id}"><section class="card main"><div class="c-head"><h2>${esc(box.name)}</h2><span class="state"><i class="lamp ${!box.online ? "bad" : box.charging ? "on" : ""}"></i>${!box.online ? t.offline : box.charging ? t.charging : box.power !== null ? t.idle : t[box.say || "ready"]}</span></div>
         ${box.online ? "" : `<div class="warn">${I.alert}<span>${t.offlineLong}${this._hass.user && this._hass.user.is_admin ? ` <a class="link" href="${CONFIG_URL}">${t.newAddress}</a>` : ""}${this._mayDiagnose() && box.entry ? ` <button class="link" data-diag="${esc(box.entry)}">${t.diagOffline}</button>` : ""}</span></div>`}
         ${box.online ? box.alerts.map(k => `<div class="warn">${I.alert}<span>${t.alerts[k]}${this._admin() && box.entry ? ` <button class="link" data-set="load" data-go data-box-id="${esc(box.id)}">${t.view}</button>` : ""}</span></div>`).join("") : ""}
-        ${this._unit(box, box.meters ? "" : this._reads(box))}
-        ${box.meters ? this._reads(box) : ""}
+        ${this._unit(box, box.meters || box.vals ? "" : this._reads(box))}
+        ${box.meters || box.vals ? this._reads(box) : ""}
         ${wide ? "" : conn}</section>
-        ${this._charge(box)}</div>${conn && wide ? `<section class="card" data-key="conn">${conn}</section>` : ""}${this._log(box, true)}`;
+        ${this._charge(box)}</div>${conn && wide ? `<section class="card" data-key="conn">${conn}</section>` : ""}${this._plan(box)}${this._log(box, true)}`;
   }
   // the maximum current stands with the charging values as long as these leave room for it, else with the connections
-  _room(b) { const L = b.links; return !b.linked || !(L.vehicle || L.vehicle_connected || L.charge_mode); }
+  _room(b) { const L = b.links; return !b.own && (!b.linked || !(L.vehicle || L.vehicle_connected || L.charge_mode)); }
   _reads(box) {
     const t = this.t, amp = (k, n) => { const v = box.val(k); return v === null ? "" : `<span class="nb">${this.num(v, 0)} A ${t.phasesOf(n)}</span>`; }, max = [amp("max_current_3p", 3), amp("max_current_1p", 1)].filter(Boolean).join(" "), id = box.ids.max_current_3p || box.ids.max_current_1p;
     return `<div class="reads">${[this._onLan(box) ? "lan:lan" : "wifi:wlan", "eebus:eebus", ...(!this._room(box) && max ? [] : ["firmware:firmware"]), "cellular:cellular"].map(p => { const [k, key] = p.split(":"); const id = box.ids[key], opens = k !== "firmware";
@@ -909,7 +991,7 @@ class OpenWallboxPanel extends HTMLElement {
   }
   // the device as a front view (housing, glass front with status light, Type 2 connector) and beside it one meter per phase, or what else there is to say
   _unit(b, beside) {
-    const t = this.t, led = !b.online ? "bad" : b.charging ? "go" : "ok", ids = b.meters || ["", "", ""], vals = ids.map(id => { const v = id && this._hass.states[id] ? parseFloat(this._hass.states[id].state) : NaN; return Number.isFinite(v) ? v : null; });
+    const t = this.t, led = !b.online ? "bad" : b.charging ? "go" : "ok", ids = b.meters || ["", "", ""], vals = b.vals || ids.map(id => { const v = id && this._hass.states[id] ? parseFloat(this._hass.states[id].state) : NaN; return Number.isFinite(v) ? v : null; });
     const need = Math.max(b.max ?? 16, ...vals.map(v => Math.abs(v ?? 0))), end = [16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160, 200].find(x => x >= need) || Math.ceil(need);
     const pins = [[-9, -13, 3], [9, -13, 3], [-17, 2, 4.6], [0, 2, 4.6], [17, 2, 4.6], [-9, 17, 4.6], [9, 17, 4.6]];
     const say = !b.online ? t.offline : b.charging ? t.charging : t.ready;
@@ -924,18 +1006,20 @@ class OpenWallboxPanel extends HTMLElement {
       <rect class="led ${led}" x="68" y="42" width="64" height="3.500" rx="1.750"/>
       <circle cx="100" cy="126" r="42" fill="#0a0d10" stroke="#3a444e" stroke-width="1.500"/><path d="M74 104a34 34 0 1 0 52 0z" fill="#1b2127" stroke="#4a5560" stroke-width="1.200"/>
       ${pins.map(([x, y, q]) => `<circle cx="${100 + x}" cy="${127 + y}" r="${q}" fill="#07090b" stroke="#6b7782" stroke-width="1.200"/>`).join("")}</svg>
-      ${beside || `<div class="meters"><span class="label">${b.byLink ? t.currents : t.current}</span>${ids.map((id, i) => `<button class="meter" data-more="${esc(id)}" ${id ? "" : "disabled"}><span>L${i + 1}</span>
+      ${beside || `<div class="meters"><span class="label">${b.byLink || b.vals ? t.currents : t.current}</span>${ids.map((id, i) => `<button class="meter" data-more="${esc(id)}" ${id ? "" : "disabled"}><span>L${i + 1}</span>
         <span class="track ${b.online && b.charging && Math.abs(vals[i] ?? 0) >= FLOW_A ? `flow p${i + 1}` : ""}"><i style="--v:${clamp(Math.abs(vals[i] ?? 0) / end, 0, 1).toFixed(3)}"></i></span><b class="num" data-roll>${this._amp(vals[i])}</b></button>`).join("")}
         <div class="scale num" aria-hidden="true"><span>0</span><span>${this.num(end / 2, end % 2 ? 1 : 0)}</span><span>${end} A</span></div></div>`}</div>`;
   }
   _charge(b) {
-    const t = this.t, L = b.links, i3 = b.val("max_current_3p"), i1 = b.val("max_current_1p");
+    const t = this.t, L = b.links, ctl = (this._ctrl[b.id] || {}).manager || {}, i3 = b.val("max_current_3p"), i1 = b.val("max_current_1p");
     const limit = (label, i, n) => i === null ? "" : `<div><span>${label}</span><span class="num"><b>${this.num(i, 0)} A</b> ≈ ${this.num(i * 230 * n / 1000, 1)} kW</span></div>`;
     // With a car plugged in but no state of charge, what it has got so far takes that place.
     const blind = b.soc === null && b.plugged, lead = blind && b.energy && !b.total, open = b.charging && (this._logs[b.id] || {}).open;
     const facts = [
-      L.charge_power && [L.charge_power, b.power === null ? "–" : `${this.num(b.power / 1000, 1)} kW`, t.power],
+      (L.charge_power || b.vals) && [L.charge_power || "", b.power === null ? "–" : `${this.num(b.power / 1000, 1)} kW`, t.power],
       L.charge_current ? [L.charge_current, this._amp(b.amps), t.valueNames.charge_current + (b.active ? `, <span class="nb">${t.phasesOf(b.active)}</span>` : "")] : b.active && [L.active_phases, t.phasesOf(b.active), t.valueNames.active_phases],
+      b.say && ["", ctl.stopped ? "0 A" : ctl.limit ? this._amp(ctl.limit) : "–", t.ownLimit],
+      b.vals && open && ["", `≈ ${this.num(open.kwh, 1)} kWh`, t.session],
       L.session_energy && !lead && [L.session_energy, b.energy ? this._energy(b.energy) : "–", b.total ? t.total : t.session],
       L.total_energy && !b.total && [L.total_energy, b.sum ? this._energy(b.sum) : "–", t.total],
     ].filter(Boolean);
@@ -947,10 +1031,10 @@ class OpenWallboxPanel extends HTMLElement {
     const set = this._admin() && b.entry ? (text => `<button class="link" data-set="values" data-go>${text}</button>`) : () => "";
     const twin = b.twin ? `<div class="note wrong"><p>${esc(t.twin(b.twin.name))}</p>${set(t.change)}</div>` : "";
     const wrong = b.misfit.length ? `<div class="note wrong"><p>${esc(b.misfit.map(k => this._misfit(k, L[k])).join(" "))}</p>${set(t.change)}</div>` : "";
-    return `<section class="card side ${b.online && b.charging ? "lit" : ""}" data-box-id="${esc(b.id)}"><div class="c-head"><h2>${b.linked ? t.charge : t.maxCurrent}</h2></div>
-      ${soc}${facts.length ? `<div class="facts">${facts.map(([id, v, l]) => `<button class="fact" data-more="${id}"><b class="huge num" data-roll>${esc(v)}</b><span>${l}</span></button>`).join("")}</div>` : ""}<div class="car">${this._vehicle(b)}</div>${twin}${wrong}
+    return `<section class="card side ${b.online && b.charging ? "lit" : ""}" data-box-id="${esc(b.id)}"><div class="c-head"><h2>${b.linked || b.own ? t.charge : t.maxCurrent}</h2></div>
+      ${soc}${facts.length ? `<div class="facts">${facts.map(([id, v, l]) => `<button class="fact" data-more="${id}" ${id ? "" : "disabled"}><b class="huge num" data-roll>${esc(v)}</b><span>${l}</span></button>`).join("")}</div>` : ""}<div class="car">${this._vehicle(b)}${this._control(b)}</div>${twin}${wrong}
       ${!this._room(b) ? "" : `<div class="limits ${b.linked ? "low" : ""}">${b.linked ? `<span class="label">${t.maxCurrent}</span>` : ""}${limit(t.phase3, i3, 3)}${limit(t.phase1, i1, 1)}${i3 === null && i1 === null ? "<div>–</div>" : ""}<p class="hint">${t.dip}</p></div>`}
-      ${b.linked ? "" : `<div class="note"><span class="label">${t.link}</span><p>${t.linkText}</p>${set(t.valuesDo)}</div>`}</section>`;
+      ${b.linked || b.own ? "" : `<div class="note"><span class="label">${t.link}</span><p>${t.linkText}</p>${set(t.valuesDo)}</div>`}</section>`;
   }
 
   // the car and EVCC's charging mode, which can be switched here
@@ -963,6 +1047,36 @@ class OpenWallboxPanel extends HTMLElement {
     const now = this._want && this._want.id === L.charge_mode ? this._want.option : m.state, dead = m.state === "unavailable" ? "disabled" : "", label = t.valueNames.charge_mode;
     return car + (opts.length > 4 ? `<div class="row"><span>${label}</span><select data-entity="${esc(L.charge_mode)}" data-value="${esc(m.state)}" aria-label="${label}" ${dead}>${(opts.includes(m.state) ? opts : [m.state, ...opts]).map(o => `<option value="${esc(o)}" ${o === m.state ? "selected" : ""}>${esc(name(o))}</option>`).join("")}</select></div>`
       : `<div class="modes" data-key="modes"><span class="label">${label}</span><div class="seg" role="group" aria-label="${label}">${opts.map(o => `<button data-option="${esc(o)}" data-on="${esc(L.charge_mode)}" aria-pressed="${o === now}" ${dead}>${esc(name(o))}</button>`).join("")}</div></div>`);
+  }
+
+  // stopping, resuming and the current, over OpenWallbox's own connection; a running plan does that itself
+  _control(b) {
+    const t = this.t, c = this._ctrl[b.id] || {}, m = c.manager; if (!b.own || !m || !m.on) return "";
+    if (!m.connected) return `<div class="modes" data-key="own"><p class="warn">${I.alert}<span>${t.ownDown}</span></p></div>`;
+    const dis = this._acting ? "disabled" : "", max = Math.floor(m.max || b.max || 16), all = []; for (let a = 6; a <= max; a++) all.push(a); if (m.amps && !all.includes(m.amps)) all.push(m.amps);
+    const plug = b.links.vehicle_connected || typeof m.plugged !== "boolean" ? "" : `<div class="line" data-key="plug"><span>${t.valueNames.vehicle}</span><span><b>${m.plugged ? t.plugged : t.unplugged}</b></span></div>`, echo = b.blind ? `<div class="note" data-key="blind"><p>${t.ownMeter}</p>${this._admin() ? `<button class="link" data-set="values" data-go>${t.ownMeterDo}</button>` : ""}</div>` : "";
+    if (c.plan && c.plan.plan) return plug + echo;
+    return `${plug}<div class="modes" data-key="own"><span class="label">${t.ownCtl}</span><div class="seg" role="group" aria-label="${t.ownCtl}"><button data-act="go" aria-pressed="${!m.stopped}" ${dis}>${t.ownGo}</button><button data-act="hold" aria-pressed="${m.stopped}" ${dis}>${t.ownHold}</button></div></div>
+      <div class="row bare2" data-key="amps"><span>${t.ownAmps}</span><select data-amps data-value="${m.amps ?? ""}" aria-label="${t.ownAmps}" ${dis || (m.stopped ? "disabled" : "")}><option value="">${t.ownFree}</option>${all.map(a => `<option value="${a}">${this.num(a, a % 1 ? 1 : 0)} A</option>`).join("")}</select></div>${echo}`;
+  }
+  // The charging plan: a short form, and while one runs, what it does and when.
+  _plan(b) {
+    const t = this.t, c = (this._ctrl[b.id] || {}).plan, lang = this._hass.language, tz = (this._hass.config || {}).time_zone, zone = tz ? { timeZone: tz } : {}; if (!c || (!c.plan && !(c.way && (c.measured || c.timed)))) return "";
+    const p = c.plan, dis = this._acting ? "disabled" : "", clock = x => new Date(x * 1000).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit", ...zone }), frame = (state, x) => `<section class="card plan" data-key="plan"><div class="c-head"><h2>${t.plan}</h2>${state}</div>${x}</section>`;
+    if (!p) {
+      const bad = this._planBad || {}, point = this.num(1.5, 1).charAt(1), field = (k, label, attrs, value) => `<label class="f" data-key="${k}"><span>${label}</span><input name="${k}" ${attrs} autocomplete="off" value="${esc(value)}" aria-invalid="${!!bad[k]}"><small class="bad">${bad[k] ? t.planErr[k] : ""}</small></label>`;
+      return frame("", `<p>${t.planHint[c.tariff ? "tariff" : "none"]}${c.timed ? ` ${t.planTimed}` : ""}</p><form data-form="_planSubmit" novalidate>${field("kwh", t.planKwh, 'type="text" inputmode="decimal"', "20")}${field("until", t.planUntil, 'type="time"', "07:00")}${field("kw", t.planKw, 'type="text" inputmode="decimal"', String(c.kw).replace(".", point))}<button class="btn go" ${dis}>${t.planDo}</button></form>`);
+    }
+    const state = p.ready ? "ready" : p.stuck ? "stuck" : p.on === false ? "cheap" : p.on === null ? "start" : b.charging ? "charging" : c.timed && b.plugged ? "may" : "car", part = clamp(p.done / p.kwh, 0, 1), day = new Date(p.until * 1000).toLocaleDateString(lang, { weekday: "short", ...zone });
+    const runs = []; for (const h of p.hours.filter(x => x.use)) { const last = runs[runs.length - 1]; const end = h.end ?? h.at + 3600; if (last && last[1] === h.at) last[1] = end; else runs.push([h.at, end]); } const end = x => Math.min(x, p.until);
+    const given = p.hours.map(h => h.price).filter(v => v !== null), lo = Math.min(0, ...given), hi = Math.max(...given), mean = given.reduce((x, v) => x + v, 0) / (given.length || 1), every = p.hours.length > 16 ? 6 : p.hours.length > 8 ? 3 : 2;
+    const fine = v => new Intl.NumberFormat(lang, { style: "currency", currency: this._hass.config && this._hass.config.currency || "EUR", maximumFractionDigits: 4 }).format(v), hour = x => +new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", ...zone }).format(x * 1000);
+    const times = runs.map(([x, y]) => `${clock(x)}–${clock(end(y))}`).join(", ");
+    return frame(`<span class="state"><i class="lamp ${state === "stuck" ? "bad" : state === "charging" ? "on" : ""}"></i>${t.planState[state]}</span>`, `<div class="sums"><div><b class="num">${c.timed ? "≈ " : ""}${t.planOf(this.num(p.done, 1), this.num(p.kwh, p.kwh % 1 ? 1 : 0))}</b><span>${c.timed ? t.planGuess : t.planDone}</span></div><div><b class="num">${esc(`${day} ${clock(p.until)}`)}</b><span>${t.planUntil}</span></div>${p.cost !== null ? `<div><b class="num">${esc(this._money(this._hass.config && this._hass.config.currency).say(p.cost))}</b><span>${t.planCost}</span></div>` : ""}</div>
+      <span class="track ${state === "charging" ? "flow p1" : ""}" role="progressbar" aria-label="${t.planDone}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(part * 100)}"><i style="--v:${part.toFixed(3)}"></i></span>
+      ${state === "stuck" ? `<p class="bad" role="status">${t.planStuck}</p>` : ""}${p.short !== null ? `<p class="bad" role="status">${esc(t.planShort(clock(p.until), this.num(p.short, 0)))}</p>` : ""}${p.ready ? `<p>${t.planReady}</p>` : ""}
+      ${p.hours.length ? `<div data-key="hours"><div class="hours" aria-hidden="true">${p.hours.map(h => `<i class="${h.use ? "use" : ""} ${h.price === null ? "guess" : ""}" style="--h:${Math.round(8 + 92 * clamp(((h.price ?? mean) - lo) / (hi - lo || 1), 0, 1))}%" title="${esc(`${clock(h.at)}${h.price === null ? "" : `: ${fine(h.price)}`}`)}"></i>`).join("")}</div></div><div class="ticks num" aria-hidden="true">${p.hours.map((h, i) => `<span>${hour(h.at) % every || i > p.hours.length - 2 ? "" : clock(h.at)}</span>`).join("")}</div>` : ""}
+      <div class="foot">${p.hours.length ? `<p class="num">${esc(t.planTimes(times))}</p>` : ""}<button class="btn" data-act="planstop" ${dis}>${t.planStop}</button></div>`);
   }
 
   // ---------- history ----------
@@ -982,7 +1096,7 @@ class OpenWallboxPanel extends HTMLElement {
     this._hist = hist; this._render();
   }
   async _loadLog(b, again, age = 60000) {
-    const had = this._logs[b.id]; if (!b.entry || !b.links.charge_power || this._asked.has(b.id) || (had && !again && Date.now() - had.at < age)) return;
+    const had = this._logs[b.id]; if (!b.entry || !(b.links.charge_power || b.own) || this._asked.has(b.id) || (had && !again && Date.now() - had.at < age)) return;
     this._asked.add(b.id); let got; try { got = await this._hass.callWS({ type: `${DOMAIN}/log`, entry_id: b.entry }); } catch (_) { got = { failed: true }; }
     this._asked.delete(b.id); this._logs[b.id] = { ...got, at: Date.now() }; this._render();
   }
@@ -1077,7 +1191,8 @@ class OpenWallboxPanel extends HTMLElement {
     const text = v => { const x = String(v); return `"${(/^[=+\-@\t\r]/.test(x) ? `'${x}` : x).replace(/"/g, '""')}"`; };  // a name must not run as a formula
     const at = x => { const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23", ...zone }).formatToParts(x * 1000).map(y => [y.type, y.value])); return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`; };
     const head = [c.box, c.start, c.end, c.minutes, c.vehicle, c.kwh, `${c.price} (${currency})`, `${c.cost} (${currency})`].map(text);
-    const rows = list.map(s => [text(b.name), at(s.start), at(s.end), Math.max(1, Math.round((s.end - s.start) / 60)), text(s.vehicle || ""), n(s.kwh, 3), s.price === undefined ? "" : n(s.price, 5).replace(/0{1,3}$/, ""), s.price === undefined ? "" : n(money.cost(s), money.digits)]);
+    const est = list.some(s => s.est); if (est) head.push(text(this.t.estCol));
+    const rows = list.map(s => [text(b.name), at(s.start), at(s.end), Math.max(1, Math.round((s.end - s.start) / 60)), text(s.vehicle || ""), n(s.kwh, 3), s.price === undefined ? "" : n(s.price, 5).replace(/0{1,3}$/, ""), s.price === undefined ? "" : n(money.cost(s), money.digits), ...(est ? [s.est ? "x" : ""] : [])]);
     return `\ufeff${[head, ...rows].map(r => r.join(sep)).join("\r\n")}\r\n`;
   }
   _paper(b, { month, list, currency, open, zone }) {
@@ -1091,9 +1206,51 @@ class OpenWallboxPanel extends HTMLElement {
       th, td { padding: 5pt 6pt; border-bottom: .5pt solid #bbb; text-align: left; vertical-align: top; overflow-wrap: anywhere; } th:first-child, td:first-child { padding-left: 0; } td:nth-child(-n+2) { white-space: nowrap; } .n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; } tr { break-inside: avoid; } thead th { border-bottom: 1pt solid #111; } tbody.sum td { border: 0; border-top: 1pt solid #111; font-weight: 700; } small { color: #555; font-size: 8.5pt; }</style></head><body>
       <h1>${esc(`${t.report} ${name}`)}</h1><p>${esc(b.name)}</p><p><small>${esc(t.reportMade(new Date().toLocaleDateString(lang, { day: "2-digit", month: "2-digit", year: "numeric", ...zone })))}</small></p>
       <table><thead>${row(cells([c.start], [c.end], [c.time, 1], cars && [c.vehicle], [c.kwh, 1], paid.length && [c.price, 1], paid.length && [c.cost, 1]), "th")}</thead>
-      <tbody>${list.map(s => row(cells([at(s.start)], [until(s)], [last(s), 1], cars && [s.vehicle || "–"], [this.num(s.kwh, 2), 1], paid.length && [price(s), 1], paid.length && [s.price === undefined ? "–" : money.say(money.cost(s)), 1]), "td")).join("")}</tbody>
+      <tbody>${list.map(s => row(cells([at(s.start)], [until(s)], [last(s), 1], cars && [s.vehicle || "–"], [`${s.est ? "≈ " : ""}${this.num(s.kwh, 2)}`, 1], paid.length && [price(s), 1], paid.length && [s.price === undefined ? "–" : money.say(money.cost(s)), 1]), "td")).join("")}</tbody>
       <tbody class="sum">${row(cells([`${c.sum}: ${list.length} ${list.length === 1 ? t.reportOne : t.logCount}`, 0, cars ? 4 : 3], [this.num(kwh, 2), 1], paid.length && [""], paid.length && [money.say(paid.reduce((x, s) => x + money.cost(s), 0)), 1]), "td")}</tbody></table>
-      ${paid.length && none ? `<p>${esc(t.logPartly(none))}</p>` : ""}${open ? `<p>${esc(t.reportOpen)}</p>` : ""}<p><small>${esc(t.reportNote)}</small></p></body></html>`;
+      ${paid.length && none ? `<p>${esc(t.logPartly(none))}</p>` : ""}${open ? `<p>${esc(t.reportOpen)}</p>` : ""}${list.some(s => s.est) ? `<p>${esc(t.estNote)}</p>` : ""}<p><small>${esc(t.reportNote)}</small></p></body></html>`;
+  }
+  // The receipt for the employer of a company car driver. What is typed is kept for this user of Home Assistant only.
+  async _billOpen() {
+    if (this._bill) { this._bill = null; this._render(); return; }
+    const e = this._bill = { vehicle: "*", rate: "flat", data: {}, errors: {} };
+    try { const r = await this._hass.callWS({ type: "frontend/get_user_data", key: BILL_KEY }); if (r && r.value) { e.data = r.value; e.rate = r.value.rate === "own" ? "own" : "flat"; e.vehicle = r.value.vehicle || "*"; } } catch (_) { /* starts empty */ }
+    if (this._bill === e) this._render();
+  }
+  _billYear(e) { const year = +this._month.slice(0, 4), may = year >= 2026 && year <= 2030; return { year, may, rate: may ? e.rate : "own" }; }  // what the letter of the ministry covers
+  _billList(b, e) { const list = this._monthly(b).list; return e.vehicle === "*" ? list : list.filter(s => (s.vehicle || "") === e.vehicle.slice(1)); }
+  _billForm(b) {
+    const t = this.t, e = this._bill, d = e.data, { year, may, rate } = this._billYear(e), cars = [...new Set(this._monthly(b).list.map(s => s.vehicle || ""))].sort(); if (e.vehicle !== "*" && !cars.includes(e.vehicle.slice(1))) e.vehicle = "*";
+    const text = v => v ? String(v).replace(".", this.num(1.5, 1).charAt(1)) : "", flat = FLAT[year], est = this._billList(b, e).filter(s => s.est).length, eur = v => new Intl.NumberFormat(this._hass.language, { style: "currency", currency: "EUR" }).format(v);
+    return `<form class="edit bill" data-key="bill" data-form="_billSubmit" novalidate><p>${t.billText}</p>
+      <label class="f" data-key="car"><span>${t.billCar}</span><select data-car><option value="*">${t.billAll}</option>${cars.length > 1 || cars[0] ? cars.map(c => `<option value="=${esc(c)}">${esc(c || t.billNoCar)}</option>`).join("") : ""}</select></label>
+      ${may ? `<div class="f" data-key="rate"><span>${t.billRate}</span><div class="seg" role="group" aria-label="${t.billRate}">${["flat", "own"].map(k => `<button type="button" data-act="${k}" aria-pressed="${k === rate}">${t.billRates[k]}</button>`).join("")}</div>${rate === "flat" && flat ? `<small>${esc(t.billFlat(year, eur(flat)))}</small>` : ""}</div>` : ""}
+      ${rate === "own" ? this._field(e, "own", t.billOwn, "decimal", text(d.own), t.billOwnHint) : flat ? "" : this._field(e, "flat", t.billFlatAsk(year), "decimal", text((d.flat || {})[year]), t.billFlatHint(year))}
+      <div class="four" data-key="who">${this._field(e, "name", t.billName, "text", d.name || "")}${this._field(e, "plate", t.billPlate, "text", d.plate || "")}${this._field(e, "meter", t.billMeter, "text", d.meter || "")}</div><small class="say" data-key="free">${t.billMeterHint}</small>
+      ${est ? `<div class="ask" data-key="est">${I.alert}<p>${t.billEst(est)}</p></div>` : ""}<p class="hint" data-key="note">${t.billNote}</p>
+      <div class="acts" data-key="acts"><button type="button" class="btn" data-act="billclose">${t.cancel}</button><button class="btn go">${t.billPrint}</button></div></form>`;
+  }
+  _billSubmit(form) {
+    const e = this._bill, b = this._box, { year, rate } = this._billYear(e), f = form.elements, field = rate === "own" ? f.own : f.flat, price = field ? this._decimal(field.value, 0.0001, 100) : FLAT[year];
+    e.errors = price === null ? { [rate]: "bad_price" } : {}; if (price === null) { this._render(); field.focus(); return; }
+    const list = this._billList(b, e); if (!list.length) { this._toast(this.t.billEmpty); return; }
+    const who = Object.fromEntries(["name", "plate", "meter"].map(k => [k, f[k].value.trim().slice(0, 80)]));
+    e.data = { ...e.data, ...who, rate: e.rate, vehicle: e.vehicle, ...(rate === "own" ? { own: price } : field ? { flat: { ...e.data.flat, [year]: price } } : {}) };
+    this._hass.callWS({ type: "frontend/set_user_data", key: BILL_KEY, value: e.data }).catch(err => this._toast(this._why(err)));
+    this._print(this._billPaper(b, { ...this._monthly(b), list }, { ...who, rate, year, price, car: e.vehicle === "*" ? "" : e.vehicle.slice(1) })); this._render();
+  }
+  _billPaper(b, { month, list, zone }, { name, plate, meter, rate, year, price, car }) {
+    const t = this.t, c = t.reportCols, lang = this._hass.language, at = x => new Date(x * 1000).toLocaleString(lang, { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", ...zone }), cars = !car && list.some(s => s.vehicle), est = list.filter(s => s.est).length;
+    const cents = list.reduce((x, s) => x + Math.round(s.kwh * 100), 0), eur = (v, d = 2) => new Intl.NumberFormat(lang, { style: "currency", currency: "EUR", maximumFractionDigits: d }).format(v), sum = Math.round(+(cents * price).toFixed(6)) / 100;
+    const period = new Date(`${month}-15T12:00:00Z`).toLocaleDateString(lang, { month: "long", year: "numeric" }), facts = [[t.billMonth, period], [t.billName, name], [t.billCar, car], [t.billPlate, plate], [t.billSpot, b.name], [t.billMeter, meter]].filter(x => x[1]);
+    return `<!doctype html><html lang="${esc(lang)}"><head><meta charset="utf-8"><title>${esc(`${t.bill} ${month}`)}</title><style>
+      @page { size: A4; margin: 18mm 15mm; } body { margin: 0; color: #111; background: #fff; font: 10pt/1.4 system-ui, sans-serif; } h1 { margin: 0 0 12pt; font-size: 16pt; } p { margin: 4pt 0 0; } table { width: 100%; margin: 14pt 0; border-collapse: collapse; }
+      th, td { padding: 4.5pt 6pt; border-bottom: .5pt solid #bbb; text-align: left; vertical-align: top; overflow-wrap: anywhere; } th:first-child, td:first-child { padding-left: 0; } .n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; } tr { break-inside: avoid; } thead th { border-bottom: 1pt solid #111; }
+      .facts { width: auto; margin: 0; } .facts td { border: 0; padding: 1.5pt 18pt 1.5pt 0; } .sum { break-inside: avoid; } .sum table { width: auto; margin: 0 0 6pt auto; } .sum td { border: 0; padding-right: 0; padding-left: 24pt; } .sum tr:last-child td { border-top: 1pt solid #111; font-weight: 700; font-size: 12pt; } small { color: #555; font-size: 8.5pt; } .sign { display: flex; gap: 30pt; margin-top: 44pt; break-inside: avoid; } .sign span { border-top: .5pt solid #111; padding-top: 3pt; flex: 1; font-size: 8.5pt; } .sign span + span { flex: 2; }</style></head><body>
+      <h1>${esc(t.billTitle)}</h1><table class="facts">${facts.map(([k, v]) => `<tr><td>${esc(k)}</td><td><b>${esc(v)}</b></td></tr>`).join("")}</table>
+      <table><thead><tr><th>${esc(c.start)}</th><th>${esc(c.end)}</th>${cars ? `<th>${esc(c.vehicle)}</th>` : ""}<th class="n">${esc(c.kwh)}</th></tr></thead><tbody>${list.map(s => `<tr><td>${esc(at(s.start))}</td><td>${esc(at(s.end))}</td>${cars ? `<td>${esc(s.vehicle || "–")}</td>` : ""}<td class="n">${s.est ? "≈ " : ""}${this.num(s.kwh, 2)}</td></tr>`).join("")}</tbody></table>
+      <div class="sum"><table><tr><td>${esc(t.billKwh)}</td><td class="n">${this.num(cents / 100, 2)} kWh</td></tr><tr><td>${esc(t.billPrice)}</td><td class="n">${esc(eur(price, 5))}</td></tr><tr><td>${esc(t.billSum)}</td><td class="n">${esc(eur(sum))}</td></tr></table></div>
+      <p>${esc(t.billBy[rate](year))}</p>${est ? `<p>${esc(t.estNote)}</p>` : ""}<p><small>${esc(t.billSource)}</small></p><div class="sign"><span>${esc(t.billSign[0])}</span><span>${esc(t.billSign[1])}</span></div></body></html>`;
   }
   _save(name, text) {
     const a = document.createElement("a"), url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" })); a.href = url; a.download = name;
@@ -1107,11 +1264,11 @@ class OpenWallboxPanel extends HTMLElement {
   }
   // The charging sessions of one month with their sum. A session counts to the month it began in.
   _log(b, brief) {  // brief: only the latest ones, below the wallbox
-    const t = this.t, h = this._hass, lang = h.language, l = this._logs[b.id], zone = h.config && h.config.time_zone ? { timeZone: h.config.time_zone } : {}, frame = x => `<section class="card log" data-key="log"><div class="c-head"><h2>${brief ? t.logLast : t.log}</h2>${x}</section>`;
+    const t = this.t, h = this._hass, lang = h.language, l = this._logs[b.id], zone = h.config && h.config.time_zone ? { timeZone: h.config.time_zone } : {}, frame = x => `<section class="card log ${!brief && this._bill ? "tall" : ""}" data-key="log"><div class="c-head"><h2>${brief ? t.logLast : t.log}</h2>${x}</section>`;
     if (brief && !(l && !l.failed && (l.open || l.sessions.length))) return "";
-    if (!b.links.charge_power) return frame(`</div><p>${t.logLink}</p>${this._admin() && b.entry ? `<button class="link" data-set="values" data-go data-box-id="${esc(b.id)}">${t.valuesChange}</button>` : ""}`);
+    if (!b.links.charge_power && !b.own) return frame(`</div><p>${t.logLink}</p>${this._admin() && b.entry ? `<button class="link" data-set="values" data-go data-box-id="${esc(b.id)}">${t.valuesChange}</button>` : ""}`);
     if (!l || l.failed) return frame(`</div><p>${l ? t.logFail : t.loading}</p>`);
-    const all = [...l.sessions, ...(l.open ? [{ ...l.open, now: true, ...(l.price === null ? {} : { price: l.price }) }] : [])].reverse(); if (!all.length) return frame(`</div><p>${t.logNone}</p>`);
+    const all = [...l.sessions, ...(l.open ? [{ ...l.open, now: true, ...(l.price === null ? {} : { price: l.price }) }] : [])].reverse(); if (!all.length) return frame(`</div><p>${b.blind ? t.ownMeter : t.logNone}</p>`);
     const ym = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", ...zone }), of = s => { const p = Object.fromEntries(ym.formatToParts(s.start * 1000).map(x => [x.type, x.value])); return `${p.year}-${p.month}`; };
     const months = [...new Set(all.map(of))]; if (!months.includes(this._month)) this._month = months[0]; const month = brief ? months[0] : this._month;
     const list = all.filter(s => of(s) === month), done = list.filter(s => !s.now), kwh = list.reduce((x, s) => x + s.kwh, 0), paid = list.filter(s => s.price !== undefined), money = this._money(l.currency);
@@ -1119,8 +1276,8 @@ class OpenWallboxPanel extends HTMLElement {
     const last = s => { const m = Math.max(1, Math.round((s.end - s.start) / 60)); return t.minutes(Math.floor(m / 60), m % 60); }, none = done.filter(s => s.price === undefined).length;
     return frame(`${brief ? `<button class="link" data-tab="history">${t.logAll}</button>` : `<label class="row bare"><select data-month aria-label="${t.logMonth}">${months.map(m => `<option value="${m}">${esc(name(m))}</option>`).join("")}</select></label>`}</div>
       <div class="split"><div>${brief ? `<span class="label">${esc(name(month))}</span>` : ""}<div class="sums ${brief ? "list" : ""}"><div><b class="num">${this.num(kwh, 1)} kWh</b><span>${t.logSum}</span></div><div><b class="num">${list.length}</b><span>${t.logCount}</span></div>${paid.length ? `<div><b class="num">${esc(money.say(paid.reduce((x, s) => x + money.cost(s), 0)))}</b><span>${t.logCost}</span></div>` : ""}</div>
-      ${paid.length && none ? `<p class="hint">${t.logPartly(none)}</p>` : ""}${!brief && done.length ? `<div class="reports"><button class="link" data-report="print">${t.reportPrint}</button><button class="link" data-report="csv">${t.reportCsv}</button></div>` : ""}</div>
-      <ul class="trips ${brief ? "brief" : ""}" ${brief ? "" : 'tabindex="0"'} aria-label="${t.log}">${(brief ? all.slice(0, 3) : list).map(s => `<li data-key="${s.start}"><span><b>${esc(day(s))}</b><small class="num">${s.now ? `${t.logNow(esc(clock(s.start)))}` : `${esc(clock(s.start))}–${esc(clock(s.end))}`}, ${last(s)}</small></span><span class="who">${esc(s.vehicle || "")}${s.soc !== undefined ? `<small class="num">${t.soc} ${this.num(s.soc, 0)} %</small>` : ""}</span><span class="much"><b class="num">${this.num(s.kwh, 1)} kWh</b>${s.price !== undefined ? `<small class="num">${esc(money.say(money.cost(s)))}</small>` : ""}</span>${this._admin() && !brief ? s.now ? "<i></i>" : `<button class="link ${this._sure === `log${s.start}` ? "sure" : ""}" data-drop="${s.start}" aria-label="${esc(t.logDeleteOf(day(s)))}">${this._sure === `log${s.start}` ? t.logSure : t.logDelete}</button>` : ""}</li>`).join("")}</ul></div>`);
+      ${paid.length && none ? `<p class="hint">${t.logPartly(none)}</p>` : ""}${!brief && done.length ? `<div class="reports"><button class="link" data-report="print">${t.reportPrint}</button><button class="link" data-report="csv">${t.reportCsv}</button>${l.currency === "EUR" ? `<button class="link" data-act="bill" aria-expanded="${!!this._bill}">${t.bill}</button>` : ""}</div>${this._bill && l.currency === "EUR" ? this._billForm(b) : ""}` : ""}${list.some(s => s.est) ? `<p class="hint">${t.estNote}</p>` : ""}</div>
+      <ul class="trips ${brief ? "brief" : ""}" ${brief ? "" : 'tabindex="0"'} aria-label="${t.log}">${(brief ? all.slice(0, 3) : list).map(s => `<li data-key="${s.start}"><span><b>${esc(day(s))}</b><small class="num">${s.now ? `${t.logNow(esc(clock(s.start)))}` : `${esc(clock(s.start))}–${esc(clock(s.end))}`}, ${last(s)}</small></span><span class="who">${esc(s.vehicle || "")}${s.soc !== undefined ? `<small class="num">${t.soc} ${this.num(s.soc, 0)} %</small>` : ""}</span><span class="much"><b class="num" ${s.est ? `title="${t.est}"` : ""}>${s.est ? "≈ " : ""}${this.num(s.kwh, 1)} kWh</b>${s.price !== undefined ? `<small class="num">${esc(money.say(money.cost(s)))}</small>` : ""}</span>${this._admin() && !brief ? s.now ? "<i></i>" : `<button class="link ${this._sure === `log${s.start}` ? "sure" : ""}" data-drop="${s.start}" aria-label="${esc(t.logDeleteOf(day(s)))}">${this._sure === `log${s.start}` ? t.logSure : t.logDelete}</button>` : ""}</li>`).join("")}</ul></div>`);
   }
   // the highest value per slot; a value holds until the next one, an unavailable wallbox leaves a gap
   _slots(rows, n) {
@@ -1163,7 +1320,7 @@ class OpenWallboxPanel extends HTMLElement {
         legend = `<span class="num">${at === null ? t.peakShort : when(time(at), true)}</span>` + data.map((d, i) => `<span><i style="background:var(--p${i + 1})"></i>L${i + 1} <b class="num">${seen(d)}</b></span>`).join("");
       }
     }
-    if (!box.meters) return `<div class="bar">${pick}</div>${box.links.charge_power ? this._log(box) : ""}${this._diary(box)}`;
+    if (!box.meters) return `<div class="bar">${pick}</div>${box.links.charge_power || box.own ? this._log(box) : ""}${this._diary(box)}`;
     return `<div class="bar">${pick}<div class="seg" role="group">${Object.keys(RANGES).map(r => `<button data-range="${r}" aria-pressed="${r === this._range}">${t[r]}</button>`).join("")}</div></div>
       <div class="hist"><section class="card"><h2 class="label" style="margin:0">${box.byLink ? t.currents : t.current}</h2><div class="legend">${legend}</div><div class="plot">${plot}</div><p class="hint" style="margin-top:10px">${t.peak}</p></section>${this._log(box)}</div>${this._diary(box)}`;
   }
@@ -1180,18 +1337,18 @@ class OpenWallboxPanel extends HTMLElement {
   _setup(b, kind, key) {
     if (!["wifi", "eebus", "values"].includes(kind)) return this._setupMore(b, kind, key);
     const t = this.t, values = kind === "values", s = b.st(key), e = this._edit && this._edit.kind === kind && this._edit.id === b.id ? this._edit : null; if ((!s && !values) || !this._admin() || !b.entry) return "";
-    const has = LINKS.filter(k => b.links[k]).length, bad = values && (b.misfit.length || b.twin);
+    const has = LINKS.filter(k => b.saved[k]).length, bad = values && (b.misfit.length || b.twin);
     const link = kind === "eebus" && this._hems(b);
     const now = !values ? `${this._text(s)}${link ? `, ${link === "connected" ? t.hemsUp : t.hemsDown}` : ""}` : b.misfit.length ? b.misfit.map(k => this._misfit(k, b.links[k])).join(" ") : b.twin ? t.twin(b.twin.name) : has ? t.linkedAll(has) : t.valuesNone;
     return `${this._row(b, kind, t[kind], now, { e, bad, off: !b.online && !values })}
-      ${e ? `<div class="edit" data-key="${kind}-${b.id}">${values ? this._valuesForm(e) : kind === "wifi" ? this._wifi(e) : this._eebus(e)}</div>` : ""}`;
+      ${e ? `<div class="edit" data-key="${kind}-${b.id}">${values ? this._valuesForm(e) : kind === "wifi" ? this._wifi(e) : this._eebus(b, e)}</div>` : ""}`;
   }
   // Rows for what belongs to Home Assistant and not to an entity of the wallbox.
   _setupOwn(b, kind) {
     const t = this.t, e = this._edit && this._edit.kind === kind && this._edit.id === b.id ? this._edit : null; if (!this._admin() || !b.entry) return "";
     const log = this._logs[b.id] || {}, notes = this._notes[b.id], auto = (this._diaries[b.id] || {}).auto_restart;
     if (kind === "restart" && !e && (!auto || (auto === "off" && (!b.st("eebus_connection") || (b.st("eebus") || {}).state === "not_paired")))) return "";  // only for those with an energy manager
-    const now = kind === "price" ? (log.price === undefined ? "" : log.price === null ? t.priceNone : `${new Intl.NumberFormat(this._hass.language, { style: "currency", currency: log.currency || "EUR", maximumFractionDigits: 5 }).format(log.price)}/kWh`) : kind === "notify" && typeof notes === "number" ? t.notesOn(notes) : kind === "restart" ? { on: t.restartOn, off: t.restartOff, changed: t.restartChanged }[auto] || "" : "";
+    const now = kind === "price" && ((this._ctrl[b.id] || {}).plan || {}).tariff ? t.tariff : kind === "price" ? (log.price === undefined ? "" : log.price === null ? t.priceNone : `${new Intl.NumberFormat(this._hass.language, { style: "currency", currency: log.currency || "EUR", maximumFractionDigits: 5 }).format(log.price)}/kWh`) : kind === "notify" && typeof notes === "number" ? t.notesOn(notes) : kind === "restart" ? { on: t.restartOn, off: t.restartOff, changed: t.restartChanged }[auto] || "" : "";
     return `${this._row(b, kind, t[kind], now, { e, bad: kind === "restart" && auto === "changed", off: kind === "password" && !b.online })}
       ${e ? `<div class="edit" data-key="${kind}-${b.id}">${kind === "password" ? this._password(e) : kind === "restart" ? this._restart(b, e) : e.info ? kind === "notify" ? this._notify(b, e) : this._price(e) : e.busy ? this._busy(e.busy) : `<p class="bad" role="alert">${esc(e.fail || "")}</p>`}</div>` : ""}`;
   }
@@ -1201,7 +1358,8 @@ class OpenWallboxPanel extends HTMLElement {
   }
   _price(e) {
     const t = this.t, p = e.info.price, dis = e.busy ? "disabled" : "";
-    return `<form data-key="form" novalidate>${this._field(e, "price", t.priceLabel(esc(e.info.currency || "EUR")), "decimal", p === null ? "" : String(p).replace(".", this.num(1.5, 1).charAt(1)), t.priceHint)}${e.fail ? `<p class="bad" role="alert">${esc(e.fail)}</p>` : ""}
+    const list = e.info.tariffs, now = e.info.tariff, gone = now && !list.some(x => x.id === now) ? [{ id: now, name: now }] : [], pick = list.length || now;
+    return `<form data-key="form" novalidate>${pick ? `<label class="f" data-key="tariff"><span>${t.tariff}</span><select name="tariff" ${dis}>${[{ id: "", name: t.tariffNone }, ...list, ...gone].map(x => `<option value="${esc(x.id)}" ${x.id === now ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select><small>${t.tariffHint}</small></label>` : `<p data-key="tariff">${t.tariffMissing}</p>`}${this._field(e, "price", t.priceLabel(esc(e.info.currency || "EUR")), "decimal", p === null ? "" : String(p).replace(".", this.num(1.5, 1).charAt(1)), now ? t.tariffFix : t.priceHint)}${e.fail ? `<p class="bad" role="alert">${esc(e.fail)}</p>` : ""}
       <div class="acts" data-key="acts"><button type="button" class="btn" data-do="close" ${dis}>${t.cancel}</button><button class="btn go" ${dis}>${t.save}</button></div></form>`;
   }
   _notify(b, e) {
@@ -1326,17 +1484,20 @@ class OpenWallboxPanel extends HTMLElement {
         : `${e.free && !e.linked ? "" : `<div class="links" data-key="more">${e.free ? "" : `<button class="link" data-do="free" ${dis}>${point ? t.free : t.freePick}</button>`}${e.linked ? `<button class="link" data-do="ask" ${dis}>${t.unlink}</button>` : ""}</div>`}
       <div class="acts" data-key="acts"><button class="btn" data-do="close" ${dis}>${t.cancel}</button>${e.free || point ? `<button class="btn go" data-do="save" ${dis}>${e.busy || t.save}</button>` : ""}</div>`}`;
   }
-  _eebus(e) {
-    const t = this.t, i = e.info, name = d => d.device_name || d.ship_id || d.brand || d.ski, kind = d => [d.brand, d.model].filter(Boolean).join(" ");
+  _eebus(b, e) {
+    const t = this.t, m = (this._ctrl[b.id] || {}).manager || {}, sure = (ask, go) => `<div class="ask" data-key="ask" role="alert">${I.alert}<p>${ask}</p></div><div class="acts" data-key="acts-sure"><button class="btn" data-do="back">${t.back}</button>${go}</div>`, i = e.info, name = d => d.device_name || d.ship_id || d.brand || d.ski, kind = d => [d.brand, d.model].filter(Boolean).join(" ");
     const row = (label, v, cls = "") => v ? `<div><dt>${label}</dt><dd class="${cls}">${esc(v)}</dd></div>` : "", ski = v => row(t.skiOwn, v, "ski");
     const fail = e.fail ? `<p class="bad" data-key="fail" role="alert">${esc(e.fail)}</p>` : "", note = e.note ? `<p data-key="note" role="status">${esc(e.note)}</p>` : "";
     if (e.busy) return `${note}${this._busy(e.busy)}`;
     if (!i) return `${note}${fail}<div class="acts" data-key="retry"><button class="btn" data-do="search">${t.retry}</button></div>`;
+    if (b.own) return `${note}<p data-key="own">${t.ownOn}</p><dl data-key="paired">${row(t.state, m.connected ? t.eebusUp : t.eebusDown)}${ski(i.own_ski)}</dl>${fail}${e.sure ? sure(t.ownStopAsk, `<button class="btn sure" data-do="ownstop">${t.ownStop}</button>`) : `<div class="acts" data-key="acts"><button class="btn" data-do="ask">${t.ownStop}</button></div>`}`;
+    if (e.sure === "own") return sure(t.ownAsk, `<button class="btn go" data-do="ownstart">${t.ownDo}</button>`);
     if (i.paired) return `${note}<dl data-key="paired">${row(t.state, i.connected ? t.eebusUp : t.eebusDown)}${row(t.name, [name(i.paired), kind(i.paired) && `(${kind(i.paired)})`].filter(Boolean).join(" "))}${row(t.skiDevice, i.paired.ski, "ski")}${ski(i.own_ski)}</dl>
       ${e.sure ? `<div class="ask" data-key="ask" role="alert">${I.alert}<p>${esc(t.unpairAsk(name(i.paired)))}</p></div>` : ""}${fail}
-      <div class="acts" data-key="acts-${!!e.sure}">${e.sure ? `<button class="btn" data-do="back">${t.back}</button><button class="btn sure" data-do="unpair">${t.unpair}</button>` : `<button class="btn" data-do="ask">${t.unpair}</button>`}</div>`;
+      <div class="acts" data-key="acts-${!!e.sure}">${e.sure ? `<button class="btn" data-do="back">${t.back}</button><button class="btn sure" data-do="unpair">${t.unpair}</button>` : `<button class="btn" data-do="ask">${t.unpair}</button>`}</div>${e.sure ? "" : `<p class="hint" data-key="taken">${t.ownTaken}</p>`}`;
     const list = e.found || [], pick = list.find(d => d.ski === e.pick);
-    return `${note}${fail}${list.length ? `<div class="f" data-key="found"><span>${t.found}</span><div class="picks">${list.map(d => `<button class="pick" data-key="${esc(d.ski)}" data-pick="${esc(d.ski)}" aria-pressed="${d === pick}"><b>${esc(name(d))}</b><small>${esc(kind(d))}</small></button>`).join("")}</div></div>` : e.fail ? "" : `<p data-key="none">${t.foundNone}</p>`}
+    const own = m.on === undefined ? "" : m.blocked === "coils" ? `<p class="hint" data-key="self">${t.ownCoils}</p>` : `<div class="f" data-key="self"><span>${t.own}</span><p>${t.ownText}</p><div class="acts"><button class="btn ${pick ? "" : "go"}" data-do="askown">${t.ownDo}</button></div></div>`;
+    return `${note}${fail}${own}${list.length ? `<div class="f" data-key="found"><span>${t.found}</span><div class="picks">${list.map(d => `<button class="pick" data-key="${esc(d.ski)}" data-pick="${esc(d.ski)}" aria-pressed="${d === pick}"><b>${esc(name(d))}</b><small>${esc(kind(d))}</small></button>`).join("")}</div></div>` : e.fail ? "" : `<p data-key="none">${t.foundNone}</p>`}
       ${pick ? `<div class="ask" data-key="compare">${I.alert}<div><p>${t.compare}</p><p class="ski">${esc(pick.ski)}</p></div></div>` : ""}
       <dl data-key="own">${ski(i.own_ski)}</dl>
       <div class="acts" data-key="acts"><button class="btn first" data-do="search">${t.rescan}</button>${pick ? `<button class="btn go" data-do="pair">${t.pair}</button>` : ""}</div>`;

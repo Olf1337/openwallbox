@@ -7,7 +7,9 @@ running connection, so they cost no login. The card authorization (RFID) has no 
 from __future__ import annotations
 
 import asyncio
+import logging
 from collections.abc import Awaitable, Callable
+from datetime import timedelta
 from ipaddress import IPv4Address, IPv4Network
 from math import sqrt
 from typing import Any
@@ -15,16 +17,21 @@ from typing import Any
 import voluptuous as vol
 
 from homeassistant.components import websocket_api
-from homeassistant.config_entries import ConfigEntryState
+from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
+from homeassistant.util import dt as dt_util
 
 from .api import ElliAuthError, ElliConnectionError, ElliError
-from .const import CONF_HOST, CONF_NOTIFY, CONF_PASSWORD, DOMAIN, HOTSPOT, LINKED, fits, hems_connected, load_management
+from .const import CONF_HOST, CONF_NOTIFY, CONF_PASSWORD, CONF_TARIFF, DOMAIN, HOTSPOT, LINKED, fits, hems_connected, load_management
 from .coordinator import ElliCoordinator, _ip_settings
+from .manager import CONF_OWN_MANAGER, MIN_AMPS, async_start_manager, async_stop_manager, blocked, get_manager
 from .names import async_adopt_name
 from .panel import async_update_panel
+from .tariff import candidates
 from .watch import KINDS, BoxWatch, get_watch
+
+_LOGGER = logging.getLogger(__name__)
 
 SLOW_TIMEOUT = 30  # seconds, for searching and pairing
 WIFI_WAIT = 60  # seconds the wallbox gets to appear in the new network
@@ -33,6 +40,9 @@ WIFI_CHECK = 5  # seconds between two looks
 CELLULAR_WAIT = 45  # seconds, as the web interface gives it
 COILS_WAIT = 10
 PASSWORD_WAIT = 5
+MANAGER_SEARCH = 60  # seconds the wallbox gets to find OpenWallbox in the network
+MANAGER_CHECK = 5
+MANAGER_CONNECT = 90  # seconds, it is asked again only every 15 seconds or so
 
 WIFI = "/interfaces/wifi/client"
 LAN = "/interfaces/ethernet/profile"
@@ -438,6 +448,9 @@ async def eebus_pair(hass: HomeAssistant, coordinator: ElliCoordinator, msg: dic
 
 @_command("eebus/unpair")
 async def eebus_unpair(hass: HomeAssistant, coordinator: ElliCoordinator, msg: dict[str, Any]) -> dict[str, Any]:
+    if get_manager(hass, msg["entry_id"]):
+        await async_stop_manager(hass, msg["entry_id"])
+        hass.config_entries.async_update_entry(coordinator.entry, options=_own(coordinator.entry, None))
     return await _async_pairing(coordinator, "post", "unpair-all", None, lambda skis: not skis)
 
 
@@ -451,6 +464,77 @@ async def _async_pairing(
         if not done([row.get("ski") for row in _rows(await coordinator.client.get(f"{EEBUS}/paired-devices"))]):
             raise
     await coordinator.async_request_refresh()
+    return {}
+
+
+# ---------- OpenWallbox as the energy manager ----------
+def _own(entry: ConfigEntry, ski: str | None) -> dict[str, Any]:
+    kept = {key: value for key, value in entry.options.items() if key != CONF_OWN_MANAGER}
+    return {**kept, CONF_OWN_MANAGER: ski} if ski else kept
+
+
+@_command("manager/start")
+async def manager_start(hass: HomeAssistant, coordinator: ElliCoordinator, msg: dict[str, Any]) -> dict[str, Any]:
+    """Pair OpenWallbox with the wallbox. It never replaces another energy manager, and leaves nothing behind if it fails."""
+    entry, client = coordinator.entry, coordinator.client
+    if get_manager(hass, entry.entry_id):
+        raise CommandError("running")
+    paired = await client.get(f"{EEBUS}/paired-devices")
+    if reason := blocked({**coordinator.data, "eebus": paired}, None):
+        raise CommandError(reason)
+    identity = await client.get(f"{EEBUS}/identity")
+    ski = (identity if isinstance(identity, dict) else next(iter(_rows(identity)), {})).get("ski")
+    if not ski:
+        raise CommandError("no_ski")
+    manager, pairing = await async_start_manager(hass, entry, str(ski)), False
+    try:
+        device = None
+        async with asyncio.timeout(MANAGER_SEARCH):
+            while not device:
+                found = _rows(await client.get(f"{EEBUS}/devices", SLOW_TIMEOUT))
+                device = next((row for row in found if str(row.get("ski", "")).lower() == manager.ski.lower()), None)
+                if not device:
+                    await asyncio.sleep(MANAGER_CHECK)
+        pairing = True
+        await _async_pairing(coordinator, "put", "pair", device, lambda skis: device["ski"] in skis)
+        if not await manager.async_wait(MANAGER_CONNECT):
+            raise CommandError("not_connected")
+    except BaseException as err:
+        await async_stop_manager(hass, entry.entry_id)
+        if pairing:
+            await _async_release(coordinator, manager.ski)
+        if isinstance(err, TimeoutError):
+            raise CommandError("not_found") from err
+        raise
+    hass.config_entries.async_update_entry(entry, options=_own(entry, str(ski)))
+    return {}
+
+
+async def _async_release(coordinator: ElliCoordinator, ski: str) -> None:
+    """Undo the own pairing. The wallbox can only drop all, so only if there is no other."""
+    try:
+        paired = _rows(await coordinator.client.get(f"{EEBUS}/paired-devices"))
+        if paired and all(str(row.get("ski", "")).lower() == ski.lower() for row in paired):
+            await _async_pairing(coordinator, "post", "unpair-all", None, lambda skis: not skis)
+    except ElliError as err:
+        _LOGGER.warning("The wallbox could not be unpaired from OpenWallbox: %s", err)
+
+
+@_command("manager/stop")
+async def manager_stop(hass: HomeAssistant, coordinator: ElliCoordinator, msg: dict[str, Any]) -> dict[str, Any]:
+    """Give the wallbox back, without a limit, so a car can charge as before."""
+    entry = coordinator.entry
+    if not (manager := get_manager(hass, entry.entry_id)):
+        raise CommandError("not_running")
+    if watch := get_watch(hass, entry.entry_id):
+        await watch.plan.async_end(restore=False)
+    try:
+        await manager.async_limit(None)
+    except Exception as err:  # noqa: BLE001 - it may not be connected; the pairing ends anyway
+        _LOGGER.debug("The limit could not be lifted: %r", err)
+    await async_stop_manager(hass, entry.entry_id)
+    hass.config_entries.async_update_entry(entry, options=_own(entry, None))
+    await _async_release(coordinator, manager.ski)
     return {}
 
 
@@ -506,7 +590,87 @@ def _watch_command(name: str, fields: dict[Any, Any] | None = None, admin: bool 
 @_watch_command("log", admin=False)
 async def log(hass: HomeAssistant, watch: BoxWatch, msg: dict[str, Any]) -> dict[str, Any]:
     """The charging sessions, the oldest first, and the one going on."""
-    return {**{key: watch.data[key] for key in ("sessions", "open", "price")}, "currency": hass.config.currency}
+    going = watch.data["open"]
+    if going and (price := watch.average(going)) is not None:
+        going = {**going, "price": price}
+    return {"sessions": watch.data["sessions"], "open": going, "price": watch.data["price"], "currency": hass.config.currency}
+
+
+# ---------- charging ----------
+@_watch_command("manager", admin=False)
+async def manager_status(hass: HomeAssistant, watch: BoxWatch, msg: dict[str, Any]) -> dict[str, Any]:
+    """What the wallbox reports over OpenWallbox's own connection."""
+    if manager := get_manager(hass, msg["entry_id"]):
+        return {"on": True, "amps": watch.data["amps"], **manager.details()}
+    return {"on": False, "blocked": blocked((watch.coordinator.data if watch.coordinator else None) or {}, None)}
+
+
+@_watch_command("manager/limit", {vol.Required("amps"): vol.Any(None, 0, vol.All(vol.Coerce(float), vol.Range(MIN_AMPS, 32)))}, admin=False)
+async def manager_limit(hass: HomeAssistant, watch: BoxWatch, msg: dict[str, Any]) -> dict[str, Any]:
+    """Charging current per phase in A. 0 stops charging, None lifts the limit. It ends a charging plan."""
+    manager, amps = get_manager(hass, msg["entry_id"]), msg["amps"]
+    if not manager or not manager.status.connected:
+        return {"error": "not_connected"}
+    await watch.plan.async_end(restore=False)
+    manager.holding = False
+    try:
+        await manager.async_limit(amps)
+    except Exception as err:  # noqa: BLE001 - the library passes on whatever the protocol says
+        _LOGGER.debug("The wallbox refused the limit: %r", err)
+        return {"error": "refused"}
+    if amps != 0:
+        watch.data["amps"] = amps
+        watch.changed()
+    return {"on": True, "amps": watch.data["amps"], **manager.details()}
+
+
+@_watch_command("plan", admin=False)
+async def plan(hass: HomeAssistant, watch: BoxWatch, msg: dict[str, Any]) -> dict[str, Any]:
+    """The charging plan, and whether one is possible."""
+    return watch.plan.details()
+
+
+@_watch_command("plan/save", {
+    vol.Required("kwh"): vol.All(vol.Coerce(float), vol.Range(1, 200)), vol.Required("kw"): vol.All(vol.Coerce(float), vol.Range(1, 22)),
+    vol.Required("until"): vol.Match(r"^([01]\d|2[0-3]):[0-5]\d$"),
+}, admin=False)
+async def plan_save(hass: HomeAssistant, watch: BoxWatch, msg: dict[str, Any]) -> dict[str, Any]:
+    """So many kWh until the next time the clock shows this."""
+    if not watch.plan.way() or not (watch.measured or watch.plan.timed):
+        return {"error": "no_way"}
+    now, (hour, minute) = dt_util.now(), map(int, msg["until"].split(":"))
+    until = now.replace(hour=hour, minute=minute, second=0, microsecond=0)
+    if until <= now:
+        until += timedelta(days=1)
+    await watch.tariff.async_refresh(watch.entry.options.get(CONF_TARIFF), now.timestamp())
+    watch.plan.start(msg["kwh"], until.timestamp(), msg["kw"])
+    watch.sample()
+    return watch.plan.details()
+
+
+@_watch_command("plan/stop", admin=False)
+async def plan_stop(hass: HomeAssistant, watch: BoxWatch, msg: dict[str, Any]) -> dict[str, Any]:
+    """Without the plan, everything is as before."""
+    await watch.plan.async_end()
+    return watch.plan.details()
+
+
+@_watch_command("tariff")
+async def tariff(hass: HomeAssistant, watch: BoxWatch, msg: dict[str, Any]) -> dict[str, Any]:
+    """The price per kWh, the sensor with changing prices, and which there are."""
+    return {"price": watch.data["price"], "currency": hass.config.currency, "tariff": watch.entry.options.get(CONF_TARIFF) or "", "tariffs": candidates(hass)}
+
+
+@_watch_command("tariff/save", {vol.Required("tariff"): str})
+async def tariff_save(hass: HomeAssistant, watch: BoxWatch, msg: dict[str, Any]) -> dict[str, Any]:
+    """Choose the sensor with changing prices, or none."""
+    source = msg["tariff"]
+    if source and source != watch.entry.options.get(CONF_TARIFF) and source not in {row["id"] for row in candidates(hass)}:
+        return {"error": "no_sensor"}
+    kept = {key: value for key, value in watch.entry.options.items() if key != CONF_TARIFF}
+    hass.config_entries.async_update_entry(watch.entry, options={**kept, CONF_TARIFF: source} if source else kept)
+    await watch.tariff.async_refresh(source or None, dt_util.utcnow().timestamp())
+    return {}
 
 
 @_watch_command("log/price", {vol.Required("price"): vol.Any(None, vol.All(vol.Coerce(float), vol.Range(0, 100)))})
@@ -580,6 +744,7 @@ def async_register(hass: HomeAssistant) -> None:
     for command in (
         wifi_scan, wifi_connect, lan_connect, cellular, hotspot_close, coils,
         eebus_status, eebus_devices, eebus_pair, eebus_unpair, link,
+        manager_status, manager_start, manager_stop, manager_limit, plan, plan_save, plan_stop, tariff, tariff_save,
         password, log, log_price, log_delete, diary, restart_save, hotspot_auto, notify, notify_save, notify_test,
     ):
         websocket_api.async_register_command(hass, command)

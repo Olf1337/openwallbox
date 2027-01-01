@@ -39,6 +39,7 @@ LINKED = {
 CONF_NOTIFY = "notify"  # options: done, offline, dip, hems, and to: the notify service, or empty for Home Assistant itself
 CONF_CT_COILS = "ct_coils"
 CONF_AUTO_RESTART = "auto_restart"  # options: the power sensor of which the user said it is a meter of its own
+CONF_TARIFF = "tariff"  # options: the sensor with the coming electricity prices, or "tibber"
 CONF_CLOSE_HOTSPOT = "close_hotspot"  # options: switch the setup hotspot off by itself after a restart of the wallbox
 PHASE_SENSORS = ("ct_l1", "ct_l2", "ct_l3")
 

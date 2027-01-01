@@ -16,14 +16,17 @@ from homeassistant.components import persistent_notification
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.core import CALLBACK_TYPE, Event, HomeAssistant, State, callback
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import device_registry as dr, issue_registry as ir
+from homeassistant.helpers import device_registry as dr, entity_registry as er, issue_registry as ir
 from homeassistant.helpers.event import async_track_state_change_event, async_track_time_interval
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .api import ElliConnectionError
-from .const import CONF_AUTO_RESTART, CONF_CLOSE_HOTSPOT, CONF_HOST, CONF_NOTIFY, DOMAIN, EVENT, HOTSPOT, PANEL_PATH, fits, load_management
+from .const import CONF_AUTO_RESTART, CONF_CLOSE_HOTSPOT, CONF_HOST, CONF_NOTIFY, CONF_TARIFF, DOMAIN, EVENT, HOTSPOT, PANEL_PATH, fits, load_management
 from .diary import BLIP, Diary, _dict, new_book
+from .manager import OwnManager, get_manager
+from .plan import Plan
+from .tariff import Tariff
 
 if TYPE_CHECKING:
     from .coordinator import ElliCoordinator
@@ -32,6 +35,7 @@ _LOGGER = logging.getLogger(__name__)
 
 WATCHES = f"{DOMAIN}_watches"
 TICK = timedelta(seconds=30)
+EVCC = "evcc_intg"
 CHARGING_W = 50  # like on the page: below that a charger only idles
 PAUSE = 10 * 60  # seconds without charging until it counts as finished
 OFFLINE = 5 * 60  # seconds, so a restart of the wallbox or of EVCC, or a change of the network, is no alarm
@@ -90,6 +94,8 @@ class BoxWatch:
         self._store = _store(hass, entry.entry_id)
         self.data: dict[str, Any] = {"sessions": [], "open": None, "energy": None, "price": None, "told": [], "diary": new_book()}
         self.data |= {"restarted": 0, "tried": False}  # tried: the restart did not bring the energy manager back so far
+        self.data |= {"plan": None, "amps": None, "kw": None, "meter": False}  # amps: the chosen charging current, kw: what the last car took, meter: the wallbox measures
+        self.tariff, self.plan = Tariff(hass), Plan(self)
         self.diary = Diary(self.data["diary"], self.changed, self._happened)
         self._stop: CALLBACK_TYPE | None = None
         self._unlisten: CALLBACK_TYPE | None = None
@@ -107,6 +113,7 @@ class BoxWatch:
     async def async_start(self) -> None:
         self.data.update(await self._store.async_load() or {})
         self.diary.book = self.data["diary"]
+        self.plan.forget()
         if self.diary.book["since"] is None:
             self.diary.book["since"] = int(dt_util.utcnow().timestamp())
             self.changed()
@@ -137,6 +144,7 @@ class BoxWatch:
                 self._unlisten()
             self._listening = ids
             self._unlisten = async_track_state_change_event(self.hass, ids, self._changed) if ids else None
+        self.hass.async_create_task(self.tariff.async_refresh(self.entry.options.get(CONF_TARIFF), dt_util.utcnow().timestamp()))
         self.sample()
         self._check_box()
 
@@ -152,7 +160,30 @@ class BoxWatch:
             return None
         return state if fits(key, state.attributes.get("unit_of_measurement")) or key in ("vehicle", "vehicle_connected") else None
 
+    @property
+    def coordinator(self) -> ElliCoordinator | None:
+        return self.hass.data.get(DOMAIN, {}).get(self.entry.entry_id)
+
+    def _own(self) -> OwnManager | None:
+        """OpenWallbox's own connection to the wallbox, if the values come from there. A meter of its own knows better. EVCC
+        does not know this wallbox any more."""
+        manager = get_manager(self.hass, self.entry.entry_id)
+        return None if manager and self._foreign("charge_power") else manager
+
+    def _foreign(self, key: str) -> bool:
+        """Linked, and neither from EVCC nor gone."""
+        known = er.async_get(self.hass).async_get(self.entry.options.get(key) or "")
+        return self._state(key) is not None and not (known and known.platform == EVCC)
+
+    @property
+    def measured(self) -> bool:
+        """Whether the charged energy is known, so that a plan can tell when it is done."""
+        own = self._own()
+        return own.measures if own else bool(self.entry.options.get("charge_power"))
+
     def _power(self) -> float | None:
+        if own := self._own():
+            return own.watts
         state = self._state("charge_power")
         if (value := _number(state)) is None:
             return None
@@ -160,6 +191,9 @@ class BoxWatch:
 
     def _added(self, now: float) -> float:
         """The energy in kWh since the last look."""
+        if self._own():
+            self.data["energy"] = None  # a meter that is used again later has to start anew
+            return self._watts * min(now - self._at, 2 * TICK.total_seconds()) / 3.6e6 if self._at else 0.0
         key = next((k for k in ("total_energy", "session_energy") if self.entry.options.get(k)), None)
         if key is None:
             return self._watts * min(now - self._at, 2 * TICK.total_seconds()) / 3.6e6 if self._at else 0.0
@@ -183,6 +217,8 @@ class BoxWatch:
         return value - low if 0 <= value - low <= MAX_STEP else 0.0
 
     def _vehicle(self) -> str | None:
+        if self._own() and not self._foreign("vehicle"):
+            return None
         if (state := self._state("vehicle")) is None or state.state.lower() in ("null", "none", ""):
             return None
         vehicle = state.attributes.get("vehicle")
@@ -194,23 +230,40 @@ class BoxWatch:
         """Look at the linked sensors. Runs with every change of them, and regularly."""
         now = dt_util.utcnow().timestamp()
         self._idle_since = (self._idle_since or now) if self._is_idle(now) else None
-        if not self.entry.options.get("charge_power"):
+        if own := self._own():
+            own.measures = own.measures or self.data["meter"]
+            own.observe(now)
+            self.data["meter"] = own.measures
+        if not self.measured:
+            if own:  # all that is known is the time
+                if session := self.data["open"]:
+                    self._finish(session)
+                passed, self._at, self._watts = min(now - self._at, 2 * TICK.total_seconds()) if self._at else 0.0, now, 0.0
+                self.plan.step(now, None, self.plugged(), self.plan.assumed(passed, self.plugged()))
             return
         watts, added = self._power(), self._added(now)
         charging = watts is not None and watts > CHARGING_W
-        session = self.data["open"]
+        session, moved = self.data["open"], added
         if charging and session is None:
             session = self.data["open"] = {"start": int(now), "end": int(now), "kwh": 0.0, "told": 0.0}
             added = 0.0
         if session:
             session["kwh"] += added
+            if (price := self.tariff.at(now)) is not None:
+                session["cost"] = session.get("cost", 0.0) + added * price
+                session["priced"] = session.get("priced", 0.0) + added
+            if own:
+                session["est"] = True  # calculated from the current, not measured by a meter
             if charging or self._charging:
                 session["end"] = int(now)
             if name := self._vehicle():
                 session["vehicle"] = name
-            if (soc := _number(self._state("vehicle_soc"))) is not None and 0 < soc <= 100 and charging:  # EVCC says 0 if it does not know
+            if charging and watts > 1000:
+                session["kw"] = max(session.get("kw", 0.0), round(watts / 1000, 1))
+            if (not own or self._foreign("vehicle_soc")) and (soc := _number(self._state("vehicle_soc"))) is not None and 0 < soc <= 100 and charging:  # EVCC says 0 if it does not know
                 session["soc"] = round(soc)
         self._charging, self._watts, self._at = charging, watts or 0.0, now
+        self.plan.step(now, watts, self.plugged(), moved)
         if session and charging and now - self._saved > 60:  # often enough to survive a crash
             self._saved = now
             self.changed()
@@ -218,20 +271,40 @@ class BoxWatch:
             return
         paused = watts is not None and now - session["end"] >= PAUSE
         # With a plug sensor one session lasts until the car is unplugged, also when solar charging pauses.
-        plug = self._state("vehicle_connected") if self.entry.options.get("vehicle_connected") else None
-        over = plug.state == "off" if plug else paused and not self.entry.options.get("vehicle_connected")
+        plugged, linked = self.plugged(), own or self.entry.options.get("vehicle_connected")
+        over = plugged is False if plugged is not None else paused and not linked
         if (paused or over) and session["kwh"] - session["told"] >= 0.1:
             session["told"] = session["kwh"]
             self.changed()
             self._notify("done", kwh=session["kwh"], car=session.get("vehicle"))
         if over:
-            self.data["open"] = None
-            if session["kwh"] >= MIN_KWH:
-                done = {k: v for k, v in session.items() if k != "told"} | {"kwh": round(session["kwh"], 3)}
-                if self.data["price"] is not None:
-                    done["price"] = self.data["price"]
-                self.data["sessions"] = [*self.data["sessions"], done][-KEEP:]
-            self.changed()
+            self._finish(session)
+
+    @callback
+    def _finish(self, session: dict[str, Any]) -> None:
+        self.data["open"] = None
+        self.data["kw"] = session.get("kw") or self.data["kw"]
+        if session["kwh"] >= MIN_KWH:
+            done = {k: v for k, v in session.items() if k not in ("told", "cost", "priced", "kw")} | {"kwh": round(session["kwh"], 3)}
+            if (price := self.average(session)) is not None:
+                done["price"] = price
+            elif self.data["price"] is not None:
+                done["price"] = self.data["price"]
+            self.data["sessions"] = [*self.data["sessions"], done][-KEEP:]
+        self.changed()
+
+    def plugged(self) -> bool | None:
+        """Whether a car is plugged in. None: nobody knows."""
+        if own := self._own():
+            return own.status.vehicle_connected
+        state = self._state("vehicle_connected")
+        return None if state is None else state.state != "off"
+
+    @staticmethod
+    def average(session: dict[str, Any]) -> float | None:
+        """What a kWh has cost with a tariff that changes, if its price was known nearly all the time."""
+        priced = session.get("priced", 0.0)
+        return round(session["cost"] / priced, 5) if priced > 0 and priced >= 0.95 * session["kwh"] else None
 
     @callback
     def set_price(self, price: float | None) -> None:

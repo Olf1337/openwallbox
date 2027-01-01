@@ -12,6 +12,7 @@ from . import commands
 from .api import ElliClient
 from .const import CONF_CT_COILS, CONF_HOST, CONF_PASSWORD, DOMAIN, PHASE_SENSORS
 from .coordinator import ElliCoordinator
+from .manager import CONF_OWN_MANAGER, async_forget, async_start_manager, async_stop_manager
 from .names import async_adopt_name
 from .panel import async_remove_panel, async_update_panel
 from .watch import async_start_watch, async_stop_watch
@@ -43,6 +44,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coordinator
     _sync_phase_sensors(hass, entry)
+    if ski := entry.options.get(CONF_OWN_MANAGER):
+        await async_start_manager(hass, entry, ski)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 
@@ -53,12 +56,14 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if unload_ok:
         hass.data[DOMAIN].pop(entry.entry_id, None)
         await async_stop_watch(hass, entry)
+        await async_stop_manager(hass, entry.entry_id)
     return unload_ok
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """A wallbox was deleted, and its log with it: refresh the page, or remove it with the last one."""
     await async_stop_watch(hass, entry, remove=True)
+    await async_forget(hass, entry.entry_id)
     if hass.config_entries.async_entries(DOMAIN, include_ignore=False):
         await async_update_panel(hass)
     else:

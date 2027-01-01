@@ -20,6 +20,9 @@ Exploit.
 
 ## Funktionen
 
+- **Steuern ohne EVCC:** OpenWallbox koppelt sich auf Wunsch selbst als Energiemanager: Laden stoppen und freigeben, Ladestrom je Phase einstellen. Rein lokal über EEBUS
+- **Ladeplan:** gewünschte kWh und Uhrzeit eingeben, mit dynamischem Stromtarif lädt das Auto in den günstigsten Stunden bis dahin. Mit OpenWallbox als Energiemanager oder mit EVCC
+- **Dienstwagen-Beleg:** Ladestrom eines Monats zum Einreichen beim Arbeitgeber, mit Strompreispauschale oder eigenem Strompreis. Dafür brauchst du einen eigenen Stromzähler
 - **Eigene Seite „Wallbox“** in der Seitenleiste, für Handy, Tablet und Desktop: alle Wallboxen auf
   einen Blick, Ladestand, Verbindungen, Einstellungen, Phasenströme und deren Verlauf. Hell und dunkel, vier Akzentfarben
 - **Gastfahrzeuge:** Kennt EVCC das Auto nicht, zeigt die Seite statt eines Ladestands, wie viel schon geladen ist und seit wann
@@ -53,9 +56,10 @@ Exploit.
 
 ## Ladewerte verknüpfen
 
-Über die lokale Schnittstelle, die OpenWallbox nutzt, gibt die Wallbox keine Live-Ladewerte aus. Einem Energiemanager wie EVCC
-meldet sie per EEBUS die Ströme je Phase, solange ein Auto angesteckt ist. Verknüpfen kannst du Ladewerte aus anderen
-Integrationen, zum Beispiel aus [EVCC](https://github.com/marq24/ha-evcc). Als Administrator verknüpfst du sie auf der Seite „Wallbox“ → **Einstellungen** → **Ladewerte**:
+Der Elli Charger Connect hat keinen Zähler. Per EEBUS meldet er zwar Ströme je Phase, in unserem Test waren das aber nur die
+Vorgaben des Energiemanagers: Das Auto lud mit 8 A, die Wallbox meldete weiter 16 A. **Auch EVCC bekommt über EEBUS nur diese Werte**,
+solange am Ladepunkt kein eigener Zähler eingerichtet ist. Lädt das Auto langsamer als erlaubt, sind Leistung und Energie dann zu hoch.
+Für echte Werte brauchst du einen Stromzähler vor der Wallbox. Verknüpfen kannst du Ladewerte aus anderen Integrationen, zum Beispiel aus [EVCC](https://github.com/marq24/ha-evcc). Als Administrator verknüpfst du sie auf der Seite „Wallbox“ → **Einstellungen** → **Ladewerte**:
 
 - **Mit EVCC:** Tippe auf den Ladepunkt, das übernimmt alle Werte auf einmal. Trägt er den Namen der Wallbox, ist er schon vorgewählt.
   Die Werte erscheinen dann als feste Liste. Auswählen kannst du nur, was EVCC gerade nicht liefert, zum Beispiel den Ladestand
@@ -78,6 +82,58 @@ Integrationen, zum Beispiel aus [EVCC](https://github.com/marq24/ha-evcc). Als A
 
 Den Lademodus schaltest du direkt auf der Seite um. Der Ladestrom aus EVCC ist der vorgegebene Strom, kein Messwert. Ob
 EVCC Ströme je Phase kennt, hängt vom Zähler am Ladepunkt ab.
+
+## Steuern ohne EVCC
+
+OpenWallbox kann die Wallbox selbst steuern. Dafür koppelt es sich als Energiemanager, rein lokal über EEBUS. Die Wallbox erlaubt nur
+einen Energiemanager. Nutzt du EVCC, zum Beispiel für PV-Überschuss, bleib dabei: Den Ladeplan gibt es auch damit.
+
+1. Seite „Wallbox“ → **Einstellungen** → **Energiemanager**. Hebe dort zuerst eine bestehende Kopplung auf.
+2. **OpenWallbox koppeln** antippen. Das geht nur als Administrator und dauert bis zu 3 Minuten.
+3. Auf der Seite erscheinen **Laden**, **Stopp** und **Ladestrom je Phase**.
+
+- **Ohne Stromzähler** zeigt die Seite die Vorgabe und keine Ladeleistung, und das Ladeprotokoll bleibt leer. Hast du einen Zähler,
+  verknüpfe ihn unter **Ladewerte**.
+- **Mit Messspulen am Hausanschluss** folgt die Wallbox keinem Energiemanager. Dann lässt sich die Steuerung nicht einschalten.
+- **Zurück zu EVCC:** am selben Ort **Steuerung beenden**, dann EVCC wieder koppeln.
+- **Zieh das Auto vor dem Umkoppeln ab** und warte danach eine volle Minute mit dem Anstecken. Sonst meldet die Wallbox es
+  dem neuen Energiemanager womöglich nicht.
+- **Beendest du Home Assistant**, während der Ladeplan das Laden angehalten hat, gibt OpenWallbox die Wallbox vorher frei. Einen Stopp von Hand hebt es
+  dabei nicht auf. Was die Wallbox nach einem Absturz macht, haben wir nicht getestet.
+
+Getestet an einem Elli Charger Connect (Gen 1) mit einem Tesla Model Y: 16, 10 und 6 A, Stopp für eine Minute und Freigabe. Über Stunden ist
+ein Stopp noch nicht getestet.
+
+## Ladeplan
+
+Gib auf der Seite „Wallbox“ unter **Ladeplan** ein, wie viele kWh bis wann geladen sein sollen und mit wie viel kW dein Auto lädt. Der Plan
+braucht OpenWallbox als Energiemanager oder aus EVCC den Lademodus und die Ladeleistung.
+
+- **Mit dynamischem Tarif** lädt das Auto in den günstigsten Stunden. Den Tarif wählst du unter **Einstellungen** → **Strompreis**. Seine
+  Integration richtest du vorher ein, zum Beispiel Tibber, EPEX Spot oder Nord Pool. Das Ladeprotokoll rechnet dann auch mit diesen Preisen, deshalb muss der
+  Sensor den Endpreis mit Steuern und Netzentgelt liefern.
+- **Ohne dynamischen Tarif** lädt es sofort und stoppt bei der gewünschten Energie.
+- **Pünktlich geht vor günstig:** Wird die Zeit knapp, lädt das Auto zu jedem Preis.
+- **Ohne Stromzähler** rechnet der Plan nach Zeit, also Energie geteilt durch Ladeleistung. Wird das Auto langsamer, etwa kurz bevor es voll ist, kommt
+  weniger an als geplant.
+- **Danach** bleibt das Laden gestoppt, bis du das Auto absteckst oder den Plan beendest. Mit EVCC gilt dann wieder der vorherige Lademodus. Wählst du
+  während des Plans selbst einen anderen, endet der Plan.
+
+Während der Plan auf günstigen Strom wartet, ist das Laden gestoppt. Manche Autos schlafen dabei ein und laden danach nicht von selbst weiter. Probiere
+ihn deshalb zuerst aus, wenn du das Auto am nächsten Morgen nicht brauchst.
+
+## Dienstwagen-Beleg
+
+Seite „Wallbox“ → **Verlauf** → Monat wählen → **Dienstwagen-Beleg**. Wähle Fahrzeug und Abrechnung und drucke den Beleg oder speichere
+ihn als PDF. Der Knopf erscheint, wenn der Monat Ladevorgänge enthält und Home Assistant auf Euro eingestellt ist.
+
+- **Strompreispauschale:** 34 Cent je kWh für 2026, 32 Cent für 2027.
+- **Eigener Strompreis:** aus deinem Vertrag, mit anteiligem Grundpreis. Den Vertrag oder die Rechnung legst du bei.
+- Die Wahl gilt immer für ein ganzes Kalenderjahr.
+
+Grundlage ist das BMF-Schreiben vom 11. November 2025. Es verlangt die Strommenge aus einem eigenen Zähler, fest oder mobil, auch in Wallbox
+oder Auto. Der Elli Charger Connect hat keinen. **Werte aus EVCC reichen nur, wenn dort ein echter Zähler dahintersteht.** Das ist keine Steuerberatung, kläre
+die Abrechnung mit deinem Arbeitgeber.
 
 ## Voraussetzungen
 
@@ -257,7 +313,7 @@ pytest
 
 ## Lizenz
 
-[Apache 2.0](LICENSE). Unabhängiges Projekt, nicht mit Elli, Volkswagen oder EVBox verbunden.
+[Apache 2.0](LICENSE). Für EEBUS nutzt OpenWallbox das Python-Paket [elli-eebus](https://pypi.org/project/elli-eebus/). Unabhängiges Projekt, nicht mit Elli, Volkswagen oder EVBox verbunden.
 
 ---
 
@@ -270,8 +326,15 @@ EVBox G5). It talks to the wallbox's own API on your network. No flashing, no ro
   English or German, support for several wallboxes, sensors for firmware, Wi-Fi, LAN, energy manager, maximum charge current, IP and MAC addresses and other device details and, with
   measuring coils, CT current per phase, a reboot button, and selects for language and temperature unit.
 - **Discovery:** Home Assistant finds wallboxes in the same network by itself and follows them to a new IP address. Otherwise add them by hand.
-- **Live charging values:** the local interface that OpenWallbox uses does not offer them. An energy manager such as EVCC gets the
-  current per phase over EEBUS while a car is plugged in. Link charging values from another integration on the page “Wallbox” → **Settings** → **Charging values**: power, state of charge, energy, current per phase, number of
+- **Control without EVCC:** OpenWallbox can pair itself as the energy manager over EEBUS, purely locally: stop and resume charging, set the current per phase
+  (**Settings** → **Energy manager**). The wallbox allows only one energy manager, so remove an existing pairing first, with the car unplugged. Not possible with measuring coils at
+  the house connection. Tested on one Charger Connect (Gen 1) at 16, 10 and 6 A and with a stop of one minute; a stop of several hours has not been tested yet.
+- **Charging plan:** enter the kWh and the time. With a dynamic tariff (such as Tibber, EPEX Spot or Nord Pool) the car charges in the cheapest hours until then, otherwise right away. It works with
+  OpenWallbox as the energy manager or with the linked charging mode and power of EVCC. Without an electricity meter it goes by time. Some cars do not resume by themselves after a long stop, so
+  try it first when you do not need the car the next morning.
+- **Company car receipt (Germany):** the charged energy of a month for the employer, at the official flat rate or your own price. German tax rules ask for a separate meter.
+- **Live charging values:** the Charger Connect has no meter. In our test the currents it reports over EEBUS were only the limits set by the energy manager, and EVCC gets
+  the same values unless its charging point has a meter of its own. Link charging values from another integration on the page “Wallbox” → **Settings** → **Charging values**: power, state of charge, energy, current per phase, number of
   phases, vehicle and charging mode. With [EVCC](https://github.com/marq24/ha-evcc) one tap on the charging point links them all
   and shows them as a fixed list (**Adjust individually** unlocks it), otherwise choose each one yourself. The charging mode can be switched on the page.
 - **Measuring coils:** their currents are shown only if you tick “Measuring coils (CT) are connected” during setup or later under

@@ -15,6 +15,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.loader import async_get_integration
 
 from .const import CONF_CT_COILS, DOMAIN, LINKED, PANEL_PATH
+from .manager import CONF_OWN_MANAGER
 
 COMPONENT = "openwallbox-panel"
 CARD = "openwallbox-card"
@@ -35,6 +36,7 @@ def _boxes(hass: HomeAssistant) -> dict[str, dict[str, Any]]:
         entry.entry_id: {
             **{key: entry.options.get(key) for key in LINKED},
             CONF_CT_COILS: entry.options.get(CONF_CT_COILS) is True,
+            CONF_OWN_MANAGER: bool(entry.options.get(CONF_OWN_MANAGER)),
         }
         for entry in hass.config_entries.async_entries(DOMAIN, include_ignore=False)
     }

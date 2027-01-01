@@ -16,6 +16,7 @@ from homeassistant.core import HomeAssistant
 
 from .const import CONF_CT_COILS, CONF_EVCC_NAME, CONF_HOST, CONF_NAME, CONF_PASSWORD, DOMAIN, LINKED, decode_max_current
 from .diary import for_diagnostics
+from .manager import get_manager
 from .watch import get_watch
 
 # A field is personal when its name contains one of these ...
@@ -134,6 +135,9 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigE
         result["diary"] = for_diagnostics(watch.data["diary"])
         result["auto_restart"] = watch.auto_restart
         result["close_hotspot"] = watch.close_hotspot
+        result["plan"] = watch.data["plan"]
+        result["tariff_slots"] = len(watch.tariff.slots)
+        result["own_manager"] = manager.details() if (manager := get_manager(hass, entry.entry_id)) else None
     # Version numbers with four parts look like addresses; they are what matters here.
     result["answers"]["software"] = _clean(data.get("software"), known, addresses=False)
     return result

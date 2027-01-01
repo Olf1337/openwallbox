@@ -47,7 +47,7 @@ async def test_link_and_unlink(hass, box, entry, web, link):  # noqa: F811
     await start(hass)
     assert await link(**GOOD) == {}
     assert entry.options == {"ct_coils": True, **GOOD}
-    assert hass.data[PANELS][PANEL_PATH].config["boxes"][entry.entry_id] == {**dict.fromkeys(LINKED), "ct_coils": True, **GOOD}
+    assert hass.data[PANELS][PANEL_PATH].config["boxes"][entry.entry_id] == {**dict.fromkeys(LINKED), "own_manager": False, "ct_coils": True, **GOOD}
     assert await link(charge_power="sensor.power") == {}
     assert entry.options == {"ct_coils": True, "charge_power": "sensor.power"}
     assert await link() == {} and entry.options == {"ct_coils": True}
@@ -89,7 +89,7 @@ async def test_everything_evcc_has(hass, box, entry, web, link):  # noqa: F811
     assert set(everything) == set(LINKED)
     await start(hass)
     assert await link(**everything) == {} and entry.options == everything
-    assert hass.data[PANELS][PANEL_PATH].config["boxes"][entry.entry_id] == {"ct_coils": False, **everything}
+    assert hass.data[PANELS][PANEL_PATH].config["boxes"][entry.entry_id] == {"own_manager": False, "ct_coils": False, **everything}
     linked = (await async_get_config_entry_diagnostics(hass, entry))["linked_sensors"]
     assert linked["charge_mode"]["state"] == "smart" and linked["current_l1"] == {"state": "15.6", "unit": "A"}
     assert "Familienkutsche" not in str(linked)
